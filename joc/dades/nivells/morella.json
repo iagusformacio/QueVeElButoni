@@ -1,0 +1,350 @@
+{
+  "_comentari": "Nivell 0 · Morella, el Sexenni (B13). Mapa de 32×32: castell de roca al nord, muralla al sud amb la porta dels herois (cambra a la muralla, com la dels Apòstols), la plaça amb la Perola i el Pou, el soterrani i el barri de la barraca amagats. x = columna (0 = oest), z = fila (0 = nord).",
+  "id": "morella",
+  "num": 0,
+  "nom": "nivell.morella.nom",
+  "amplada": 32,
+  "alcada": 32,
+  "llegenda": {
+    "R": {
+      "terreny": "ROCA"
+    },
+    "#": {
+      "terreny": "TERRA"
+    },
+    "$": {
+      "terreny": "VETA"
+    },
+    "*": {
+      "terreny": "TORRO"
+    },
+    ".": {
+      "terreny": "SOL"
+    },
+    "=": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES",
+      "_nota": "sòl propi: ací es construïx des del primer minut"
+    },
+    "h": {
+      "terreny": "SOL",
+      "propietari": "HEROIS"
+    },
+    "H": {
+      "terreny": "PORTA_HEROIS",
+      "propietari": "HEROIS"
+    },
+    "~": {
+      "terreny": "AIGUA"
+    },
+    "C": {
+      "terreny": "RUINA"
+    },
+    "F": {
+      "terreny": "MUR_FORT",
+      "propietari": "MONSTRES"
+    },
+    "P": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES",
+      "_nota": "Perola"
+    },
+    "O": {
+      "terreny": "SOL",
+      "_nota": "Pou"
+    }
+  },
+  "files": [
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRRRRRRRRRRRRR$$RRRRRRRRRRRRRRR",
+    "RRRR****RRRRRRR$$RRRRRRR****RRRR",
+    "RRRR****RRRRRRR$$RRRRRRR****RRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "R########~#####################R",
+    "R#F######~###################F#R",
+    "R#F######~###################F#R",
+    "R#F######~###############$$$#F#R",
+    "R#F#$$$##~###############$$$#F#R",
+    "R#F#$$$##~###############$$$#F#R",
+    "R#F#$$$##~###################F#R",
+    "R#F#####.~~~~~..........#####F#R",
+    "R#F#####......======....#####F#R",
+    "R#F#$$$#....C.======C...#***#F#R",
+    "R#F#$$$#.OOO..=PPP==....#***#F#R",
+    "R#F#$$$#.OOO..=PPP==....#***#F#R",
+    "R#F***##.OOO..=PPP==....#####F#R",
+    "R#F***##......======....#####F#R",
+    "R#F***##......======....#####F#R",
+    "R#F#####................#####F#R",
+    "R#F#***#....C.......C...##***F#R",
+    "R#F#***#................##***F#R",
+    "R#F#***#....C.......C...##***F#R",
+    "R#F#####................#####F#R",
+    "R#F#####................#####F#R",
+    "R#F###########hhhhh##########F#R",
+    "R#FFFFFFFFFFFFhhHhhFFFFFFFFFFF#R",
+    "R#FFFFFFFFFFFFFFFFFFFFFFFFFFFF#R",
+    "R##############################R",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+  ],
+  "perola": {
+    "x": 16,
+    "z": 17
+  },
+  "pous": [
+    {
+      "x": 10,
+      "z": 17
+    }
+  ],
+  "portaHerois": {
+    "x": 16,
+    "z": 28
+  },
+  "camera": {
+    "x": 16.5,
+    "z": 20.5,
+    "zoom": 18,
+    "gir": 0
+  },
+  "zones": [
+    {
+      "id": "inici",
+      "nom": "zona.morella.inici",
+      "rect": [
+        13,
+        14,
+        21,
+        22
+      ],
+      "amagada": false
+    },
+    {
+      "id": "pou",
+      "nom": "zona.morella.pou",
+      "rect": [
+        8,
+        14,
+        12,
+        22
+      ],
+      "amagada": false
+    },
+    {
+      "id": "muralla",
+      "nom": "zona.morella.muralla",
+      "rect": [
+        8,
+        23,
+        23,
+        26
+      ],
+      "amagada": false
+    },
+    {
+      "id": "soterrani",
+      "nom": "zona.morella.soterrani",
+      "rect": [
+        3,
+        8,
+        7,
+        20
+      ],
+      "amagada": true
+    },
+    {
+      "id": "barraca",
+      "nom": "zona.morella.barraca",
+      "rect": [
+        24,
+        7,
+        28,
+        20
+      ],
+      "amagada": true
+    }
+  ],
+  "inici": {
+    "caramels": 1800,
+    "por": 200,
+    "butonis": 4
+  },
+  "objectes": [
+    {
+      "tipus": "pila_caramels",
+      "x": 13,
+      "z": 15,
+      "quantitat": 300,
+      "_nota": "el cofre del Sexenni"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 19,
+      "z": 15,
+      "quantitat": 300
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 13,
+      "z": 25,
+      "quantitat": 300,
+      "_nota": "la fruita de la placa"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 20,
+      "z": 25,
+      "quantitat": 300
+    },
+    {
+      "tipus": "porta_apostols",
+      "x": 16,
+      "z": 28,
+      "rot": 3.1416,
+      "_nota": "la portalada de la muralla"
+    }
+  ],
+  "monstres": [
+    "butoni",
+    "bubota"
+  ],
+  "objectiu": {
+    "tipus": "onades",
+    "onades": 3,
+    "clau": "nivell.morella.objectiu",
+    "_nota": "B13: guanyar és aguantar les tres onades amb la Perola dempeus."
+  },
+  "onades": [
+    {
+      "num": 1,
+      "hora": "20:15",
+      "nom": "onada.morella.1.nom",
+      "mentora": "mentora.morella.onada.1",
+      "origen": "porta",
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 1
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 1
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "hora": "20:39",
+      "nom": "onada.morella.2.nom",
+      "mentora": "mentora.morella.onada.2",
+      "origen": "porta",
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 2
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 2
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 1
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "hora": "21:03",
+      "nom": "onada.morella.3.nom",
+      "mentora": "mentora.morella.onada.3",
+      "origen": "porta",
+      "final": true,
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 4
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 3
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 2
+        },
+        {
+          "tipus": "monitora_esplai",
+          "quantitat": 1
+        }
+      ]
+    }
+  ],
+  "excavadors": [],
+  "esdeveniments": [
+    {
+      "hora": "20:00",
+      "tipus": "mentora",
+      "clau": "mentora.morella.benvinguda"
+    },
+    {
+      "hora": "20:00",
+      "tipus": "musica",
+      "pista": "calma"
+    },
+    {
+      "hora": "20:13",
+      "tipus": "mentora",
+      "clau": "mentora.morella.avis_onada1"
+    },
+    {
+      "hora": "20:26",
+      "tipus": "mentora",
+      "clau": "mentora.morella.entre_onades"
+    },
+    {
+      "hora": "20:37",
+      "tipus": "mentora",
+      "clau": "mentora.morella.avis_onada2"
+    },
+    {
+      "hora": "20:52",
+      "tipus": "revelar",
+      "zona": "soterrani"
+    },
+    {
+      "hora": "20:52",
+      "tipus": "mentora",
+      "clau": "mentora.morella.soterrani"
+    },
+    {
+      "hora": "21:01",
+      "tipus": "mentora",
+      "clau": "mentora.morella.avis_onada3"
+    },
+    {
+      "hora": "21:03",
+      "tipus": "musica",
+      "pista": "combat"
+    },
+    {
+      "hora": "21:12",
+      "tipus": "mentora",
+      "clau": "mentora.morella.aguanta"
+    }
+  ],
+  "victoria": {
+    "onades": 3,
+    "_nota": "B13: no hi ha Fallera; guanya qui aguanta les tres onades amb la Perola dempeus."
+  },
+  "derrota": {
+    "perolaSenseVida": true
+  },
+  "final": {
+    "cinematica": null,
+    "pista": "calma",
+    "_nota": "M-05 · CAIXA 01/11 · fons de victòria propi: la festa del Sexenni (pant_sexenni). cinematica null i pista 'calma' des d'IAGUS 31/10.",
+    "pantalla": "pant_sexenni"
+  }
+}

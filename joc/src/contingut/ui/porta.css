@@ -1,0 +1,85 @@
+/* ==========================================================================
+   R19.4 · R19-4C · EL MARCADOR DE LA PORTA DINS DEL PLÀNOL (CAIXA)
+   --------------------------------------------------------------------------
+   Un sol element polsant. Este full pinta `.fets-porta-marcador`, que el mòdul
+   `porta_marcador.js` penja dins del marc del minimapa del motor
+   (`#minimapa_motor`) damunt de la casella de la porta d'entrada.
+
+   Regles:
+     · El plànol fa 4 px per casella i s'hi amplia amb CSS: el marcador es
+       dimensiona en JS a partir de la mida real, i ací només es pinta.
+     · La pulsació és NOMÉS opacitat i escala d'un anell: res de filtres, res
+       de llums, res que provoque repintats carrers.
+     · Amb `prefers-reduced-motion` no polsa: es queda un anell fix.
+   ========================================================================== */
+
+.fets-porta-marcador {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;            /* el plànol és `pointer-events:none` a fora */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fets-porta-marcador[hidden] { display: none; }
+
+/* El punxó: el mateix símbol que el mapa, girat cap a la porta. */
+.fets-porta-ico {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  color: #ffb15a;
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 4px #ff8a1f66);
+  pointer-events: none;
+}
+
+/* L'anell: l'ÚNIC element que polsa. */
+.fets-porta-anell {
+  position: absolute;
+  inset: -35%;
+  border: 2px solid #ff8a1f;
+  border-radius: 50%;
+  opacity: .85;
+  animation: fets-porta-polsa 1.5s ease-out infinite;
+  pointer-events: none;
+}
+
+.fets-porta-marcador:not(.polsa) .fets-porta-anell { animation: none; opacity: .5; }
+
+@keyframes fets-porta-polsa {
+  0%   { transform: scale(.55); opacity: .95; }
+  70%  { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+/* En passar-hi el dit o el ratolí, s'engrandix una mica: és un botó. */
+.fets-porta-marcador:hover .fets-porta-ico,
+.fets-porta-marcador:focus-visible .fets-porta-ico { color: #ffd9a0; }
+
+.fets-porta-marcador:focus-visible {
+  outline: 2px solid #e6b455;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.fets-porta-marcador:active { transform: scale(.94); }
+
+/* Si la persona ha demanat manco moviment, res no polsa. */
+@media (prefers-reduced-motion: reduce) {
+  .fets-porta-anell { animation: none; opacity: .7; }
+}
+
+/* Contrast alt: l'anell es fa més gruixut i opac. */
+@media (prefers-contrast: more) {
+  .fets-porta-anell { border-width: 3px; opacity: 1; }
+  .fets-porta-ico { color: #fff3dc; }
+}

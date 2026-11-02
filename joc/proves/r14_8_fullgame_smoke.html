@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R14.8 · full game smoke test</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0d0812; }
+  iframe { width: 100%; height: 100%; border: 0; }
+  #result { position: fixed; top: 8px; left: 8px; z-index: 999; padding: 8px; color: white; background: #000d; font: 12px monospace; white-space: pre-wrap; pointer-events: none; }
+</style>
+<iframe id="game" src="../index.html?debug&jugar&qualitat=baixa"></iframe>
+<pre id="result">loading game…</pre>
+<script>
+(async () => {
+  const out = document.getElementById('result');
+  const frame = document.getElementById('game');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  try {
+    for (let i = 0; i < 80; i++) {
+      const w = frame.contentWindow;
+      const d = frame.contentDocument;
+      if (w?.joc && d?.querySelector('#fets-panell') && d.querySelector('#escena canvas')) break;
+      await sleep(100);
+    }
+    const w = frame.contentWindow;
+    const d = frame.contentDocument;
+    const panel = d.querySelector('#fets-panell');
+    const canvas = d.querySelector('#escena canvas');
+    if (!w?.joc || !panel || !canvas) throw new Error('game, panel or canvas did not initialize');
+    const rect = panel.getBoundingClientRect();
+    let blank = null;
+    for (let y = Math.ceil(rect.top + 4); y < rect.bottom - 4 && !blank; y += 2) {
+      for (let x = Math.ceil(rect.left + 4); x < rect.right - 4; x += 2) {
+        const hit = d.elementFromPoint(x, y);
+        if (hit === canvas && !hit.closest('button')) { blank = { x, y, target: 'canvas' }; break; }
+      }
+    }
+    const tab = panel.querySelector('.fets-pestanya');
+    const item = [...panel.querySelectorAll('.fets-element')].find((b) => !b.classList.contains('bloquejat'));
+    const blankPassesBeforeTool = !!blank && d.elementFromPoint(blank.x, blank.y) === canvas;
+    const rootPointerEventsBeforeTool = w.getComputedStyle(panel).pointerEvents;
+    item?.click(); // tria una eina de construcció, però no es clica cap casella del mapa
+    const mode = w.joc.estat.jugador.mode;
+    const hitAfterTool = blank ? d.elementFromPoint(blank.x, blank.y) : null;
+    const result = {
+      gameInitialized: true,
+      uiScreen: w.joc.serveis.obtenir('ui')._pantalla,
+      panel: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+      blankHitBeforeTool: blank,
+      blankPassesToCanvasBeforeTool: blankPassesBeforeTool,
+      toolButtonRenderedAndUnlocked: !!item,
+      toolSelected: mode !== 'ma',
+      selectedMode: { mode, tipus: w.joc.estat.jugador.modeTipus },
+      blankHitAfterTool: hitAfterTool?.id || hitAfterTool?.className || hitAfterTool?.tagName || null,
+      blankPassesToCanvasAfterTool: !!blank && hitAfterTool === canvas,
+      blankCapturedByPanelAfterTool: !!blank && hitAfterTool === panel,
+      rootPointerEventsBeforeTool,
+      rootPointerEventsAfterTool: w.getComputedStyle(panel).pointerEvents,
+      tabPointerEvents: tab ? w.getComputedStyle(tab).pointerEvents : null,
+      itemPointerEvents: item ? w.getComputedStyle(item).pointerEvents : null,
+      tabsRendered: panel.querySelectorAll('.fets-pestanya').length,
+      buildButtonsRendered: panel.querySelectorAll('.fets-element').length,
+    };
+    w.joc.bucle?.aturar?.();
+    result.loopStoppedForTest = !w.joc.bucle?._actiu;
+    out.textContent = JSON.stringify(result, null, 2);
+    window.R14_8_FULLGAME = result;
+  } catch (e) {
+    out.textContent = JSON.stringify({ error: String(e), loading: frame.contentDocument?.getElementById('carregant')?.textContent }, null, 2);
+    window.R14_8_FULLGAME = { error: String(e) };
+  }
+})();
+</script>

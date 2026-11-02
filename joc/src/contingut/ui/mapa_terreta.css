@@ -1,0 +1,217 @@
+/* B11 · La pantalla del mapa de La Terreta
+   ---------------------------------------------------------------------------
+   Regles: llegibilitat per damunt de paleta; res de neó; la terra és pedra i
+   pergamí, la mar és fosca, i només el poble que toca ara brilla. Botons de
+   44 px com a mínim (R16) i res que tabe el nom del poble. */
+
+.fets-mapa {
+  position: absolute;
+  inset: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 22px 14px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(120, 96, 58, 0.30), transparent 62%),
+    linear-gradient(170deg, #171310 0%, #0e0c0a 62%, #0a0908 100%);
+  color: #efe2c6;
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  overflow: hidden;
+}
+
+.fets-mapa-cap {
+  /* Graella i no flex: el botó «Tornar» no ha de menjar-se mai el subtítol,
+     ni a 412 px. El títol i el subtítol van a la columna 1 i el botó ocupa les
+     dos files de la columna 2. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+}
+
+.fets-mapa-cap h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.1vw, 28px);
+  letter-spacing: 0.5px;
+  color: #f4e7c8;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.fets-mapa-sub {
+  grid-column: 1;
+  margin: 0;
+  font-size: clamp(12px, 1.1vw, 15px);
+  color: #b8a482;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.fets-mapa-tornar {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 16px;
+  border: 1px solid #6d5836;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2a2318, #1a1611);
+  color: #efe2c6;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.fets-mapa-tornar:hover { background: linear-gradient(180deg, #372d1e, #221c14); }
+.fets-mapa-tornar:focus-visible { outline: 3px solid #d9b25f; outline-offset: 2px; }
+
+.fets-mapa-planol {
+  position: relative;
+  flex: 1 1 auto;
+  /* B10-02: si el contenidor del joc no dona altura al marc (alguns fulls el
+     deixen en `auto`), el planol no ha de quedar-se en 0 px i tallar els pobles.
+     Amb un mínim, la pantalla sempre es llig encara que el pare col·lapse. */
+  min-height: clamp(300px, 52vh, 520px);
+  border: 1px solid #3a2f1f;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
+}
+
+.fets-mapa-costa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* El poble: un botó dins del planol, amb el nom davall i el marc al damunt. */
+.fets-mapa-poble {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #e8dcc2;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fets-mapa-marc {
+  width: 34px;
+  height: 34px;
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+
+.fets-mapa-poble__nom {
+  font-size: clamp(13px, 1.15vw, 17px);
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 3px #000, 0 0 8px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.fets-mapa-poble__sub {
+  font-size: clamp(10px, 0.9vw, 12.5px);
+  color: #a9987a;
+  text-shadow: 0 2px 3px #000;
+  white-space: nowrap;
+}
+
+/* Estats */
+.fets-mapa-poble--obert { color: #f2d488; }
+.fets-mapa-poble--obert:hover { color: #ffe6a8; }
+.fets-mapa-poble--guanyat { color: #9fd2a2; }
+.fets-mapa-poble--bloquejat,
+.fets-mapa-poble--ocult { color: #6f6555; cursor: not-allowed; }
+.fets-mapa-poble--bloquejat .fets-mapa-poble__nom,
+.fets-mapa-poble--ocult .fets-mapa-poble__nom { color: #8a7f6c; }
+
+.fets-mapa-poble:focus-visible {
+  outline: 3px solid #d9b25f;
+  outline-offset: 2px;
+}
+
+/* El poble que toca ara brilla, però quiet si el sistema demana menys moviment. */
+.fets-mapa-poble.ara .fets-mapa-marc {
+  animation: fets-mapa-brilla 2.4s ease-in-out infinite;
+}
+@keyframes fets-mapa-brilla {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 214, 128, 0.35)); }
+  50%      { filter: drop-shadow(0 0 10px rgba(255, 214, 128, 0.95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fets-mapa-poble.ara .fets-mapa-marc { animation: none; }
+}
+
+.fets-mapa-peu {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(12px, 1.05vw, 14.5px);
+  color: #9a8b71;
+  letter-spacing: 0.4px;
+}
+
+/* Tauleta i mòbil: el planol es queda i els noms no es tallen. */
+@media (max-width: 700px) {
+  .fets-mapa { padding: 12px 12px 10px; }
+  .fets-mapa-cap { gap: 8px; }
+  .fets-mapa-tornar { min-width: 84px; }
+  .fets-mapa-marc { width: 30px; height: 30px; }
+  .fets-mapa-poble__nom { font-size: 13px; }
+  .fets-mapa-poble__sub { font-size: 10.5px; }
+}
+
+/* ---------------------------------------------------------------------------
+   B10-02 · QUE EL MAPA NO HERETE ELS BOTONS DEL MENÚ
+   `estils.css` estil·la TOTS els botons de `#fets-pantalla` (taronja + imatge de
+   fons, tipografia gran i marges) amb `#ui .fets-pantalla button`, que té més
+   especificitat que `.fets-mapa-poble`. Resultat vist en navegador: els pobles
+   eixien com a botoneres taronges i el nom quedava il·legible. Ací es repetix el
+   selector complet, sense `!important`, per a tornar-los l'aspecte de mapa.
+   --------------------------------------------------------------------------- */
+#ui .fets-pantalla .fets-mapa-poble {
+  margin: 0;
+  padding: 4px 8px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  background-image: none;
+  background-size: auto;
+  color: #e8dcc2;
+  font-size: inherit;
+  line-height: 1.15;
+}
+#ui .fets-pantalla .fets-mapa-poble:hover { background: transparent; background-image: none; }
+#ui .fets-pantalla .fets-mapa-poble--obert { color: #f2d488; }
+#ui .fets-pantalla .fets-mapa-poble--obert:hover { color: #ffe6a8; }
+#ui .fets-pantalla .fets-mapa-poble--guanyat { color: #9fd2a2; }
+#ui .fets-pantalla .fets-mapa-poble--bloquejat,
+#ui .fets-pantalla .fets-mapa-poble--ocult { color: #8a7f6c; cursor: not-allowed; }
+#ui .fets-pantalla .fets-mapa-poble:disabled { opacity: 1; }
+#ui .fets-pantalla .fets-mapa-tornar {
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid #6d5836;
+  background: linear-gradient(180deg, #2a2318, #1a1611);
+  background-image: none;
+  color: #efe2c6;
+  font-size: 15px;
+}
+#ui .fets-pantalla .fets-mapa-cap h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.1vw, 28px);
+  color: #f4e7c8;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+#ui .fets-pantalla .fets-mapa-sub,
+#ui .fets-pantalla .fets-mapa-peu { opacity: 1; }

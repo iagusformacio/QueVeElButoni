@@ -1,0 +1,104 @@
+════════════════════════════════════════════════════════════════════
+  QUE VE EL BUTONI! — La Nit de Tots Sants
+  Com obrir el joc en dos minuts
+════════════════════════════════════════════════════════════════════
+
+Dins d'este zip tens el joc sencer: el codi, els models, les textures,
+la música i les icones. No cal instal·lar res. Fa falta un navegador
+modern (Chrome, Edge, Firefox o Safari dels últims anys) i prou.
+
+── OPCIÓ 0 · DOBLE CLIC A `JUGAR` (la més fàcil) ───────────────────
+Al costat d'esta carta hi ha dos llançadors:
+
+     JUGAR.bat   → Windows
+     JUGAR.sh    → Linux i macOS   (si no arranca: chmod +x JUGAR.sh)
+
+Fes doble clic al que et toque. S'obrirà una finestra (negra o de terminal)
+que servix el joc, i tot seguit el navegador amb el joc ja carregat.
+**Deixa eixa finestra oberta mentres jugues**: és el servidor. Per a acabar,
+tanca la finestra (o Ctrl+C).
+
+Cal tindre **Python** o **Node.js** instal·lat. Si no en tens cap, el
+llançador t'ho dirà i et dirà on baixar-lo (són dos programes gratuïts, i
+Python servix per a molt més que per a açò).
+
+Si ja et va bé fer-ho a mà, o si els llançadors no et funcionen, seguix llegint.
+
+IMPORTANT: no faces doble clic a `index.html`.
+El joc està fet amb mòduls de JavaScript i el navegador, quan l'obris
+directament des de la carpeta (una adreça que comença per «file://»),
+es nega a carregar-los per seguretat: voràs una pàgina en blanc o un
+error de «CORS». No està trencat: és el navegador que no et deixa.
+Cal obrir-lo des d'un servidor web, encara que siga el del teu mateix
+ordinador. És molt més fàcil del que pareix.
+
+
+── OPCIÓ 1 · EL MÉS FÀCIL (si tens Python) ─────────────────────────
+1. Descomprímix el zip on vulgues.
+2. Obri una terminal (o el Símbol del sistema en Windows).
+3. Entra a la carpeta `joc`:
+     cd camí/al/joc
+4. Escriu:
+     python3 -m http.server 8000
+   (en Windows potser és `python -m http.server 8000`)
+5. Obri el navegador a:  http://localhost:8000
+6. Per a parar-lo, torna a la terminal i prem Ctrl+C.
+
+
+── OPCIÓ 2 · POSAR-LO EN UN SERVIDOR (per a compartir-lo) ──────────
+Puja el contingut de la carpeta `joc` a qualsevol allotjament estàtic
+(Netlify, Vercel, GitHub Pages, un hosting de tota la vida…). No cal
+cap base de dades ni cap servidor especial: són fitxers i res més.
+Important: la carpeta `joc` ha de quedar com a arrel del lloc, no dins
+d'una altra carpeta, si no les rutes no trobaran els fitxers.
+
+
+── OPCIÓ 3 · INSTAL·LAR-LO COM UNA APLICACIÓ (PWA) ─────────────────
+Si l'obris des d'una adreça web (o des de `localhost`, opció 1), el
+navegador t'oferirà d'instal·lar-lo («Instal·la» o «Afig a la pantalla
+d'inici»). Llavors s'obri com una aplicació, amb la seua icona del
+Butoni, i —molt important— **funciona sense connexió** un colp
+carregat una vegada. Provat: amb el wifi tallat el joc torna a obrir-se.
+
+
+── COM ES JUGA ─────────────────────────────────────────────────────
+  P          pausa
+  + i −      velocitat del joc
+  Espai      l'alerta (la que espanta els monstres)
+  B          bestiari
+  M          música
+  Esc        tanca el que tingues obert
+  Ratolí    clica on vulgues construir
+
+En un mòbil, tot es fa amb el dit. El joc està pensat per a pantalles
+de 412 px d'ample en amunt.
+
+
+── SI ALGUNA COSA NO ES VEU BÉ ─────────────────────────────────────
+· Si la consola del navegador (F12) et diu un 404 de
+  `recursos/textures/tex_rajola_r11.png`: és normal i no passa res.
+  Eixa textura és opcional; el joc se la fabrica ell mateix si no hi és.
+· Si el joc va a bots i trontolls, baixa-li el detall o prova un altre
+  navegador: demana acceleració gràfica (WebGL). En un equip antic pot
+  anar just.
+· Si voràs com està el joc per dins, afíg `?debug` a l'adreça.
+
+
+── QUÈ HI HA DINS ──────────────────────────────────────────────────
+  LLEGIR-ME.txt      esta carta
+  JUGAR.bat          llançador per a Windows
+  JUGAR.sh           llançador per a Linux i macOS
+  servidor.mjs       el servidor mínim que usen els llançadors sense Python
+  joc/index.html     el joc
+  joc/src/           el codi (mòduls de JavaScript, sense empaquetar)
+  joc/dades/         els nivells, els textos i l'equilibri (JSON)
+  joc/recursos/      models, textures, música i icones
+  joc/vendor/        three.js r170 (la llibreria de dibuix 3D)
+  joc/sw.js          el service worker que fa possible el joc offline
+  joc/proves/        les proves automàtiques (407), si et ve de gust
+  joc/proves_visuals/ les proves que es miren amb els ulls
+
+La versió del joc està a `joc/sw.js`, a la línia que comença per
+`const VERSIO`. Si canvia eixa data, és que el joc és un altre.
+
+Bona nit de Tots Sants. I que no et creme la Perola.

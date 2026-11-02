@@ -1,0 +1,434 @@
+{
+  "_comentari": "Nivell 1 - El Cau del Micalet. Esborrany del coordinador (eines/genera_mapa.py). x = columna (0 = oest), z = fila (0 = nord).",
+  "id": "nivell1",
+  "nom": "nivell1.nom",
+  "amplada": 48,
+  "alcada": 48,
+  "llegenda": {
+    "R": {
+      "terreny": "ROCA"
+    },
+    "#": {
+      "terreny": "TERRA"
+    },
+    "$": {
+      "terreny": "VETA"
+    },
+    "*": {
+      "terreny": "TORRO"
+    },
+    ".": {
+      "terreny": "SOL"
+    },
+    ",": {
+      "terreny": "SOL",
+      "_nota": "sol d'una zona amagada"
+    },
+    "=": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES"
+    },
+    "P": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES",
+      "_nota": "Perola"
+    },
+    "O": {
+      "terreny": "SOL",
+      "_nota": "Pou"
+    },
+    "h": {
+      "terreny": "SOL",
+      "propietari": "HEROIS"
+    },
+    "H": {
+      "terreny": "PORTA_HEROIS",
+      "propietari": "HEROIS"
+    },
+    "~": {
+      "terreny": "AIGUA"
+    },
+    "C": {
+      "terreny": "RUINA"
+    },
+    "F": {
+      "terreny": "MUR_FORT",
+      "propietari": "MONSTRES"
+    }
+  },
+  "files": [
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "R##############################################R",
+    "R##############################################R",
+    "R####~~########################################R",
+    "R####~~#########$$,,,,,,$$,,,,,,,##############R",
+    "R####~~#########$$,,,,,,,,,,,,,,,##############R",
+    "R####~~#########,,C,,C,,C,,C,,C,,##############R",
+    "R####~~#########,,,,,,,,,,,,,,,,,##############R",
+    "R####~~~~#######,,,,,,C,,,,,C,,,,#######RRRR###R",
+    "R####~~~~#######,,,,,,,,,,,,,,,,,#######RRRR###R",
+    "R####~~#########,,C,,C,,C,,C,,C,,#######RRRR###R",
+    "R####~~#########,,,,,,,,,,,,,,,$$#######RRRR###R",
+    "R####~~#########,,,,,,,,,,,,,,,$$##############R",
+    "R####~~##########################RRRR##########R",
+    "R#RR#~~##########################RRRR##########R",
+    "R#RR#~~##########################RRRR##########R",
+    "R#RR#~~########################################R",
+    "R#RR#~~###############$$$######################R",
+    "R#RR#~~###############$$$######################R",
+    "R#RR#~~########################################R",
+    "R#RR#~~########################################R",
+    "R####~~#.....########=======#$$################R",
+    "R####~~#.....########=======#$$########,,,,,,##R",
+    "R####~~#.OOO.########==PPP==#$$#######,,,,,,,##R",
+    "R####~~#.OOO.########==PPP==##########,,,,,,,R#R",
+    "R####~~#.OOO.#####$$#==PPP==##########,,,,,,,##R",
+    "R####~~#.....#####$$#=======###########,,,,,,##R",
+    "R####~~#.....########=======###################R",
+    "R####~~########################################R",
+    "R####~~########################################R",
+    "R####~~#######RRRR############RRR##############R",
+    "R####~~#######RRRR############RRR##############R",
+    "R####~~#######RRRR#####hhh####RRR##############R",
+    "R####~~#######RRRR#####hhh####RRR##############R",
+    "R####~~#######RRRR#####hhh#####################R",
+    "R####~~################hhh#####################R",
+    "R####~~################hhh##########***########R",
+    "R####~~################hhh##########***########R",
+    "R####~~###RRRR#########hhh#####################R",
+    "R####~~###RRRR####R####hhh####R################R",
+    "R####~~###RRRR####RhhhhhhhhhhhR################R",
+    "R####~~###RRRR####RhChhhhhhhChR################R",
+    "R####~~###RRRR####RhhhhhhhhhhhR################R",
+    "R####~~###########RhChhhhhhhChR################R",
+    "R####~~###########RhhhhhhhhhhhR################R",
+    "R#################RhhhhhHhhhhhR################R",
+    "R#################R###########R################R",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+  ],
+  "perola": {
+    "x": 24,
+    "z": 24
+  },
+  "pous": [
+    {
+      "x": 10,
+      "z": 24
+    }
+  ],
+  "portaHerois": {
+    "x": 24,
+    "z": 45
+  },
+  "camera": {
+    "x": 24.5,
+    "z": 27.5,
+    "zoom": 20,
+    "gir": 0
+  },
+  "zones": [
+    {
+      "id": "inici",
+      "nom": "zona.inici",
+      "rect": [
+        20,
+        20,
+        28,
+        28
+      ],
+      "amagada": false
+    },
+    {
+      "id": "pou",
+      "nom": "zona.pou",
+      "rect": [
+        7,
+        20,
+        13,
+        28
+      ],
+      "amagada": false
+    },
+    {
+      "id": "almoina",
+      "nom": "zona.almoina",
+      "rect": [
+        15,
+        3,
+        33,
+        13
+      ],
+      "amagada": true
+    },
+    {
+      "id": "patriarca",
+      "nom": "zona.patriarca",
+      "rect": [
+        38,
+        21,
+        46,
+        27
+      ],
+      "amagada": true
+    },
+    {
+      "id": "sequia",
+      "nom": "zona.sequia",
+      "rect": [
+        4,
+        2,
+        6,
+        45
+      ],
+      "amagada": true
+    },
+    {
+      "id": "apostols",
+      "nom": "zona.apostols",
+      "rect": [
+        18,
+        31,
+        30,
+        46
+      ],
+      "amagada": true
+    },
+    {
+      "id": "pedrera",
+      "nom": "zona.pedrera",
+      "rect": [
+        35,
+        35,
+        39,
+        38
+      ],
+      "amagada": false
+    }
+  ],
+  "inici": {
+    "caramels": 2500,
+    "por": 200,
+    "butonis": 4
+  },
+  "objectes": [
+    {
+      "tipus": "pila_caramels",
+      "x": 20,
+      "z": 8,
+      "quantitat": 500,
+      "_nota": "tresor romà"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 24,
+      "z": 8,
+      "quantitat": 500,
+      "_nota": "tresor romà"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 28,
+      "z": 8,
+      "quantitat": 500,
+      "_nota": "tresor romà"
+    },
+    {
+      "tipus": "drac_penjat",
+      "x": 44,
+      "z": 24,
+      "rot": -1.5708,
+      "_nota": "penja de la paret est (x=45)"
+    },
+    {
+      "tipus": "porta_apostols",
+      "x": 24,
+      "z": 45,
+      "rot": 3.1416
+    }
+  ],
+  "onades": [
+    {
+      "num": 1,
+      "hora": "21:00",
+      "nom": "onada.1.nom",
+      "origen": "porta",
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 4
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 2
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "hora": "21:45",
+      "nom": "onada.2.nom",
+      "origen": "porta",
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 3
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 3
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 2
+        },
+        {
+          "tipus": "monitora_esplai",
+          "quantitat": 1
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "hora": "22:30",
+      "nom": "onada.3.nom",
+      "origen": "porta",
+      "herois": [
+        {
+          "tipus": "guiri_paella",
+          "quantitat": 1
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 4
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 3
+        },
+        {
+          "tipus": "monitora_esplai",
+          "quantitat": 1
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "hora": "23:15",
+      "nom": "onada.4.nom",
+      "origen": "porta",
+      "herois": [
+        {
+          "tipus": "president_falla",
+          "quantitat": 1
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 4
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 4
+        },
+        {
+          "tipus": "monitora_esplai",
+          "quantitat": 2
+        },
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 4
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "hora": "23:45",
+      "nom": "onada.5.nom",
+      "origen": "porta",
+      "final": true,
+      "herois": [
+        {
+          "tipus": "fallera_embutida",
+          "quantitat": 1
+        },
+        {
+          "tipus": "president_falla",
+          "quantitat": 1
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 2
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 2
+        },
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 2
+        }
+      ]
+    }
+  ],
+  "excavadors": [
+    {
+      "hora": "22:15",
+      "tipus": "llauro_tractor",
+      "origen": {
+        "x": 46,
+        "z": 30
+      },
+      "objectiu": "sac"
+    }
+  ],
+  "esdeveniments": [
+    {
+      "hora": "20:00",
+      "tipus": "mentora",
+      "clau": "mentora.tutorial.benvinguda"
+    },
+    {
+      "hora": "20:30",
+      "tipus": "mentora",
+      "clau": "mentora.tutorial.cau_forn"
+    },
+    {
+      "hora": "20:55",
+      "tipus": "revelar",
+      "zona": "apostols"
+    },
+    {
+      "hora": "20:55",
+      "tipus": "mentora",
+      "clau": "mentora.onada.s_acosten"
+    },
+    {
+      "hora": "22:00",
+      "tipus": "arribada",
+      "monstre": "home_dels_nassos",
+      "_nota": "extra; només si es complixen les condicions d'atraccio"
+    },
+    {
+      "hora": "24:00",
+      "tipus": "mentora",
+      "clau": "mentora.mitjanit"
+    },
+    {
+      "hora": "20:00",
+      "tipus": "musica",
+      "pista": "calma",
+      "_nota": "P0-11: el director de la Iaia interpreta els esdeveniments de tipus musica del nivell."
+    },
+    {
+      "hora": "23:45",
+      "tipus": "musica",
+      "pista": "combat",
+      "_nota": "Onada final; el director ja detecta invasors, el calendari ho reforça."
+    }
+  ],
+  "victoria": {
+    "derrotar": "fallera_embutida"
+  },
+  "derrota": {
+    "perolaSenseVida": true
+  }
+}

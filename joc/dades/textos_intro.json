@@ -1,0 +1,20 @@
+{
+  "_nota": "B17 · textos de les intros per nivell (provisionals, CAIXA 31/10/2026). Cada clau es pot sobreescriure des de textos_va.json amb el mateix nom: FETS mana ací. Una frase per vinyeta, menys de 15 paraules, com mana B21.",
+  "versio": 1,
+  "intro.morella.0": "Morella, la nit de Tots Sants. El castell vetla i les pedres tenen fred.",
+  "intro.morella.1": "Del carrer estret ix una pera peluda amb banyes d'os: el Butoni.",
+  "intro.morella.2": "Els xiquets del poble han sentit la paraula caramels i vénen disfressats.",
+  "intro.morella.3": "Per a defendre'ns només tenim una Perola de coure. I moltes ganes.",
+  "intro.peniscola.0": "Peníscola, mar endins. El castell del Papa Luna aguanta les ones des de fa segles.",
+  "intro.peniscola.1": "Baix del penyal, una estàtua de pedra espera el moment de llevar-se.",
+  "intro.peniscola.2": "Els tretze sustos: tretze xiquets, tretze caramels, tretze nits sense dormir.",
+  "intro.peniscola.3": "Si la Perola es buida abans de la tercera onada, el Papa Luna repartirà caramels.",
+  "intro.castello.0": "Castelló, la Magdalena. Les gaiates miren el cel com si saberen un secret.",
+  "intro.castello.1": "De dalt de la muntanya baixa Tombatossals, un gegant de pedra i molsa.",
+  "intro.castello.2": "I darrere seu, el Dimoni Xicotet, que només vol encendre un petard.",
+  "intro.castello.3": "Aguanta les onades. El gegant no ens ajudarà fins que veja que val la pena.",
+  "intro.vilareal.0": "Vila-real, nit de Reis. La plaça Major fa olor de caramel i de fum.",
+  "intro.vilareal.1": "El gegant Pasqualet, tres metres i mig de bonhomia, eixirà a la plaça.",
+  "intro.vilareal.2": "El Moro Mussa arriba amb la cimitarra. És un cabdill, no un monstre.",
+  "intro.vilareal.3": "Per a convéncer el gegant, caldrà el Tombatossals i la pirotècnia alhora."
+}

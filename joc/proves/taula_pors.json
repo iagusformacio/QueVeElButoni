@@ -1,0 +1,689 @@
+{
+ "_versio": "R19-5A · 2026-10-30 · CAIXA",
+ "_fonts": {
+  "equilibri": "dades/equilibri.json > porsInvasors, herois, monstres",
+  "funcio": "src/jugabilitat/por_invasors.js > multiplicadorPorInvasor()",
+  "valentia": "src/jugabilitat/valentia.js > reduirValentia()"
+ },
+ "_llegenda": {
+  "factor": "el que multiplica la por causada per eixa criatura a eixa disfressa",
+  "copReal": "por que causa un ensurt = atac del monstre × factor",
+  "ensurts": "quants ensurts d’eixa criatura aguanta la disfressa (valentiaMax ÷ copReal), arredonit a 2 decimals"
+ },
+ "factorEspecial": 2,
+ "factorResistencia": 0.5,
+ "recompte": {
+  "herois": 8,
+  "monstres": 9,
+  "caselles": 72,
+  "noNeutres": 6,
+  "neutres": 66
+ },
+ "approvedPairs": {
+  "xiquet_fantasma": {
+   "especial": "quarantamaula",
+   "resistent": "bubota"
+  },
+  "xiquet_carabassa": {
+   "especial": "home_del_sac",
+   "resistent": "home_dels_nassos"
+  },
+  "xiqueta_bruixeta": {
+   "especial": "butoni",
+   "resistent": "bruixa"
+  }
+ },
+ "taules": [
+  {
+   "disfressa": "xiquet_fantasma",
+   "nom": "Xiquet Fantasma",
+   "valentiaMax": 50,
+   "especial": "quarantamaula",
+   "resistent": "bubota",
+   "ensurts": {
+    "butoni": 12.5,
+    "bubota": 16.67,
+    "quarantamaula": 0.96,
+    "home_del_sac": 2.78,
+    "bruixa": 5,
+    "dimoni_xicotet": 5.56,
+    "moro_mussa": 1.47,
+    "home_dels_nassos": 4.17,
+    "drac_patriarca": 0.83
+   },
+   "files": [
+    {
+     "monstre": "butoni",
+     "nom": "Butoni",
+     "atacBase": 4,
+     "factor": 1,
+     "copReal": 4,
+     "ensurts": 12.5,
+     "ensurtsSense": 12.5,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "bubota",
+     "nom": "Bubota",
+     "atacBase": 6,
+     "factor": 0.5,
+     "copReal": 3,
+     "ensurts": 16.67,
+     "ensurtsSense": 8.33,
+     "paper": "no fa tanta por"
+    },
+    {
+     "monstre": "quarantamaula",
+     "nom": "Quarantamaula",
+     "atacBase": 26,
+     "factor": 2,
+     "copReal": 52,
+     "ensurts": 0.96,
+     "ensurtsSense": 1.92,
+     "paper": "fa por"
+    },
+    {
+     "monstre": "home_del_sac",
+     "nom": "Home del Sac",
+     "atacBase": 18,
+     "factor": 1,
+     "copReal": 18,
+     "ensurts": 2.78,
+     "ensurtsSense": 2.78,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "bruixa",
+     "nom": "Bruixa",
+     "atacBase": 10,
+     "factor": 1,
+     "copReal": 10,
+     "ensurts": 5,
+     "ensurtsSense": 5,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "dimoni_xicotet",
+     "nom": "Dimoni Xicotet",
+     "atacBase": 9,
+     "factor": 1,
+     "copReal": 9,
+     "ensurts": 5.56,
+     "ensurtsSense": 5.56,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "moro_mussa",
+     "nom": "Moro Mussa",
+     "atacBase": 34,
+     "factor": 1,
+     "copReal": 34,
+     "ensurts": 1.47,
+     "ensurtsSense": 1.47,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "home_dels_nassos",
+     "nom": "Home dels Nassos",
+     "atacBase": 12,
+     "factor": 1,
+     "copReal": 12,
+     "ensurts": 4.17,
+     "ensurtsSense": 4.17,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "drac_patriarca",
+     "nom": "Drac del Patriarca",
+     "atacBase": 60,
+     "factor": 1,
+     "copReal": 60,
+     "ensurts": 0.83,
+     "ensurtsSense": 0.83,
+     "paper": "neutre"
+    }
+   ]
+  },
+  {
+   "disfressa": "xiquet_carabassa",
+   "nom": "Xiquet Carabassa",
+   "valentiaMax": 140,
+   "especial": "home_del_sac",
+   "resistent": "home_dels_nassos",
+   "ensurts": {
+    "butoni": 35,
+    "bubota": 23.33,
+    "quarantamaula": 5.38,
+    "home_del_sac": 3.89,
+    "bruixa": 14,
+    "dimoni_xicotet": 15.56,
+    "moro_mussa": 4.12,
+    "home_dels_nassos": 23.33,
+    "drac_patriarca": 2.33
+   },
+   "files": [
+    {
+     "monstre": "butoni",
+     "nom": "Butoni",
+     "atacBase": 4,
+     "factor": 1,
+     "copReal": 4,
+     "ensurts": 35,
+     "ensurtsSense": 35,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "bubota",
+     "nom": "Bubota",
+     "atacBase": 6,
+     "factor": 1,
+     "copReal": 6,
+     "ensurts": 23.33,
+     "ensurtsSense": 23.33,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "quarantamaula",
+     "nom": "Quarantamaula",
+     "atacBase": 26,
+     "factor": 1,
+     "copReal": 26,
+     "ensurts": 5.38,
+     "ensurtsSense": 5.38,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "home_del_sac",
+     "nom": "Home del Sac",
+     "atacBase": 18,
+     "factor": 2,
+     "copReal": 36,
+     "ensurts": 3.89,
+     "ensurtsSense": 7.78,
+     "paper": "fa por"
+    },
+    {
+     "monstre": "bruixa",
+     "nom": "Bruixa",
+     "atacBase": 10,
+     "factor": 1,
+     "copReal": 10,
+     "ensurts": 14,
+     "ensurtsSense": 14,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "dimoni_xicotet",
+     "nom": "Dimoni Xicotet",
+     "atacBase": 9,
+     "factor": 1,
+     "copReal": 9,
+     "ensurts": 15.56,
+     "ensurtsSense": 15.56,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "moro_mussa",
+     "nom": "Moro Mussa",
+     "atacBase": 34,
+     "factor": 1,
+     "copReal": 34,
+     "ensurts": 4.12,
+     "ensurtsSense": 4.12,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "home_dels_nassos",
+     "nom": "Home dels Nassos",
+     "atacBase": 12,
+     "factor": 0.5,
+     "copReal": 6,
+     "ensurts": 23.33,
+     "ensurtsSense": 11.67,
+     "paper": "no fa tanta por"
+    },
+    {
+     "monstre": "drac_patriarca",
+     "nom": "Drac del Patriarca",
+     "atacBase": 60,
+     "factor": 1,
+     "copReal": 60,
+     "ensurts": 2.33,
+     "ensurtsSense": 2.33,
+     "paper": "neutre"
+    }
+   ]
+  },
+  {
+   "disfressa": "xiqueta_bruixeta",
+   "nom": "Xiqueta Bruixeta",
+   "valentiaMax": 70,
+   "especial": "butoni",
+   "resistent": "bruixa",
+   "ensurts": {
+    "butoni": 8.75,
+    "bubota": 11.67,
+    "quarantamaula": 2.69,
+    "home_del_sac": 3.89,
+    "bruixa": 14,
+    "dimoni_xicotet": 7.78,
+    "moro_mussa": 2.06,
+    "home_dels_nassos": 5.83,
+    "drac_patriarca": 1.17
+   },
+   "files": [
+    {
+     "monstre": "butoni",
+     "nom": "Butoni",
+     "atacBase": 4,
+     "factor": 2,
+     "copReal": 8,
+     "ensurts": 8.75,
+     "ensurtsSense": 17.5,
+     "paper": "fa por"
+    },
+    {
+     "monstre": "bubota",
+     "nom": "Bubota",
+     "atacBase": 6,
+     "factor": 1,
+     "copReal": 6,
+     "ensurts": 11.67,
+     "ensurtsSense": 11.67,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "quarantamaula",
+     "nom": "Quarantamaula",
+     "atacBase": 26,
+     "factor": 1,
+     "copReal": 26,
+     "ensurts": 2.69,
+     "ensurtsSense": 2.69,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "home_del_sac",
+     "nom": "Home del Sac",
+     "atacBase": 18,
+     "factor": 1,
+     "copReal": 18,
+     "ensurts": 3.89,
+     "ensurtsSense": 3.89,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "bruixa",
+     "nom": "Bruixa",
+     "atacBase": 10,
+     "factor": 0.5,
+     "copReal": 5,
+     "ensurts": 14,
+     "ensurtsSense": 7,
+     "paper": "no fa tanta por"
+    },
+    {
+     "monstre": "dimoni_xicotet",
+     "nom": "Dimoni Xicotet",
+     "atacBase": 9,
+     "factor": 1,
+     "copReal": 9,
+     "ensurts": 7.78,
+     "ensurtsSense": 7.78,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "moro_mussa",
+     "nom": "Moro Mussa",
+     "atacBase": 34,
+     "factor": 1,
+     "copReal": 34,
+     "ensurts": 2.06,
+     "ensurtsSense": 2.06,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "home_dels_nassos",
+     "nom": "Home dels Nassos",
+     "atacBase": 12,
+     "factor": 1,
+     "copReal": 12,
+     "ensurts": 5.83,
+     "ensurtsSense": 5.83,
+     "paper": "neutre"
+    },
+    {
+     "monstre": "drac_patriarca",
+     "nom": "Drac del Patriarca",
+     "atacBase": 60,
+     "factor": 1,
+     "copReal": 60,
+     "ensurts": 1.17,
+     "ensurtsSense": 1.17,
+     "paper": "neutre"
+    }
+   ]
+  }
+ ],
+ "matriu": {
+  "xiquet_fantasma": {
+   "butoni": 1,
+   "bubota": 0.5,
+   "quarantamaula": 2,
+   "home_del_sac": 1,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  },
+  "xiquet_carabassa": {
+   "butoni": 1,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 2,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 0.5,
+   "drac_patriarca": 1
+  },
+  "xiqueta_bruixeta": {
+   "butoni": 2,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 1,
+   "bruixa": 0.5,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  },
+  "monitora_esplai": {
+   "butoni": 1,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 1,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  },
+  "llauro_tractor": {
+   "butoni": 1,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 1,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  },
+  "guiri_paella": {
+   "butoni": 1,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 1,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  },
+  "president_falla": {
+   "butoni": 1,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 1,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  },
+  "fallera_embutida": {
+   "butoni": 1,
+   "bubota": 1,
+   "quarantamaula": 1,
+   "home_del_sac": 1,
+   "bruixa": 1,
+   "dimoni_xicotet": 1,
+   "moro_mussa": 1,
+   "home_dels_nassos": 1,
+   "drac_patriarca": 1
+  }
+ },
+ "neutres": {
+  "caselles": 45,
+  "totesA1": true,
+  "detall": [
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "butoni",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "bubota",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "quarantamaula",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "home_del_sac",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "bruixa",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "dimoni_xicotet",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "moro_mussa",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "home_dels_nassos",
+    "factor": 1
+   },
+   {
+    "heroi": "monitora_esplai",
+    "monstre": "drac_patriarca",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "butoni",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "bubota",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "quarantamaula",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "home_del_sac",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "bruixa",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "dimoni_xicotet",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "moro_mussa",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "home_dels_nassos",
+    "factor": 1
+   },
+   {
+    "heroi": "llauro_tractor",
+    "monstre": "drac_patriarca",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "butoni",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "bubota",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "quarantamaula",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "home_del_sac",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "bruixa",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "dimoni_xicotet",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "moro_mussa",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "home_dels_nassos",
+    "factor": 1
+   },
+   {
+    "heroi": "guiri_paella",
+    "monstre": "drac_patriarca",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "butoni",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "bubota",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "quarantamaula",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "home_del_sac",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "bruixa",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "dimoni_xicotet",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "moro_mussa",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "home_dels_nassos",
+    "factor": 1
+   },
+   {
+    "heroi": "president_falla",
+    "monstre": "drac_patriarca",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "butoni",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "bubota",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "quarantamaula",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "home_del_sac",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "bruixa",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "dimoni_xicotet",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "moro_mussa",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "home_dels_nassos",
+    "factor": 1
+   },
+   {
+    "heroi": "fallera_embutida",
+    "monstre": "drac_patriarca",
+    "factor": 1
+   }
+  ]
+ }
+}

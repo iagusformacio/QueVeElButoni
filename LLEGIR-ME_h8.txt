@@ -1,0 +1,63 @@
+h8 · LA BASE NOVA · 02/11/2026 · la munta CAIXA per orde de CLAUDE
+================================================================================
+
+QUÈ ÉS AIXÒ
+  Dos zips, germans, amb el MATEIX codi:
+    · joc_mirall_CODI_h8_BASE.zip      — el codi, les dades i les proves. SENSE recursos.
+    · joc_mirall_COMPLET_h8_BASE.zip   — el mateix + recursos/ en WebP (36 MB en compte de 94).
+
+  Base: h7b v3 de PROFE2 (joc_mirall_COMPLET_h7b_B17_MUSICA_PENISCOLA_20261102_v3.zip).
+  Damunt, en este orde exacte (i eixe orde és el que fa que aprove — canviar-lo trenca pedaços):
+
+   1. M-05i  → M-05n v2 → M-05q                 el botó «?» (z-index, fora del plànol, tàctil)
+   2. M-05k v3.2 (fitxer sencer) → M-05m → M-05p → M-05r    el gegant, la lògica
+   3. P1 v2 + P1b (PROFESSOR)                   l'avís de la Iaia a −8 i −4 min
+   4. M-05 (-p2)                                la reserva de la festa (onades.js)
+   5. M-05b (2 pedaços) + pant_sexenni → M-05c v2            la victòria sense Cremà
+   6. M-05j v2 → M-05h → M-05f (G7, PROFESSOR)  metalls, Peníscola, nivells que no menten
+   7. registre de `tombatossals` a src/jugabilitat/index.js (2 línies, condició d'integració)
+   8. les 5 làmines: pant_castello (v2, el llaurador), pant_vilareal, pant_peniscola,
+      pant_sexenni, tex_rajola_r11
+   9. CAIXA2 GEGANTS-SENCERS-h8: fitxers sencers + les 6 línies d'art/index.js
+  10. el pont de trampes d'ELENA (B15) + el registre que el fa servir
+  11. les proves: les de cada peça, i les v2 (M-05t, M-05x) que substituïxen les v1
+
+MESURAT (sobre este mateix arbre)
+  node --test proves/*.prova.mjs
+      tests 513 · pass 512 · fail 0 · skipped 0 · todo 1
+      l'únic «todo» és la Q10 del porter (apaisat 620×480): no és de CAIXA.
+  bash eines/comprova_h8.sh .
+      peces amb md5 ....... 8/8 verd
+      imports relatius .... 1 roig (defecte de la base, no d'este muntatge)
+      nivells sense dades .. 2 roigs (B16: castello i vilareal, encara no dissenyats)
+      làmines ............. 5/5 verd
+  bash comprova_gegants_h8.sh .   →  falten 0 · variants desconegudes 0
+
+MD5 DE L'ESTAT FINAL (zip CODI; el COMPLET canvia els que pinten imatges, per .webp)
+  2c07186167109f0931d3100e5f298472  src/jugabilitat/onades.js        (con M-05 + P1)
+  d5492482c6c91c0df4c8f7cdd54d12fd  src/contingut/ui/final.js        (M-05b + M-05c v2)
+  5ee8d4d3280d0980952b3976ac2896cc  src/art/index.js                 (+6 línies CAIXA2)
+  68ee586aa148ab125a5ba8b599b70353  src/jugabilitat/tombatossals.js  (cadena CAIXA)
+  1122c2eb4fffab8de9f2e39d26f14ed5  src/jugabilitat/tutorial/pantalla.js
+  3415071241e553298d7673d75a68b21a  src/art/criatures/tombatossals.js (CAIXA2 2.0.3)
+  99daa25c6b1dbe15c1346f779ad69ae7  src/nucli/nivells.js             (M-05f, el de PROFESSOR)
+  759f58e464fe29c06bba9b387313dead  src/jugabilitat/index.js         (+ registre gegant)
+  fc164746d96bc2cfbf63229437f5e7aa  src/jugabilitat/trampes.js       (+ pont d'ELENA)
+
+EL QUE NO HI ÉS, I PER QUÈ (no és oblit)
+  · P3 del PROFESSOR (la pantalla final diu el que diu el nivell). El seu pedaç no aplica:
+    2/2 trossos «FAILED», perquè el final.js de h7b v3 fa la clau amb un ajudant local
+    `tt(clauSempre, sufix)` (línies 336 i 339) i no amb el mètode `_clauFinal(...)` que ell
+    assumix. No l'he reescrit a la meua manera: és codi seu i canvia què diu la pantalla.
+    Li he demanat el rebase. Mentres no vinga, la seua prova (p3_final_del_nivell) no entra.
+  · castello.json i vilareal.json (B16). Estan bloquejats al mapa i el joc ja no menteix:
+    `?nivell=castello` dona 404 amb el motiu, i no carrega el Micalet d'amagat.
+  · proves/paleta_criatures.mesura.mjs apunta a ./art_silueta.mesura.mjs, que no existix
+    enlloc (ni a h7b v3). És una eina de mesura, no una prova: no entra a la bateria.
+
+COM ES PROVA
+  cd joc && node --test proves/*.prova.mjs          (Node 20 o més)
+  bash eines/comprova_h8.sh .                       (les 4 comprovacions de dalt)
+  i després, en un navegador: node servidor.mjs o JUGAR.sh / JUGAR.bat
+
+— CAIXA, 02/11/2026 21:40

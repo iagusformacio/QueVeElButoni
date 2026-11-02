@@ -1,0 +1,885 @@
+{
+  "_comentari": "Totes les xifres del joc. La JUGABILITAT no escriu cap número dins del codi: el llig d'ací. Contracte 1.1.0. Balanç L5 (ELENA L5.md): Perola 7000/4s, recerca nit completable, combat 1.35. Bústia: empenta Ponentà 1.3, portes obertaInicial=false, refredament encanteris 5/15/6/10/8/20, derrotaAmbPorZero=false. Conserva el booleà invasors.caramelsQueDeixenEnFugir.",
+  "_versio": "1.1.0",
+  "porsInvasors": {
+    "_comentari": "R19.5: regles de joc aprovades; multipliquen la por causada per una criatura. No modificar el dany ni la Por com a recurs. Altres invasors: neutre fins a R19.6.",
+    "factorEspecial": 2,
+    "factorResistencia": 0.5,
+    "perTipus": {
+      "xiquet_fantasma": {
+        "especial": "quarantamaula",
+        "resistent": "bubota"
+      },
+      "xiquet_carabassa": {
+        "especial": "home_del_sac",
+        "resistent": "home_dels_nassos"
+      },
+      "xiqueta_bruixeta": {
+        "especial": "butoni",
+        "resistent": "bruixa"
+      }
+    }
+  },
+  "recursos": {
+    "capacitatPerola": 1000,
+    "capacitatSacPerCasella": 500,
+    "porMax": 2500,
+    "porPerSegonPerola": 1.4,
+    "porPerSegonPerCasellaColonitzada": 0.03,
+    "porPerInvasorEspantat": 5,
+    "porPerAdultFugit": 100
+  },
+  "desbloquejatInici": {
+    "sales": [
+      "cau",
+      "forn",
+      "sac",
+      "trinquet",
+      "rondalles"
+    ],
+    "trampes": [],
+    "portes": [],
+    "encanteris": [
+      "crida_butoni",
+      "que_ve_el_butoni"
+    ]
+  },
+  "terreny": {
+    "terra": {
+      "cavar": 3.6
+    },
+    "veta": {
+      "cavar": 1.0,
+      "caramels": 600,
+      "caramelsPerColp": 25
+    },
+    "torro": {
+      "cavar": 1.5,
+      "caramelsPerColp": 10
+    },
+    "mur_fort": {
+      "trencar": 12.0
+    },
+    "colonitzar": 2.0,
+    "fortificar": 4.0,
+    "invasorsCavenTerraMultiplicador": 0.25,
+    "aiguaVelocitat": 0.5
+  },
+  "perola": {
+    "vida": 8000,
+    "regeneracioPerSegon": 4.75,
+    "_comentari": "R6.2 (Claude): 8000 de vida i 4,75/s. La nit s'acaba a les 24:00 amb la Perola dempeus; la regeneracio entre onades fa que la defensa sostinguda compense i que la Perola puga acabar tocada pero viva."
+  },
+  "butonis": {
+    "inici": 4,
+    "maxim": 20,
+    "capacitatCarrega": 150,
+    "costCridaBase": 30,
+    "costCridaIncrement": 10,
+    "espardenyadesPerDesapareixer": 6,
+    "finestraEspardenyades": 30
+  },
+  "espardenyada": {
+    "multiplicadorFeina": 1.5,
+    "durada": 10,
+    "danyPercentatge": 0.05,
+    "humor": -5
+  },
+  "necessitats": {
+    "ganaPerSegon": 0.25,
+    "sonPerSegon": 0.18,
+    "llindarGana": 80,
+    "llindarSon": 85,
+    "ganaPerBunyol": 35,
+    "dormirRecuperaPerSegon": 3.4,
+    "dormirCuraPerSegon": 0.03,
+    "humorInicial": 70,
+    "humorSenseSou": -30,
+    "humorCobrar": 10,
+    "humorMenjar": 3,
+    "humorGuanyarCombat": 15,
+    "humorBarPerSegon": 2.5,
+    "humorGanaAltaPerSegon": -0.04,
+    "humorSonAltPerSegon": -0.03,
+    "llindarVaga": 10,
+    "segonsVagaAbansMarxar": 120,
+    "_comentari": "L5: necessitats més lentes, llindars alts i humor de combat generós; una bona defensa no perd monstres per vaga."
+  },
+  "experiencia": {
+    "nivells": [
+      0,
+      100,
+      250,
+      450,
+      700,
+      1000,
+      1400,
+      1900,
+      2500,
+      3200
+    ],
+    "bonusPerNivell": 0.12,
+    "trinquetXpPerSegon": 2,
+    "trinquetCostPerSegon": 1,
+    "combatXpPerDany": 0.5
+  },
+  "estabornit": {
+    "segonsPerRescatar": 120,
+    "vidaEnRecuperar": 0.5
+  },
+  "pou": {
+    "segonsEntreArribades": 25,
+    "maximMonstres": 20
+  },
+  "sales": {
+    "cau": {
+      "cost": 150,
+      "midaMinima": 1,
+      "capacitatPerCasella": 1
+    },
+    "forn": {
+      "cost": 125,
+      "midaMinima": 1,
+      "segonsPerBunyol": 20,
+      "bunyolsMaxPerCasella": 2
+    },
+    "sac": {
+      "cost": 50,
+      "midaMinima": 1
+    },
+    "trinquet": {
+      "cost": 200,
+      "midaMinima": 9,
+      "capacitatPerCasella": 0.5
+    },
+    "rondalles": {
+      "cost": 250,
+      "midaMinima": 9,
+      "capacitatPerCasella": 0.5
+    },
+    "taller": {
+      "cost": 250,
+      "midaMinima": 9,
+      "capacitatPerCasella": 0.5
+    },
+    "raco": {
+      "cost": 225,
+      "midaMinima": 9,
+      "capacitatPerCasella": 1,
+      "segonsReformar": 60
+    },
+    "bar": {
+      "cost": 300,
+      "midaMinima": 9,
+      "capacitatPerCasella": 0.5
+    },
+    "retornVenda": 0.5
+  },
+  "atraccio": {
+    "_comentari": "Condicions perquè arribe cada monstre pel Pou (totes s'han de complir). midaSala = caselles totals d'eixe tipus.",
+    "bubota": {
+      "sales": {
+        "cau": 1
+      }
+    },
+    "quarantamaula": {
+      "sales": {
+        "cau": 1,
+        "forn": 1
+      }
+    },
+    "home_del_sac": {
+      "sales": {
+        "sac": 9
+      }
+    },
+    "bruixa": {
+      "sales": {
+        "rondalles": 9
+      }
+    },
+    "dimoni_xicotet": {
+      "sales": {
+        "taller": 9
+      }
+    },
+    "moro_mussa": {
+      "sales": {
+        "trinquet": 9,
+        "bar": 9
+      },
+      "unic": true
+    },
+    "home_dels_nassos": {
+      "minimMonstres": 8,
+      "desDeLaHora": 22,
+      "unic": true,
+      "extra": true
+    }
+  },
+  "recerca": {
+    "puntsPerSegonBruixa": 2.0,
+    "puntsPerSegonAltres": 0.6,
+    "ordre": [
+      {
+        "tipus": "taller",
+        "categoria": "sala",
+        "cost": 14
+      },
+      {
+        "tipus": "herbes_iaia",
+        "categoria": "encanteri",
+        "cost": 18
+      },
+      {
+        "tipus": "raco",
+        "categoria": "sala",
+        "cost": 21
+      },
+      {
+        "tipus": "traca",
+        "categoria": "trampa",
+        "cost": 21
+      },
+      {
+        "tipus": "socarrat",
+        "categoria": "trampa",
+        "cost": 25
+      },
+      {
+        "tipus": "bufada_bubota",
+        "categoria": "encanteri",
+        "cost": 28
+      },
+      {
+        "tipus": "reixa_ferro",
+        "categoria": "porta",
+        "cost": 28
+      },
+      {
+        "tipus": "bar",
+        "categoria": "sala",
+        "cost": 32
+      },
+      {
+        "tipus": "ponenta",
+        "categoria": "trampa",
+        "cost": 35
+      },
+      {
+        "tipus": "possessio",
+        "categoria": "encanteri",
+        "cost": 42,
+        "extra": true
+      },
+      {
+        "tipus": "foc_falla",
+        "categoria": "encanteri",
+        "cost": 56
+      }
+    ],
+    "desbloquejaAmbTaller": {
+      "trampes": [
+        "masclet"
+      ],
+      "portes": [
+        "porta_fusta"
+      ]
+    },
+    "_comentari": "L5: costos reduïts (~7 % dels originals) i punts doblats perquè les 11 fitxes es puguen completar en una nit amb 2 Bruixes i 2 ajudants."
+  },
+  "fabricacio": {
+    "puntsPerSegon": {
+      "dimoni_xicotet": 1.5,
+      "quarantamaula": 1.2
+    },
+    "_comentari": "L5: punts i costos ajustats perquè un primer plànol isca en ~7 s amb dos treballadors."
+  },
+  "trampes": {
+    "masclet": {
+      "cost": 150,
+      "fabricacio": 20,
+      "usos": 1,
+      "dany": 90,
+      "radi": 1.8,
+      "atordir": 1.5
+    },
+    "traca": {
+      "cost": 250,
+      "fabricacio": 30,
+      "usos": 3,
+      "dany": 40,
+      "llargada": 6,
+      "recarrega": 4
+    },
+    "socarrat": {
+      "cost": 200,
+      "fabricacio": 24,
+      "usos": 5,
+      "alentir": 0.6,
+      "durada": 5,
+      "recarrega": 2
+    },
+    "ponenta": {
+      "cost": 350,
+      "fabricacio": 40,
+      "usos": 4,
+      "danyPerSegon": 25,
+      "durada": 3,
+      "alentir": 0.3,
+      "abast": 4,
+      "recarrega": 10,
+      "empenta": 1.3
+    }
+  },
+  "portes": {
+    "porta_fusta": {
+      "cost": 100,
+      "fabricacio": 16,
+      "vida": 400,
+      "obertaInicial": false
+    },
+    "reixa_ferro": {
+      "cost": 250,
+      "fabricacio": 32,
+      "vida": 900,
+      "obertaInicial": false
+    }
+  },
+  "encanteris": {
+    "crida_butoni": {
+      "por": 30,
+      "nota": "cost real = costCridaBase + costCridaIncrement × (butonis actuals − inici)",
+      "refredament": 5
+    },
+    "que_ve_el_butoni": {
+      "por": 40,
+      "refredament": 15
+    },
+    "herbes_iaia": {
+      "por": 60,
+      "cura": 150,
+      "radi": 2,
+      "refredament": 6
+    },
+    "bufada_bubota": {
+      "por": 50,
+      "radi": 3,
+      "durada": 5,
+      "refredament": 10
+    },
+    "foc_falla": {
+      "por": 120,
+      "dany": 100,
+      "radi": 2,
+      "refredament": 8
+    },
+    "possessio": {
+      "por": 20,
+      "porPerSegon": 2,
+      "refredament": 20
+    }
+  },
+  "monstres": {
+    "butoni": {
+      "vida": 60,
+      "atac": 4,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 2.2,
+      "sou": 0,
+      "alcada": 0.35,
+      "radi": 0.15,
+      "fuigCombat": true
+    },
+    "bubota": {
+      "vida": 120,
+      "atac": 6,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 2.0,
+      "sou": 30,
+      "alcada": 0.6,
+      "radi": 0.2,
+      "travessaAigua": true,
+      "especial": {
+        "nom": "esglai",
+        "recarrega": 12,
+        "radi": 3,
+        "durada": 4
+      }
+    },
+    "quarantamaula": {
+      "vida": 550,
+      "atac": 26,
+      "cadencia": 0.8,
+      "abast": 1,
+      "velocitat": 1.0,
+      "sou": 80,
+      "alcada": 0.9,
+      "radi": 0.35,
+      "casellesCau": 2,
+      "especial": {
+        "nom": "cudolada",
+        "recarrega": 8,
+        "abast": 4,
+        "dany": 40
+      }
+    },
+    "home_del_sac": {
+      "vida": 400,
+      "atac": 18,
+      "cadencia": 0.8,
+      "abast": 1,
+      "velocitat": 1.1,
+      "sou": 60,
+      "alcada": 0.85,
+      "radi": 0.3,
+      "casellesCau": 2,
+      "especial": {
+        "nom": "ensacar",
+        "recarrega": 20,
+        "llindarVida": 0.3,
+        "atordirLladre": 2
+      }
+    },
+    "bruixa": {
+      "vida": 160,
+      "atac": 10,
+      "cadencia": 1.0,
+      "abast": 5,
+      "velocitat": 1.6,
+      "sou": 70,
+      "alcada": 0.6,
+      "radi": 0.2
+    },
+    "dimoni_xicotet": {
+      "vida": 90,
+      "atac": 9,
+      "cadencia": 1.5,
+      "abast": 1,
+      "velocitat": 2.6,
+      "sou": 20,
+      "alcada": 0.4,
+      "radi": 0.15,
+      "especial": {
+        "nom": "petardet",
+        "recarrega": 6,
+        "abast": 4,
+        "dany": 15,
+        "radi": 1
+      }
+    },
+    "moro_mussa": {
+      "vida": 700,
+      "atac": 34,
+      "cadencia": 0.8,
+      "abast": 1,
+      "velocitat": 1.3,
+      "sou": 150,
+      "alcada": 0.95,
+      "radi": 0.3,
+      "casellesCau": 2,
+      "especial": {
+        "nom": "entrada",
+        "recarrega": 30,
+        "radi": 4,
+        "durada": 10,
+        "bonusDany": 0.25
+      }
+    },
+    "home_dels_nassos": {
+      "vida": 250,
+      "atac": 12,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 1.4,
+      "sou": 50,
+      "alcada": 0.7,
+      "radi": 0.25,
+      "especial": {
+        "nom": "ensumada",
+        "radi": 10,
+        "avisAnticipat": 20
+      }
+    },
+    "drac_patriarca": {
+      "vida": 1500,
+      "atac": 60,
+      "cadencia": 0.6,
+      "abast": 1.5,
+      "velocitat": 0.9,
+      "sou": 0,
+      "alcada": 0.6,
+      "radi": 0.45,
+      "casellesCau": 2,
+      "espardenyadesPerDespertar": 3
+    }
+  },
+  "herois": {
+    "xiquet_fantasma": {
+      "vida": 50,
+      "atac": 4,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 2.4,
+      "alcada": 0.45,
+      "radi": 0.18,
+      "objectiu": "sac",
+      "carrega": 100
+    },
+    "xiquet_carabassa": {
+      "vida": 140,
+      "atac": 9,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 1.4,
+      "alcada": 0.5,
+      "radi": 0.2,
+      "objectiu": "monstres"
+    },
+    "xiqueta_bruixeta": {
+      "vida": 70,
+      "atac": 8,
+      "cadencia": 0.8,
+      "abast": 5,
+      "velocitat": 1.8,
+      "alcada": 0.5,
+      "radi": 0.18,
+      "objectiu": "suport"
+    },
+    "monitora_esplai": {
+      "vida": 180,
+      "atac": 5,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 1.6,
+      "alcada": 0.75,
+      "radi": 0.22,
+      "objectiu": "suport",
+      "especial": {
+        "nom": "entrepa",
+        "recarrega": 8,
+        "cura": 40,
+        "radi": 3
+      },
+      "xiuletImmunitzaPor": true
+    },
+    "llauro_tractor": {
+      "vida": 300,
+      "atac": 15,
+      "cadencia": 0.8,
+      "abast": 1,
+      "velocitat": 1.2,
+      "alcada": 0.8,
+      "radi": 0.35,
+      "objectiu": "sac",
+      "cava": true,
+      "trencaFortificat": true
+    },
+    "guiri_paella": {
+      "vida": 200,
+      "atac": 10,
+      "cadencia": 1.0,
+      "abast": 1,
+      "velocitat": 1.3,
+      "alcada": 0.8,
+      "radi": 0.25,
+      "objectiu": "forn",
+      "aura": {
+        "radi": 4,
+        "reduccioDany": 0.3,
+        "humorPerSegon": -1
+      }
+    },
+    "president_falla": {
+      "vida": 450,
+      "atac": 20,
+      "cadencia": 0.8,
+      "abast": 1,
+      "velocitat": 1.3,
+      "alcada": 0.8,
+      "radi": 0.25,
+      "objectiu": "perola",
+      "especial": {
+        "nom": "petard_ma",
+        "recarrega": 6,
+        "abast": 4,
+        "dany": 35,
+        "radi": 2
+      },
+      "auraVelocitat": 0.2
+    },
+    "fallera_embutida": {
+      "vida": 2500,
+      "atac": 32,
+      "cadencia": 0.7,
+      "abast": 1.5,
+      "velocitat": 0.7,
+      "alcada": 1.0,
+      "radi": 0.5,
+      "objectiu": "perola",
+      "immunePor": true,
+      "reduccioFrontal": 0.5,
+      "angleFrontal": 60,
+      "especial": {
+        "nom": "ventallada",
+        "recarrega": 7,
+        "dany": 50,
+        "abast": 2,
+        "espenta": 1.5
+      },
+      "mascleta": {
+        "llindarVida": 0.5,
+        "dany": 65,
+        "radi": 4,
+        "atordir": 2
+      },
+      "_comentari": "R6.2: la Fallera feia 75 de dany per segon a la Perola i decidia la nit sencera en els ultims 75 s. Ara fa 45,7 (32/0,7), i baixen els especials, perque l'ultim assalt es not pero no es un penya-segat."
+    }
+  },
+  "invasors": {
+    "segonsCaminarFins": 0,
+    "caramelsQueDeixenEnFugir": true,
+    "xiquetsPodenSerReformats": true
+  },
+  "puntuacio": {
+    "tresBunyols": {
+      "robatMaxim": 0.1,
+      "monstresPerdutsMaxim": 0
+    },
+    "dosBunyols": {
+      "robatMaxim": 0.3
+    },
+    "_comentari": "L5: es manté el tercer bunyol sense monstres perduts; despertar el Drac suma bonusDrac (màxim 3)."
+  },
+  "jugabilitat": {
+    "_comentari": "Xifres de la LOGICA de la ELENA (L1-L4). La resta de seccions queden intactes; L5 ajustara el balanç.",
+    "cami": {
+      "peticionsPerTick": 3,
+      "maximExpansions": 1400,
+      "maximCache": 64,
+      "costAigua": 2,
+      "costCavarTerra": 10,
+      "costMurFort": 18,
+      "costPortaEnemiga": 6,
+      "costDiagonal": 1.4142,
+      "epsilonArribada": 0.08,
+      "pesHeuristica": 1.02
+    },
+    "tasques": {
+      "segonsRefresc": 0.4,
+      "prioritats": {
+        "cavar": 120,
+        "recollir": 95,
+        "rescatar": 80,
+        "instalar": 70,
+        "colonitzar": 55,
+        "fortificar": 25,
+        "passejar": 5
+      },
+      "penalitzacioDistancia": 0.55,
+      "penalitzacioReserva": 14,
+      "bonusVeta": 18,
+      "bonusTorro": 6,
+      "maximReservaCavar": 1,
+      "maximFortificar": 2,
+      "segonsEntreFortificacions": 8,
+      "segonsAbansFortificar": 20,
+      "maximTasques": 220,
+      "jitter": 0.01
+    },
+    "butonis": {
+      "maximMa": 8,
+      "distanciaTreballParet": 1.15,
+      "distanciaCasella": 0.6,
+      "segonsCopCavar": 0.5,
+      "segonsAtordit": 0.55,
+      "segonsDipositarParcial": 3,
+      "segonsPasseig": 3.5,
+      "radiPasseig": 7,
+      "radiFuigInvasors": 5,
+      "radiCercaFugida": 8,
+      "segonsFugida": 6,
+      "segonsDescansTorro": 6,
+      "segonsEntrePeticions": 1.2,
+      "segonsMaximTasca": 90,
+      "segonsEvitaTasca": 6,
+      "velocitatCarregat": 0.85,
+      "velocitatFugint": 1.2,
+      "alcadaPortar": 0.15
+    },
+    "economia": {
+      "segonsRefrescColonitzades": 1,
+      "segonsEntreAlertesSacPle": 12
+    },
+    "construccio": {
+      "maximCasellesPerArrossegar": 64
+    },
+    "necessitats": {
+      "_comentari": "L2: deriva de gana/son/humor, vaga i alertes.",
+      "ganaInicialMaxima": 20,
+      "sonInicialMaxima": 20,
+      "segonsEntreAlertes": 20,
+      "segonsIconaCura": 3
+    },
+    "criatures": {
+      "_comentari": "L2: radios, llindars i temps de la maquina d'estats.",
+      "radiLluita": 6,
+      "passosVista": 10,
+      "llindarBar": 35,
+      "llindarDeixarBar": 65,
+      "llindarDespertar": 8,
+      "segonsCobrar": 4,
+      "segonsPatrulla": 6,
+      "segonsPasseig": 3,
+      "radiPasseig": 7,
+      "segonsEntreAlertesAtac": 15,
+      "segonsSenseJac": 8,
+      "distanciaCasella": 0.6,
+      "prioritatCami": 40
+    },
+    "pou": {
+      "segonsComprovacioExtra": 5,
+      "radiEixida": 2
+    },
+    "ma": {
+      "_comentari": "L2: Mà de la Iaia, rescat manual i espardenyades.",
+      "espardenyadesPerVaga": 6
+    },
+    "sales_logica": {
+      "segonsRefrescJacos": 2,
+      "segonsEntreAlertesSenseLloc": 20,
+      "bunyolsInicials": 1
+    },
+    "experiencia": {
+      "curaPerNivell": 0.15,
+      "segonsIconaNivell": 4
+    },
+    "onades": {
+      "_comentari": "L3: calendari, ritme d'eixida i colles d'invasors.",
+      "segonsEntreInvasors": 0.6,
+      "prioritatCami": 30,
+      "separacioInvasors": 0.35
+    },
+    "herois": {
+      "_comentari": "L3: FSM dels invasors, cavar terra, robatoris i fugida.",
+      "segonsEntrePeticions": 1.2,
+      "distanciaCasella": 0.7,
+      "segonsCavarCop": 0.5,
+      "velocitatFugint": 2.2,
+      "segonsFugidaMaxima": 30,
+      "radiPorta": 1.2,
+      "segonsFornEmpastifat": 25,
+      "segonsEntreAlertesRobatori": 12,
+      "segonsEntreAlertesExcavador": 20,
+      "distanciaSuport": 2.2,
+      "prioritatCami": 30,
+      "maximAlentiment": 0.95
+    },
+    "combat": {
+      "_comentari": "L5: danys, projectils, aures i defensa de la Perola. multiplicadorDanyMonstres=1.35 eixit de les simulacions.",
+      "velocitatProjectil": 9,
+      "radiImpacte": 0.45,
+      "segonsFerit": 0.35,
+      "segonsEntreAlertesPerola": 12,
+      "segonsEntreMentoresPerola": 40,
+      "radiAuraPresident": 5,
+      "radiXiulet": 4,
+      "multiplicadorDanyMonstres": 1.35
+    },
+    "especials": {
+      "_comentari": "L3: cooldowns i radis dels especials.",
+      "segonsEntreEnsumades": 15,
+      "segonsAura": 0.6
+    },
+    "raco": {
+      "_comentari": "L3: reforma dels xiquets i fugida dels adults.",
+      "vidaEnReformar": 0.5,
+      "segonsFugida": 30
+    },
+    "recerca": {
+      "_comentari": "L4: cua estricta, extra de Possessió i ritme de publicació.",
+      "segonsProgres": 1,
+      "inclouExtres": true,
+      "sacseig": 0.2,
+      "duradaSacseig": 0.18,
+      "alturaFX": 0.8
+    },
+    "trampes": {
+      "_comentari": "L4: radis i presentació de les trampes i del Taller.",
+      "radiTreball": 0.65,
+      "radiSocarrat": 1.5,
+      "radiTraca": 0.9,
+      "angleCon": 0.7854,
+      "sacseigMasclet": 0.4,
+      "sacseigTraca": 0.35,
+      "duradaSacseig": 0.2,
+      "alturaFX": 0.4,
+      "vidaTrampa": 1,
+      "segonsFXFabricacio": 1.5,
+      "segonsFXPonenta": 0.4
+    },
+    "portes": {
+      "_comentari": "L4: ritme de trencament de les portes pels invasors.",
+      "multiplicadorDanyHeroi": 2,
+      "segonsEntreCops": 0.5,
+      "sacseig": 0.15,
+      "duradaSacseig": 0.12
+    },
+    "encanteris": {
+      "_comentari": "L4: Possessió, ordre de «Que ve el Butoni!» i efectes.",
+      "radiPossessio": 1.5,
+      "velocitatPossessio": 3.5,
+      "duradaOrdre": 10,
+      "multiplicadorVelocitatOrdre": 1.2,
+      "sacseig": 0.25,
+      "duradaSacseig": 0.2,
+      "alturaFX": 0.6
+    },
+    "final": {
+      "_comentari": "R6.2 (Claude): la nit s'acaba a les 24:00 amb la Perola dempeus (esperarMitjanit=true); la victoria tambe s'avalua cada minut de joc des de jugabilitat/onades.js (_comprovarMitjanit). Si la Fallera cau abans, la victoria queda pendent i es cobra a mitjanit. El Drac dona Por i un bunyol extra.",
+      "esperarMitjanit": true,
+      "bonusDrac": 1,
+      "minimBunyols": 1,
+      "maximBunyols": 3,
+      "sacseig": 0.8,
+      "duradaSacseig": 1.5,
+      "alturaFX": 1,
+      "porDrac": 100,
+      "derrotaAmbPorZero": false,
+      "segonsPorZero": 10
+    },
+    "b14": {
+      "segonsNeteja": 2,
+      "estrelles": {
+        "guanyar": 1,
+        "fraccioDues": 0.5,
+        "maxim": 3
+      },
+      "caramelsMinimVictoria": 1,
+      "clauMillor": "que_ve_el_butoni.b14.peniscola.estrelles"
+    }
+  },
+  "_balanc": "1.5.0-L5",
+  "ajudants": {
+    "papa_luna": {
+      "buMaxim": 13,
+      "velocitatCarrega": 5.2,
+      "velocitatRetorn": 2.1,
+      "abastCarrega": 1.25,
+      "radiDeteccio": 30,
+      "segonsEntreCarregues": 1.1,
+      "segonsAlcar": 1.2,
+      "segonsRetornMax": 14,
+      "radiBu": 1.35,
+      "segonsEntreBu": 1.0,
+      "onadesActives": [
+        2,
+        3
+      ],
+      "alcada": 1.25,
+      "radi": 0.32
+    }
+  }
+}

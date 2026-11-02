@@ -1,0 +1,40 @@
+/* Estils base de la pàgina. Propietari: COORDINADOR.
+   La interfície del joc (HUD, panells, menús) va a src/contingut/ui/*.css (FETS). */
+html, body {
+  margin: 0;
+  height: 100%;
+  /* `100dvh` = l'alçada de debò visible en un mòbil (la barra de Safari i la de gestos
+     d'Android canvia la de `100vh`). Va després de `height: 100%` a propòsit: si el
+     navegador no entén `dvh`, es queda amb el `100%` d'abans. */
+  height: 100dvh;
+  overflow: hidden;
+  background: #0d0812;
+  color: #ede3d1;
+  font-family: Georgia, 'Times New Roman', serif;
+  /* Que res del joc no es puga «arrossegar» ni seleccionar amb el dit: en un joc de
+     tocar, el text seleccionat i la imatge arrossegada són errors de maneig. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Marges segurs (notxa, barra de gestos, cantonades). Amb `viewport-fit=cover` del
+   `index.html`, estes variables són el que cal respectar a les vores. */
+:root {
+  --marge-segur-baix: env(safe-area-inset-bottom, 0px);
+  --marge-segur-dalt: env(safe-area-inset-top, 0px);
+  --marge-segur-esq: env(safe-area-inset-left, 0px);
+  --marge-segur-dret: env(safe-area-inset-right, 0px);
+}
+#escena { position: fixed; inset: 0; }
+#escena canvas { touch-action: none; }   /* els gestos de càmera són d'IAGUS, no del navegador */
+#escena canvas { display: block; width: 100%; height: 100%; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui .interactiu, #ui button, #ui input, #ui select { pointer-events: auto; }
+#carregant {
+  position: fixed; inset: 0;
+  padding-bottom: var(--marge-segur-baix); display: grid; place-items: center;
+  font-size: 1.4rem; letter-spacing: .05em; background: #0d0812; z-index: 100;
+}
+#carregant.error { color: #ff9b7a; padding: 2rem; text-align: center; }

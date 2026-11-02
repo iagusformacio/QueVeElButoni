@@ -1,0 +1,9 @@
+# Netlify publica la carpeta joc/ tal qual (no hi ha compilació).
+[build]
+  publish = "joc"
+  command = ""
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

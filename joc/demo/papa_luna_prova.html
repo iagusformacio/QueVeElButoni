@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R30 · El Papa Luna · prova</title>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14101a; color: #f0e4ce; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 14px 20px 6px; }
+  h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: .2px; }
+  .sub { color: #a894c4; font-size: 13px; max-width: 1100px; }
+  #escena { display: block; width: 100%; height: 460px; background: radial-gradient(circle at 50% 30%, #2a2233 0%, #120e18 70%); }
+  .barra { display: flex; gap: 8px; padding: 10px 20px; flex-wrap: wrap; }
+  button { font: inherit; padding: 9px 14px; min-height: 40px; border-radius: 10px; border: 1px solid #4b3d63;
+           background: #241a33; color: #f0e4ce; cursor: pointer; }
+  button:hover { background: #32244a; }
+  .lliçons { padding: 4px 20px 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .lliçons figure { margin: 0; }
+  .lliçons figcaption { font-size: 12px; color: #a894c4; padding-top: 4px; }
+  ul.proves { list-style: none; padding: 0 20px; margin: 0 0 10px; }
+  ul.proves li { padding: 3px 0; font-size: 13px; border-bottom: 1px solid #241a33; }
+  ul.proves code { color: #ffd97a; font-size: 12px; }
+  li.ok b { color: #8ee08e; } li.ko b { color: #ff8080; }
+  .resum { margin: 0 20px 20px; padding: 10px 14px; border-radius: 10px; background: #1d3a24; color: #b8f0b8; font-weight: 600; }
+  .resum.ko { background: #3a1d1d; color: #ffb8b8; }
+  @media (max-width: 900px) { #escena { height: 320px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>R30 · El Papa Luna de Peníscola</h1>
+  <div class="sub">L'estàtua de pedra del cau: assegut al tron no es mou; a l'onada 2 s'alça i carrega contra els
+  monstres; al tretzé BU torna a seure. El comptador i els textos són d'ELENA i FETS: ací només hi ha el model,
+  el tron i l'API per a alçar-lo.</div>
+</header>
+<canvas id="escena"></canvas>
+<div class="barra">
+  <button id="b-estatua">1 · estàtua (postura 0)</button>
+  <button id="b-mig">2 · s'alça (postura 0,45)</button>
+  <button id="b-dret">3 · dret (postura 1)</button>
+  <button id="b-carrega">4 · carregant (atacar)</button>
+  <button id="b-torna">5 · torna al tron</button>
+</div>
+<h2 style="padding:0 20px;font-size:15px;margin:4px 0 8px;color:#ffd97a">Proves</h2>
+<ul class="proves" id="proves"></ul>
+<p class="resum" id="resum">…</p>
+
+<script type="module">
+import * as THREE from 'three';
+import { crearPapaLuna, crearTronPapa, VERSIO_PAPA, ALCADA_PAPA, PEDRA_PAPA } from '../src/art/criatures/papa_luna.js';
+
+const proves = [];
+async function prova(nom, f) {
+  let ok = false, detall = '';
+  try {
+    const r = await f();
+    ok = r === true || (r && r.ok === true);
+    detall = (r && r.detall) || (typeof r === 'string' ? r : '');
+  } catch (e) {
+    ok = false;
+    detall = String(e && e.message ? e.message : e);
+  }
+  proves.push({ nom, ok, detall });
+}
+
+/* ───────── escena ───────── */
+const cv = document.getElementById('escena');
+const render = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+render.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+render.shadowMap.enabled = true;
+render.shadowMap.type = THREE.PCFSoftShadowMap;
+render.outputColorSpace = THREE.SRGBColorSpace;
+render.toneMapping = THREE.ACESFilmicToneMapping;
+render.toneMappingExposure = 1.16;
+
+const escena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 2, 0.1, 60);
+camera.position.set(2.1, 1.55, 3.35);
+camera.lookAt(0.15, 1.05, 0);
+
+const llum = new THREE.DirectionalLight(0xfff0d4, 2.75);
+llum.position.set(2.6, 4.2, 3.0);
+llum.castShadow = true;
+llum.shadow.mapSize.set(1024, 1024);
+llum.shadow.camera.left = -3; llum.shadow.camera.right = 3;
+llum.shadow.camera.top = 3.4; llum.shadow.camera.bottom = -1;
+escena.add(llum);
+escena.add(new THREE.HemisphereLight(0xa8bcff, 0x4a3a30, 0.85));
+const contra = new THREE.DirectionalLight(0x9fb6ff, 0.9);
+contra.position.set(-2.4, 2.2, -2.6);
+escena.add(contra);
+const caliu = new THREE.PointLight(0xff9a3c, 9, 7, 2);
+caliu.position.set(-2.1, 1.3, 1.6);
+escena.add(caliu);
+
+// sòl de pedra i una ombra de sala
+const sol = new THREE.Mesh(
+  new THREE.CircleGeometry(3.4, 40),
+  new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.96 })
+);
+sol.rotation.x = -Math.PI / 2;
+sol.receiveShadow = true;
+escena.add(sol);
+
+const tres = [];
+for (let i = 0; i < 3; i++) {
+  const papa = crearPapaLuna({ variant: i, ambTron: false });
+  papa.objecte.position.set((i - 1) * 1.06, 0, 0);
+  escena.add(papa.objecte);
+  const tron = crearTronPapa({ variant: i });
+  tron.position.set((i - 1) * 1.06, 0, -0.06);
+  escena.add(tron);
+  tres.push(papa);
+}
+
+function posa(i, v) { tres[i].posarPostura(v); }
+posa(0, 0);
+posa(1, 0.45);
+posa(2, 1);
+
+function redimensiona() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  render.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', redimensiona);
+redimensiona();
+
+let carregant = 0;
+function bucle() {
+  requestAnimationFrame(bucle);
+  if (carregant > 0) {
+    carregant -= 1 / 60;
+    tres[2].actualitzar(1 / 60, { anim: 'atacar' });
+  }
+  render.render(escena, camera);
+}
+bucle();
+
+/* ───────── botons ───────── */
+document.getElementById('b-estatua').onclick = () => { posa(0, 0); posa(1, 0); posa(2, 0); };
+document.getElementById('b-mig').onclick = () => { posa(0, 0); posa(1, 0.45); posa(2, 0.45); };
+document.getElementById('b-dret').onclick = () => { posa(0, 1); posa(1, 1); posa(2, 1); };
+document.getElementById('b-carrega').onclick = () => { posa(2, 1); carregant = 999; };
+document.getElementById('b-torna').onclick = () => {
+  carregant = 0;
+  for (const p of tres) p.seure({ durada: 1.2 });
+};
+
+/* ───────── proves ───────── */
+const comptarTriangles = (obj) => {
+  let n = 0;
+  obj.traverse((o) => {
+    if (o.isMesh && o.geometry) {
+      const g = o.geometry;
+      n += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    }
+  });
+  return Math.round(n);
+};
+const alcadaDe = (obj) => {
+  obj.updateMatrixWorld(true);
+  return new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3()).y;
+};
+
+await prova('P1 · versió i mesures', () => ({
+  ok: VERSIO_PAPA === '30.2.1' && ALCADA_PAPA === 1.62 && PEDRA_PAPA === 0x9c968c,
+  detall: `${VERSIO_PAPA} · ${ALCADA_PAPA} m · #${PEDRA_PAPA.toString(16)}`,
+}));
+
+const papa = tres[2];
+const tron = escena.children.find((o) => o.name === 'tron_papa');
+
+await prova('P2 · noms per al motor', () => ({
+  ok: papa.objecte.name === 'papa_luna' && !!tron,
+  detall: `${papa.objecte.name} · ${tron ? tron.name : 'sense tron'}`,
+}));
+
+await prova('P3 · comença assegut i de pedra', () => {
+  const p = crearPapaLuna({ variant: 0 });
+  return { ok: p.postura === 0 && p.dePedra === true, detall: `postura ${p.postura} · pedra ${p.dePedra}` };
+});
+
+await prova('P4 · la closca de pedra és visible i opaca', () => {
+  const p = crearPapaLuna({});
+  const closques = [];
+  p.objecte.traverse((o) => { if (o.userData.esClosca) closques.push(o); });
+  p.actualitzar(0.016, { anim: 'repos' });
+  const op = p.materials.pedra.opacity;
+  return { ok: closques.length >= 3 && closques.every((c) => c.visible) && op > 0.99, detall: `${closques.length} closques · opacitat ${op.toFixed(2)}` };
+});
+
+await prova('P5 · caminar el té dret en 2 s i la pedra cau', () => {
+  const p = crearPapaLuna({});
+  p.actualitzar(0.016, { anim: 'repos' });
+  for (let i = 0; i < 130; i++) p.actualitzar(1 / 60, { anim: 'caminar' });
+  const closques = [];
+  p.objecte.traverse((o) => { if (o.userData.esClosca) closques.push(o); });
+  return {
+    ok: p.postura > 0.99 && closques.every((c) => !c.visible),
+    detall: `postura ${p.postura.toFixed(2)} · pedra oculta ${closques.every((c) => !c.visible)}`,
+  };
+});
+
+await prova('P6 · seure() el torna al tron', async () => {
+  const p = crearPapaLuna({});
+  for (let i = 0; i < 130; i++) p.actualitzar(1 / 60, { anim: 'caminar' });
+  const promesa = p.seure({ durada: 1.1 });
+  let intents = 0;
+  while (p.postura > 0.001 && intents < 400) { p.actualitzar(1 / 60, { anim: 'repos' }); intents++; }
+  await promesa;
+  return { ok: p.postura <= 0.001, detall: `postura ${p.postura.toFixed(3)} · ${intents} fotogrames` };
+});
+
+await prova('P7 · el nombre de triangles cap en el pressupost', () => {
+  const n = comptarTriangles(papa.objecte);
+  return { ok: n > 700 && n < 9000, detall: `${n} tris (Papa + closca)` };
+});
+
+await prova('P8 · dret fa 1,62 m d\'alçada', () => {
+  const p = crearPapaLuna({});
+  p.posarPostura(1);
+  const h = alcadaDe(p.objecte);
+  return { ok: Math.abs(h - 1.62) < 0.14, detall: `${h.toFixed(2)} m` };
+});
+
+await prova('P9 · el tron fa 1,48 m i es queda a banda', () => {
+  const t = crearTronPapa({});
+  const h = alcadaDe(t);
+  return { ok: Math.abs(h - 1.48) < 0.16 && !t.getObjectByName('papa_luna'), detall: `${h.toFixed(2)} m · ${t.name}` };
+});
+
+await prova('P10 · flash pinta i es desfà sense trencar res', () => {
+  const p = crearPapaLuna({});
+  p.flash(0xfff0c8);
+  p.actualitzar(0.05, { anim: 'repos' });
+  const a = p.materials.cos.emissiveIntensity;
+  for (let i = 0; i < 20; i++) p.actualitzar(1 / 60, { anim: 'repos' });
+  return { ok: a > 0 && p.materials.cos.emissiveIntensity === 0, detall: `emissiu ${a.toFixed(2)} → 0` };
+});
+
+await prova('P11 · cap NaN després de 300 fotogrames', () => {
+  const p = crearPapaLuna({});
+  for (let i = 0; i < 300; i++) p.actualitzar(1 / 60, { anim: i > 120 ? 'correr' : 'especial' });
+  const m = p.objecte.matrixWorld.elements;
+  return { ok: m.every((x) => Number.isFinite(x)), detall: `${m.length} elements finits` };
+});
+
+await prova('P12 · destruir() no llança', () => {
+  const p = crearPapaLuna({});
+  p.destruir();
+  return { ok: true, detall: 'ok' };
+});
+
+await prova('X1 · la pàgina cap en 412 px', () => ({
+  ok: document.documentElement.scrollWidth <= innerWidth + 1,
+  detall: `${document.documentElement.scrollWidth} ≤ ${innerWidth}`,
+}));
+
+/* pintar la llista */
+const llista = document.getElementById('proves');
+for (const p of proves) {
+  const li = document.createElement('li');
+  li.className = p.ok ? 'ok' : 'ko';
+  li.innerHTML = `<b>${p.ok ? '✓' : '✗'}</b> ${p.nom}${p.detall ? ' · <code>' + p.detall + '</code>' : ''}`;
+  llista.appendChild(li);
+}
+const ok = proves.filter((p) => p.ok).length;
+const resum = document.getElementById('resum');
+resum.textContent = `${ok}/${proves.length} proves en verd${ok === proves.length ? ' · tot bé' : ' · HI HA FALLADES'}`;
+resum.classList.toggle('ko', ok !== proves.length);
+window.__proves = proves;
+window.__llest = true;
+</script>
+</body>
+</html>

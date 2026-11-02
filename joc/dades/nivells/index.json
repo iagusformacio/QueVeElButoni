@@ -1,0 +1,66 @@
+{
+  "versio": 1,
+  "id": "la_terreta",
+  "nivells": [
+    {
+      "id": "morella",
+      "num": 0,
+      "nom": "Morella · el Sexenni",
+      "fitxer": "nivells/morella.json",
+      "monstres": [
+        "butoni",
+        "bubota"
+      ],
+      "desbloqueja": "peniscola",
+      "ordre": 0
+    },
+    {
+      "id": "peniscola",
+      "num": 1,
+      "nom": "Peníscola · l'Ermitana",
+      "fitxer": "nivells/peniscola.json",
+      "monstres": [
+        "butoni",
+        "bubota",
+        "bruixa"
+      ],
+      "ajudant": "papa_luna",
+      "desbloqueja": "castello",
+      "ordre": 1
+    },
+    {
+      "id": "castello",
+      "num": 2,
+      "nom": "Castelló · la Magdalena",
+      "fitxer": "nivells/castello.json",
+      "monstres": [
+        "butoni",
+        "bubota",
+        "bruixa",
+        "dimoni_xicotet"
+      ],
+      "ajudant": "tombatossals",
+      "recluta": "tombatossals",
+      "desbloqueja": "vilareal",
+      "ordre": 2
+    },
+    {
+      "id": "vilareal",
+      "num": 3,
+      "nom": "Vila-real · nit de Reis",
+      "fitxer": "nivells/vilareal.json",
+      "monstres": [
+        "butoni",
+        "bubota",
+        "bruixa",
+        "dimoni_xicotet"
+      ],
+      "cabdill_pendent": "moro_mussa",
+      "ajudant": "pasqualet",
+      "requerix": [
+        "tombatossals"
+      ],
+      "ordre": 3
+    }
+  ]
+}

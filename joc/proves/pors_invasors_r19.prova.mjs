@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {multiplicadorPorInvasor as m} from '../src/jugabilitat/por_invasors.js';
+import {HEROI,MONSTRE} from '../src/nucli/contracte.js';
+const eq=JSON.parse(readFileSync(new URL('../dades/equilibri.json',import.meta.url)));
+const parelles=[[HEROI.FANTASMA,MONSTRE.QUARANTAMAULA,MONSTRE.BUBOTA],[HEROI.CARABASSA,MONSTRE.HOME_DEL_SAC,MONSTRE.HOME_DELS_NASSOS],[HEROI.BRUIXETA,MONSTRE.BUTONI,MONSTRE.BRUIXA]];
+test('dades només trien tipus reals i dues criatures diferents',()=>{for(const [heroi,fort,baix] of parelles){assert.ok(eq.herois[heroi],heroi);assert.ok(eq.monstres[fort],fort);assert.ok(eq.monstres[baix],baix);assert.notEqual(fort,baix)}assert.equal(Object.keys(eq.porsInvasors.perTipus).length,3)});
+test('sis parelles aprovades amb factors exactes',()=>{for(const [h,fort,baix] of parelles){assert.equal(m(eq,h,fort),2);assert.equal(m(eq,h,baix),0.5)}});
+test('totes les altres criatures són neutres',()=>{for(const [h,fort,baix] of parelles)for(const monstre of Object.keys(eq.monstres))if(monstre!==fort&&monstre!==baix)assert.equal(m(eq,h,monstre),1,`${h}/${monstre}`)});
+test('adults, monstres i identificadors desconeguts no reben parelles inventades',()=>{for(const h of [HEROI.MONITORA,HEROI.LLAURO,HEROI.GUIRI,HEROI.PRESIDENT,HEROI.FALLERA,'altre',null])assert.equal(m(eq,h,MONSTRE.BUBOTA),1)});
+test('absència de dades, factors trencats o noms no vàlids dona neutre',()=>{assert.equal(m(null,'x','y'),1);assert.equal(m({},'x','y'),1);assert.equal(m(eq,HEROI.FANTASMA,null),1);const e=structuredClone(eq);e.porsInvasors.factorEspecial=NaN;assert.equal(m(e,HEROI.FANTASMA,MONSTRE.QUARANTAMAULA),1);e.porsInvasors.factorResistencia=0;assert.equal(m(e,HEROI.FANTASMA,MONSTRE.BUBOTA),1)});
+test('consulta pura no modifica l’equilibri ni les dades',()=>{const abans=JSON.stringify(eq);for(const [h,f,r] of parelles){m(eq,h,f);m(eq,h,r)}assert.equal(JSON.stringify(eq),abans)});

@@ -1,0 +1,228 @@
+{
+  "_comentari": "Bestiari verificat per FETS. Cada fet du la font consultada (títol + URL). Els fets amb «verificar» s'han de contrastar amb la font primària.",
+  "criatures": {
+    "butoni": {
+      "nom": "Butoni",
+      "fets": [
+        {"text": "«Que ve el Butoni i se t'emportarà!» era l'amenaça que pares i mares repetien als menuts per fer-los anar a dormir.", "font": {"titol": "Bullent, «Bestiari dels monstres valencians» (PDF)", "url": "https://www.bullent.net/ficheros/libros/Llibre_Monstres_2ed_17.pdf"}},
+        {"text": "Francesc Gisbert el descriu com un «fantasma que fa por», negre i feréstec; a Gandia li deien Botoni i el feien parent del dimoni.", "font": {"titol": "RodaMots · F. Gisbert, «Butoni»", "url": "https://rodamots.cat/escreix/francesc-gisbert-butoni/"}},
+        {"text": "És un dels espantacriatures amb més vigència al País Valencià, al costat del dimoni xicotet, la Quarantamaula o el moro Mussa.", "font": {"titol": "F. Gisbert, «Els monstres han tornat» (IEC, PDF)", "url": "https://publicacions.iec.cat/repository/pdf/00000532/00000041.pdf"}}
+      ]
+    },
+    "bubota": {
+      "nom": "Bubota",
+      "fets": [
+        {"text": "El Diccionari normatiu valencià definix «bubota» com a espantall i també com a fantasma o ànima en pena.", "font": {"titol": "AVL, Diccionari normatiu valencià: «bubota»", "url": "http://www.avl.gva.es/lexicval/mobile/?paraula=Bubota"}},
+        {"text": "Figura entre les criatures fantàstiques amb més vigència del País Valencià segons l'estudi de Francesc Gisbert per a l'IEC.", "font": {"titol": "F. Gisbert, «Els monstres han tornat» (IEC, PDF)", "url": "https://publicacions.iec.cat/repository/pdf/00000532/00000041.pdf"}},
+        {"text": "L'ETNO va convertir unes enagües de la seua col·lecció en una bubota dins la campanya «Espanta la por».", "font": {"titol": "L'ETNO, nota de premsa «Espanta la por»", "url": "https://letno.dival.es/en/pagina/press/letno-torna-reviure-als-monstres-valencians-amb-espanta-la-por"}}
+      ]
+    },
+    "quarantamaula": {
+      "nom": "Quarantamaula",
+      "fets": [
+        {"text": "L'ETNO la descriu com una bèstia meitat gallina i meitat home, «filla del mateix Dimoni», amb unes urpes enormes.", "font": {"titol": "L'ETNO, fullet «Vestir la por» (PDF)", "url": "https://letno.dival.es/sites/default/files/FULLET-SALA-VESTIR-LA-POR.pdf"}},
+        {"text": "Pot semblar una gata malèvola o un caragol, s'amaga pels canyars, camina per les teulades i et pot fer una cudolada.", "font": {"titol": "L'ETNO, fullet «Vestir la por» (PDF)", "url": "https://letno.dival.es/sites/default/files/FULLET-SALA-VESTIR-LA-POR.pdf"}},
+        {"text": "Té tants noms com pobles: la Cuca Maula, la Quicamaula i la Corantameula.", "font": {"titol": "L'ETNO, fullet «Vestir la por» (PDF)", "url": "https://letno.dival.es/sites/default/files/FULLET-SALA-VESTIR-LA-POR.pdf"}},
+        {"text": "L'exposició «Vestir la por» (L'ETNO, 2019) va inspirar nou propostes de moda monstruosa fetes per alumnat de l'EASD.", "font": {"titol": "L'ETNO, exposició «Vestir la por» (2019)", "url": "https://letno.dival.es/va/exposicion/exposicio-temporal/vestir-la-por-tots-sants-monstres-valencians"}}
+      ]
+    },
+    "home_del_sac": {
+      "nom": "Home del Sac",
+      "fets": [
+        {"text": "És un dels espantacriatures valencians amb més vigència segons Francesc Gisbert (IEC).", "font": {"titol": "F. Gisbert, «Els monstres han tornat» (IEC, PDF)", "url": "https://publicacions.iec.cat/repository/pdf/00000532/00000041.pdf"}},
+        {"text": "L'ETNO va publicar el conte «L'Home del Sac» el 2023, el número 6 de la col·lecció «Espanta la por», signat per A. Francés i M. Bou.", "font": {"titol": "L'ETNO, conte «L'Home del Sac» (2023)", "url": "https://letno.dival.es/va/publicacion/lhome-del-sac"}},
+        {"text": "«Espanta la por! 2023» va oferir el taller familiar «Què en saps dels sacs de l'home del sac?» per preguntar-se què du dins.", "font": {"titol": "L'ETNO, taller «Què en saps dels sacs de l'home del sac?»", "url": "https://letno.dival.es/en/actividad/courses-and-workshops/what-do-you-know-about-bogeyman-bags"}},
+        {"text": "No entra a les cases: guaita els carrers amb el sac a l'esquena i busca xiquets despistats.", "font": {"titol": "À Punt, «Espantacriatures típics valencians»", "url": "https://www.apuntmedia.es/noticies/societat/enlla-carabasses-tetriques-aquestes-son-espantacriatures-tipiques-valencianes_1_1462630.html"}}
+      ]
+    },
+    "bruixa": {
+      "nom": "Bruixa",
+      "fets": [
+        {"text": "Les bruixes apareixen a la llista d'espantacriatures valencians amb més vigència de Francesc Gisbert (IEC).", "font": {"titol": "F. Gisbert, «Els monstres han tornat» (IEC, PDF)", "url": "https://publicacions.iec.cat/repository/pdf/00000532/00000041.pdf"}},
+        {"text": "El conte «Soc una bruixa?» (L'ETNO, 2022), de Mercè Climent i Marc Bou, mostra unes bruixes valencianes ben diferents del tòpic.", "font": {"titol": "L'ETNO, conte «Soc una bruixa?» (2022)", "url": "https://letno.dival.es/va/publicacion/soc-una-bruixa"}},
+        {"text": "«Espanta la por! 2022» convidava a «volar en gerres com les bruixes valencianes» i a visitar «coves de mil dimonis».", "font": {"titol": "L'ETNO, «Espanta la por! 2022»", "url": "https://letno.dival.es/va/actividad/cursos-i-tallers/espanta-la-por-2022"}}
+      ]
+    },
+    "dimoni_xicotet": {
+      "nom": "Dimoni Xicotet",
+      "fets": [
+        {"text": "El «dimoni xicotet» és un dels espantacriatures amb més vigència al País Valencià, segons Francesc Gisbert (IEC).", "font": {"titol": "F. Gisbert, «Els monstres han tornat» (IEC, PDF)", "url": "https://publicacions.iec.cat/repository/pdf/00000532/00000041.pdf"}},
+        {"text": "L'ETNO inclou «El Dimoni» entre els personatges de l'imaginari valencià de la por dels seus recursos educatius.", "font": {"titol": "L'ETNO, «Espanta la por! Recursos educatius»", "url": "https://letno.dival.es/en/pagina/guided-tours/espanta-la-por-educational-resources"}},
+        {"text": "A la festa popular, les colles de dimonis recorren els carrers amb pirotècnia i entremaliadures: és el correfoc.", "font": {"titol": "Festes.org, «El correfoc»", "url": "https://www.festes.org/ca/calendari/festes-tot-l-any/590/article/1325/el-correfoc"}}
+      ]
+    },
+    "moro_mussa": {
+      "nom": "Moro Mussa",
+      "fets": [
+        {"text": "El moro Mussa figura entre els espantacriatures amb més vigència del País Valencià (F. Gisbert, IEC).", "font": {"titol": "F. Gisbert, «Els monstres han tornat» (IEC, PDF)", "url": "https://publicacions.iec.cat/repository/pdf/00000532/00000041.pdf"}},
+        {"text": "L'ETNO el va incloure en la primera campanya «Espanta la por! 2016» entre els monstres que feien por als iaios.", "font": {"titol": "L'ETNO, «Espanta la por! 2016»", "url": "https://letno.dival.es/es/exposicion/concierto-o-espectaculo/espanta-la-por-2016"}},
+        {"text": "La seua Entrada parafraseja la de les festes de Moros i Cristians d'Alcoi: les formacions del cabdill Al-Azraq, amb marxes mores.", "font": {"titol": "Associació de Sant Jordi d'Alcoi, «Actes festers»", "url": "https://www.asjordi.org/es/fiestas/60/actos-festeros"}}
+      ]
+    },
+    "home_dels_nassos": {
+      "nom": "Home dels Nassos",
+      "fets": [
+        {"text": "Segons la tradició té tants nassos com dies queden de l'any: cada dia en perd un i el 31 de desembre només li'n queda un.", "font": {"titol": "Barcelona Cultura Popular, «Home dels Nassos»", "url": "https://www.barcelona.cat/culturapopular/ca/ambits-festius/imatgeria-festiva/gegantons/home-dels-nassos"}},
+        {"text": "És un personatge imaginari per a fer broma amb la mainada: com que apareix el 31 de desembre, qualsevol persona podria ser ell.", "font": {"titol": "Barcelona Cultura Popular, «Home dels Nassos»", "url": "https://www.barcelona.cat/culturapopular/ca/ambits-festius/imatgeria-festiva/gegantons/home-dels-nassos"}},
+        {"text": "L'ETNO el té entre els personatges dels seus recursos educatius i li ha dedicat un conte de la col·lecció «Espanta la por».", "font": {"titol": "L'ETNO, «Espanta la por! Recursos educatius»", "url": "https://letno.dival.es/en/pagina/guided-tours/espanta-la-por-educational-resources"}}
+      ]
+    },
+    "drac_patriarca": {
+      "nom": "Drac del Patriarca",
+      "fets": [
+        {"text": "Al Col·legi del Patriarca de València penja un caiman dissecat d'uns 2,8 metres, documentat des del 7 de juny de 1606.", "font": {"titol": "Europa Press, «La llegenda del Caiman del Patriarca»", "url": "https://www.europapress.es/comunitat-valenciana/noticia-coneixes-llegenda-caiman-patriarca-valencia-te-descobrim-conte-infantil-animat-20170616190247.html"}},
+        {"text": "El dietari de Joan Porcar descriu que el patriarca Joan de Ribera va fer posar a l'entrada un cocodril anomenat Lepanto.", "font": {"titol": "Chronica Nova, «Lepanto, el caimán del Patriarca» (Dialnet, PDF)", "url": "https://dialnet.unirioja.es/descarga/articulo/7170906.pdf"}},
+        {"text": "Blasco Ibáñez va publicar el conte «El dragón del Patriarca» al diari «Pueblo» el 6 de gener de 1901.", "font": {"titol": "Europa Press, «La llegenda del Caiman del Patriarca»", "url": "https://www.europapress.es/comunitat-valenciana/noticia-coneixes-llegenda-caiman-patriarca-valencia-te-descobrim-conte-infantil-animat-20170616190247.html"}},
+        {"text": "Una versió de la llegenda el fa regal del virrei del Perú, però els estudis advertixen que no es conserva cap document que ho prove.", "verificar": true, "font": {"titol": "Europa Press, «La llegenda del Caiman del Patriarca»", "url": "https://www.europapress.es/comunitat-valenciana/noticia-coneixes-llegenda-caiman-patriarca-valencia-te-descobrim-conte-infantil-animat-20170616190247.html"}}
+      ]
+    },
+    "xiquet_fantasma": {
+      "nom": "Xiquet Fantasma",
+      "fets": [
+        {"text": "El «truc o tracte» naix del costum irlandès i escocès del «guising»: disfressar-se i recitar una broma o un poema a canvi d'un dolç.", "font": {"titol": "Britannica, «History of Trick-or-Treating»", "url": "https://www.britannica.com/topic/History-of-Trick-or-Treating"}},
+        {"text": "L'expressió «trick or treat» apareix escrita per primera volta el 1927 al Canadà i es va estendre pels EUA en els anys trenta.", "font": {"titol": "Britannica, «History of Trick-or-Treating»", "url": "https://www.britannica.com/topic/History-of-Trick-or-Treating"}},
+        {"text": "Halloween ve de «All Hallows' Eve», la vespra de Tots Sants; al segle VIII l'Església va fixar la festa l'1 de novembre.", "font": {"titol": "Britannica, «History of Trick-or-Treating»", "url": "https://www.britannica.com/topic/History-of-Trick-or-Treating"}}
+      ]
+    },
+    "xiquet_carabassa": {
+      "nom": "Xiquet Carabassa",
+      "fets": [
+        {"text": "Els primers «jack-o'-lantern» es tallaven en naps a Irlanda; els emigrants irlandesos als EUA els van canviar per carabasses.", "font": {"titol": "Britannica, «Jack-o'-lantern»", "url": "https://www.britannica.com/art/jack-o-lantern-decoration"}},
+        {"text": "Halloween té arrels en el Samhain celta, celebrat l'1 de novembre: la fi de la collita i el començament de l'any nou.", "font": {"titol": "Britannica, «Why Do We Celebrate Halloween?»", "url": "https://www.britannica.com/story/why-do-we-celebrate-halloween"}},
+        {"text": "En el Samhain es duien disfresses i s'encenien fogueres per allunyar els esperits que, segons la creença, caminaven eixa nit.", "font": {"titol": "Britannica, «Why Do We Celebrate Halloween?»", "url": "https://www.britannica.com/story/why-do-we-celebrate-halloween"}}
+      ]
+    },
+    "xiqueta_bruixeta": {
+      "nom": "Xiqueta Bruixeta",
+      "fets": [
+        {"text": "El barret punxegut i la granera són icones del Halloween modern; el conte «Soc una bruixa?» reivindica unes bruixes valencianes diferents.", "font": {"titol": "L'ETNO, conte «Soc una bruixa?» (2022)", "url": "https://letno.dival.es/va/publicacion/soc-una-bruixa"}},
+        {"text": "Disfresses de bruixa, dimoni, esquelet i zombi són les habituals de la nit de Halloween als pobles valencians.", "font": {"titol": "València Plaza, «Tots Sants» (Joan Borja, 2019)", "url": "https://valenciaplaza.com/valenciaplaza/TotsSants"}},
+        {"text": "L'ETNO aprofita la popularitat de Halloween per donar a conéixer l'imaginari tradicional valencià de la por entre la xicalla.", "font": {"titol": "L'ETNO, «Espanta la por! Recursos educatius»", "url": "https://letno.dival.es/en/pagina/guided-tours/espanta-la-por-educational-resources"}}
+      ]
+    },
+    "monitora_esplai": {
+      "nom": "Monitora de l'Esplai",
+      "fets": [
+        {"text": "Un monitor o monitora de lleure és una persona voluntària que organitza activitats educatives per a infants i joves en esplais i colònies.", "font": {"titol": "Jovecat, «Monitor de lleure»", "url": "https://jovecat.gencat.cat/ca/temes/educacio_i_formacio/formacio_educacio_en_el_lleure/monitor-de-lleure-compromis-voluntari-o-una-sortida-professional/"}},
+        {"text": "Cal el diploma de monitor/a d'educació en el lleure: un curs reglat de 310 hores, 150 de teoria i 160 de pràctiques.", "font": {"titol": "Jovecat, «Titulacions d'educació en el lleure»", "url": "https://jovecat.gencat.cat/ca/temes/educacio_i_formacio/formacio_educacio_en_el_lleure/obtencio_diplomes_monitor_director/"}},
+        {"text": "Molts centres d'esplai fan activitat els dissabtes i en vacances, i s'agrupen en federacions que apleguen milers d'infants.", "font": {"titol": "Jovecat, «Federacions d'educació en el lleure»", "url": "https://jovecat.gencat.cat/ca/temes/vacances_i_estades/vine_al_cau_esplai/federacions_moviments_educacio_lleure_formen_part_CNJC/"}}
+      ]
+    },
+    "llauro_tractor": {
+      "nom": "Llauro del Tractor",
+      "fets": [
+        {"text": "«Llaurar» és fer solcs en la terra amb l'aladre o amb una màquina llauradora per remoure-la i fer-la apta per a fructificar.", "font": {"titol": "AVL, Diccionari normatiu valencià: «llaurar»", "url": "http://www.avl.gva.es/lexicval/?paraula=llaurar"}},
+        {"text": "L'aigua del Túria es reparteix per les séquies de l'Horta entre comunitats de regants; el Tribunal de les Aigües en resol els litigis.", "font": {"titol": "UNESCO, «Tribunals de regants del Mediterrani espanyol»", "url": "https://ich.unesco.org/es/RL/tribunales-de-regantes-del-mediterraneo-espanol-el-consejo-de-hombres-buenos-de-la-huerta-de-murcia-y-el-tribunal-de-las-aguas-de-la-huerta-de-valencia-00171"}},
+        {"text": "La Fira de Tots Sants de Cocentaina, creada el 1346, conserva un espai tradicional dedicat a la maquinària agrícola.", "font": {"titol": "Viquipèdia, «Fira de Tots Sants de Cocentaina»", "url": "https://ca.wikipedia.org/wiki/Fira_de_Tots_Sants_de_Cocentaina"}}
+      ]
+    },
+    "guiri_paella": {
+      "nom": "Guiri de la Paella",
+      "fets": [
+        {"text": "La paella valenciana tradicional du arròs, aigua, oli, sal, safrà, tomaca, ferradura, garrofó, pollastre i conill: deu ingredients.", "font": {"titol": "BBC Mundo, «Els deu ingredients de la paella valenciana»", "url": "https://www.bbc.com/mundo/noticias-37569718"}},
+        {"text": "El 2021 la Generalitat la va declarar Bé d'Interés Cultural Immaterial com a expressió de «l'art d'unir i compartir».", "font": {"titol": "eldiario.es, «La paella, Bé d'Interés Cultural» (2021)", "url": "https://www.eldiario.es/comunitat-valenciana/val/arros-amb-coses-govern-valencia-declara-paella-be-d-interes-cultural-eludeix-concretar-ne-els-ingredients_1_8482088.html"}},
+        {"text": "El xoriço no és a la recepta tradicional: una arrossera valenciana en va fer una broma publicitària pel Dia dels Innocents del 2018.", "font": {"titol": "eldiario.es, «La paella, Bé d'Interés Cultural» (2021)", "url": "https://www.eldiario.es/comunitat-valenciana/val/arros-amb-coses-govern-valencia-declara-paella-be-d-interes-cultural-eludeix-concretar-ne-els-ingredients_1_8482088.html"}},
+        {"text": "L'esmorzaret valencià és un esmorzar contundent a mig matí que combina picaeta, entrepà i beguda.", "font": {"titol": "Visit València, «Esmorzaret i dolços de Tots Sants»", "url": "https://www.visitvalencia.com/va/que-fer-valencia/gastronomia/que-menjar-valencia"}}
+      ]
+    },
+    "president_falla": {
+      "nom": "President de Falla",
+      "fets": [
+        {"text": "Les Falles de València són Patrimoni Cultural Immaterial de la Humanitat per la UNESCO des del 2016.", "font": {"titol": "UNESCO, «La fiesta de las Fallas de Valencia»", "url": "https://ich.unesco.org/es/RL/la-fiesta-de-las-fallas-de-valencia-00859"}},
+        {"text": "Se celebren del 14 al 19 de març: els monuments, fets de ninots satírics, es cremen la nit del 19 en la Cremà.", "font": {"titol": "UNESCO, «La fiesta de las Fallas de Valencia»", "url": "https://ich.unesco.org/es/RL/la-fiesta-de-las-fallas-de-valencia-00859"}},
+        {"text": "La UNESCO hi destaca les bandes de música, els menjars al carrer i els nombrosos castells de focs artificials.", "font": {"titol": "UNESCO, «La fiesta de las Fallas de Valencia»", "url": "https://ich.unesco.org/es/RL/la-fiesta-de-las-fallas-de-valencia-00859"}},
+        {"text": "La cremà dels monuments simbolitza la purificació i la renovació primaverals de la comunitat.", "font": {"titol": "UNESCO, «La fiesta de las Fallas de Valencia»", "url": "https://ich.unesco.org/es/RL/la-fiesta-de-las-fallas-de-valencia-00859"}}
+      ]
+    },
+    "fallera_embutida": {
+      "nom": "Fallera Embutida",
+      "fets": [
+        {"text": "El vestit de fallera deriva del vestit de festa de les valencianes dels segles XVIII i XIX; una variant és el de «farolet».", "font": {"titol": "Viquipèdia, «Fallas de Valencia» (indumentària)", "url": "https://es.wikipedia.org/wiki/Fallas_de_Valencia"}},
+        {"text": "El pentinat tradicional pot dur tres monyos subjectats amb agulles passadores, pintes i rascamonyos.", "font": {"titol": "Viquipèdia, «Fallas de Valencia» (indumentària)", "url": "https://es.wikipedia.org/wiki/Fallas_de_Valencia"}},
+        {"text": "L'espolí és un teixit de seda fet a mà en telers tradicionals; una peça pot demanar fins a tres mesos de feina.", "font": {"titol": "FashionUnited, «El traje de fallera i l'espolí»", "url": "https://fashionunited.es/noticias/moda/el-traje-de-fallera-un-emblema-valenciano-que-conserva-siglos-de-historia/2026031048618"}},
+        {"text": "La indumentària forma part d'una festa inscrita per la UNESCO el 2016, junt amb la música, la sàtira i la pirotècnia.", "font": {"titol": "UNESCO, «La fiesta de las Fallas de Valencia»", "url": "https://ich.unesco.org/es/RL/la-fiesta-de-las-fallas-de-valencia-00859"}}
+      ]
+    }
+  },
+  "llocs": {
+    "micalet": {
+      "nom": "El Micalet",
+      "fets": [
+        {"text": "És el campanar gòtic de la Seu de València: fa 50,85 metres fins a la terrassa i s'hi puja per 207 escalons.", "font": {"titol": "Visit València, «El Micalet»", "url": "https://www.visitvalencia.com/va/que-fer-valencia/cultura-valenciana/monuments-en-valencia/micalet"}},
+        {"text": "Es va construir entre 1381 i 1425, dirigit primer per Andreu Julià; originàriament era una torre exempta.", "font": {"titol": "Catedral de València, «El campanar del Micalet»", "url": "https://catedraldevalencia.es/en/the-miguelete/the-bell-tower/"}},
+        {"text": "El nom ve de la campana de les hores, el Micalet, fosa el 1539: pesa 7.514 kg i és la major de l'antiga Corona d'Aragó.", "font": {"titol": "Catedral de València, «Les campanes de la Catedral»", "url": "https://catedraldevalencia.es/en/the-miguelete/the-bells-of-the-cathedral/"}},
+        {"text": "La campana dels quarts és de 1736; el Micalet està destinat exclusivament a tocar les hores.", "font": {"titol": "Catedral de València, «Les campanes de la Catedral»", "url": "https://catedraldevalencia.es/en/the-miguelete/the-bells-of-the-cathedral/"}}
+      ]
+    },
+    "apostols": {
+      "nom": "Porta dels Apòstols i Tribunal de les Aigües",
+      "fets": [
+        {"text": "La Porta dels Apòstols s'obri a la plaça de la Mare de Déu: és gòtica, dels segles XIII-XIV, i el 1354 ja estava acabada.", "font": {"titol": "Catedral de València, «La Porta dels Apòstols»", "url": "https://catedraldevalencia.es/va/art/recorregut-exterior-catedral/la-porta-dels-apostols/"}},
+        {"text": "Duu eixe nom pels dotze apòstols de la portada; les seues tres arquivoltes tenen 48 relleus d'àngels, sants i profetes.", "font": {"titol": "Catedral de València, «La Porta dels Apòstols»", "url": "https://catedraldevalencia.es/va/art/recorregut-exterior-catedral/la-porta-dels-apostols/"}},
+        {"text": "Cada dijous a les 12 h s'hi reunix el Tribunal de les Aigües per resoldre els litigis de reg de l'Horta de València.", "font": {"titol": "Visit València, «Tribunal de les Aigües»", "url": "https://www.visitvalencia.com/que-hacer-valencia/cultura-valenciana/monumentos-en-valencia/tribunal-aguas-valencia"}},
+        {"text": "El Tribunal està inscrit des del 2009 a la Llista Representativa del Patrimoni Cultural Immaterial de la Humanitat de la UNESCO.", "font": {"titol": "UNESCO, «Tribunals de regants del Mediterrani espanyol»", "url": "https://ich.unesco.org/es/RL/tribunales-de-regantes-del-mediterraneo-espanol-el-consejo-de-hombres-buenos-de-la-huerta-de-murcia-y-el-tribunal-de-las-aguas-de-la-huerta-de-valencia-00171"}}
+      ]
+    },
+    "almoina": {
+      "nom": "L'Almoina",
+      "fets": [
+        {"text": "El Centre Arqueològic de l'Almoina, junt a la Seu, mostra restes de la Valentia romana, la Balansiya visigoda i l'alcàsser musulmà.", "font": {"titol": "Visit València, «Museu Arqueològic de l'Almoina»", "url": "https://www.visitvalencia.com/va/que-fer-valencia/cultura-valenciana/museus-en-valencia/museu-arqueologic-lalmoina"}},
+        {"text": "S'hi conserven unes termes i un santuari d'Asclepi romans, el baptisteri visigot i un pati amb llavadors d'època islàmica.", "font": {"titol": "Visit València, «Museu Arqueològic de l'Almoina»", "url": "https://www.visitvalencia.com/va/que-fer-valencia/cultura-valenciana/museus-en-valencia/museu-arqueologic-lalmoina"}},
+        {"text": "Les excavacions de l'Ajuntament (1985-2005) van traure més de 1.000 monedes i 500 peces de ceràmica.", "font": {"titol": "Ajuntament de València, «Centre Arqueològic de l'Almoina»", "url": "https://www.valencia.es/cas/almoina/introduccion"}},
+        {"text": "El centre ocupa uns 2.500 m² i es va obrir al públic el 2007.", "font": {"titol": "Ajuntament de València, «Centre Arqueològic de l'Almoina»", "url": "https://www.valencia.es/cas/almoina/introduccion"}}
+      ]
+    },
+    "patriarca": {
+      "nom": "El Patriarca",
+      "fets": [
+        {"text": "El Reial Col·legi Seminari de Corpus Christi, dit «del Patriarca», el va fundar sant Joan de Ribera a la fi del segle XVI.", "font": {"titol": "Chronica Nova, «Lepanto, el caimán del Patriarca» (Dialnet, PDF)", "url": "https://dialnet.unirioja.es/descarga/articulo/7170906.pdf"}},
+        {"text": "Al vestíbul de l'església penja un caiman dissecat portat de les missions americanes: el «dragó del Patriarca».", "font": {"titol": "Ajuntament de València, «El Patriarca, monument nacional»", "url": "https://www.valencia.es/-/infociudad-el-patriarca-monument-nacional-reial-col.legi-de-corpus-christi"}},
+        {"text": "Segons la documentació, el caiman (Lepanto) es va col·locar a la primera porta del seminari el 7 de juny de 1606.", "font": {"titol": "Chronica Nova, «Lepanto, el caimán del Patriarca» (Dialnet, PDF)", "url": "https://dialnet.unirioja.es/descarga/articulo/7170906.pdf"}},
+        {"text": "La llegenda el va convertir en un drac que amenaçava el Túria, vençut amb una armadura d'espills que l'encegava.", "font": {"titol": "Europa Press, «La llegenda del Caiman del Patriarca»", "url": "https://www.europapress.es/comunitat-valenciana/noticia-coneixes-llegenda-caiman-patriarca-valencia-te-descobrim-conte-infantil-animat-20170616190247.html"}}
+      ]
+    },
+    "tribunal": {
+      "nom": "Tribunal de les Aigües",
+      "fets": [
+        {"text": "La UNESCO va inscriure els tribunals de regants del Mediterrani espanyol en la llista de patrimoni immaterial el 2009.", "font": {"titol": "UNESCO, «Irrigators' tribunals of the Spanish Mediterranean coast» (2009)", "url": "https://ich.unesco.org/en/RL/irrigators-tribunals-of-the-spanish-mediterranean-coast-the-council-of-wise-men-of-the-plain-of-murcia-and-the-water-tribunal-of-the-plain-of-valencia-00171"}},
+        {"text": "El Tribunal de València té huit síndics electes que representen nou comunitats de regants i jutja de manera oral.", "font": {"titol": "UNESCO, «Irrigators' tribunals of the Spanish Mediterranean coast» (2009)", "url": "https://ich.unesco.org/en/RL/irrigators-tribunals-of-the-spanish-mediterranean-coast-the-council-of-wise-men-of-the-plain-of-murcia-and-the-water-tribunal-of-the-plain-of-valencia-00171"}},
+        {"text": "Els judicis són orals, públics i en valencià; les sentències són immediates i no admeten recurs.", "font": {"titol": "Plataforma Tierra, «Sentiment del Tribunal de les Aigües»", "url": "https://www.plataformatierra.es/actualidad/video-presentacion-sentiment-tribunal-aigues-valencia"}}
+      ]
+    },
+    "sequia": {
+      "nom": "La séquia",
+      "fets": [
+        {"text": "Les séquies de l'Horta de València reparteixen l'aigua del Túria entre les comunitats de regants.", "font": {"titol": "Generalitat Valenciana, «El Tribunal de les Aigües»", "url": "https://recmestreacasa.gva.es/som_cultura/ruta4/tribunal-aguas.html"}},
+        {"text": "El Tribunal de les Aigües està format per huit síndics elegits que representen nou comunitats de regants.", "font": {"titol": "UNESCO, «Tribunals de regants del Mediterrani espanyol»", "url": "https://ich.unesco.org/es/RL/tribunales-de-regantes-del-mediterraneo-espanol-el-consejo-de-hombres-buenos-de-la-huerta-de-murcia-y-el-tribunal-de-las-aguas-de-la-huerta-de-valencia-00171"}},
+        {"text": "Els síndics resolen els litigis amb un procediment oral, ràpid, transparent i imparcial, segons la UNESCO.", "font": {"titol": "UNESCO, «Tribunals de regants del Mediterrani espanyol»", "url": "https://ich.unesco.org/es/RL/tribunales-de-regantes-del-mediterraneo-espanol-el-consejo-de-hombres-buenos-de-la-huerta-de-murcia-y-el-tribunal-de-las-aguas-de-la-huerta-de-valencia-00171"}},
+        {"text": "Els tribunals de regants del Mediterrani espanyol tenen l'origen en l'època d'Al-Àndalus (segles IX-XIII).", "font": {"titol": "UNESCO, «Tribunals de regants del Mediterrani espanyol»", "url": "https://ich.unesco.org/es/RL/tribunales-de-regantes-del-mediterraneo-espanol-el-consejo-de-hombres-buenos-de-la-huerta-de-murcia-y-el-tribunal-de-las-aguas-de-la-huerta-de-valencia-00171"}}
+      ]
+    },
+    "torro": {
+      "nom": "El torró de Xixona",
+      "fets": [
+        {"text": "El torró de Xixona té Indicació Geogràfica Protegida: només pot dur eixe nom el fabricat al terme municipal de Xixona.", "font": {"titol": "MAPA, plec de condicions de la IGP «Jijona» (PDF)", "url": "https://www.mapa.gob.es/dam/mapa/contenido/alimentacion/temas/calidad-agroalimentaria/2017-calidad-diferenciada/nuevo_denominaciones/pliegos-de-condiciones/pliego-condiciones-agroalimentarios/turron_jijona_2023_09_05.pdf"}},
+        {"text": "El torró tou de Xixona es fa amb ametla repelada i torrada, mel, sucre i clara d'ou.", "font": {"titol": "MAPA, plec de condicions de la IGP «Jijona» (PDF)", "url": "https://www.mapa.gob.es/dam/mapa/contenido/alimentacion/temas/calidad-agroalimentaria/2017-calidad-diferenciada/nuevo_denominaciones/pliegos-de-condiciones/pliego-condiciones-agroalimentarios/turron_jijona_2023_09_05.pdf"}},
+        {"text": "Està documentat a la vila de Xixona des del segle XVI, amb referències escrites des de 1531.", "font": {"titol": "Jijona.com, «Història del torró»", "url": "https://jijona.com/historia/"}},
+        {"text": "El 1588 la Generalitat de Catalunya va obsequiar els seus ambaixadors a Madrid amb «mitja càrrega de torró de Xixona».", "font": {"titol": "Cronista oficial de Jijona, «Petita història del torró»", "url": "https://madeinjijona.com/pequena-historia-del-turron-por-el-cronista-oficial-de-jijona/"}}
+      ]
+    },
+    "pedrera": {
+      "nom": "La pedrera de torró",
+      "fets": [
+        {"text": "La pedrera de torró inesgotable és una llicència del joc: el torró de Xixona és un dolç d'ametla i mel, no un mineral.", "font": {"titol": "MAPA, plec de condicions de la IGP «Jijona» (PDF)", "url": "https://www.mapa.gob.es/dam/mapa/contenido/alimentacion/temas/calidad-agroalimentaria/2017-calidad-diferenciada/nuevo_denominaciones/pliegos-de-condiciones/pliego-condiciones-agroalimentarios/turron_jijona_2023_09_05.pdf"}},
+        {"text": "A Xixona el torró es feia de manera artesanal i familiar abans de convertir-se en una indústria amb denominació protegida.", "font": {"titol": "MAPA, plec de condicions de la IGP «Jijona» (PDF)", "url": "https://www.mapa.gob.es/dam/mapa/contenido/alimentacion/temas/calidad-agroalimentaria/2017-calidad-diferenciada/nuevo_denominaciones/pliegos-de-condiciones/pliego-condiciones-agroalimentarios/turron_jijona_2023_09_05.pdf"}},
+        {"text": "La IGP «Jijona» protegix també el torró d'Alacant; totes dues depenen d'un mateix consell regulador.", "font": {"titol": "Origen España, «IGP Jijona i Turrón de Alicante»", "url": "https://origenespana.es/socios/jijona-y-turron-de-alicante"}}
+      ]
+    }
+  },
+  "tots_sants": {
+    "nom": "Tots Sants",
+    "fets": [
+      {"text": "Tots Sants és l'1 de novembre (del llatí Omnia Sanctorum, festa del segle VII); ací es visiten cementeris i es mengen bunyols, panellets i ossos de sant.", "font": {"titol": "AVL, glossari «Tots Sants»", "url": "https://www.avl.gva.es/glossari/tots-sants-2/"}},
+      {"text": "Des del 2016, L'ETNO organitza «Espanta la por! Per Tots Sants, monstres valencians» per recuperar els monstres de la tradició oral.", "font": {"titol": "Tornaveu, «Per Tots Sants, monstres valencians» (2022)", "url": "https://www.tornaveu.cat/cultura-popular/patrimoni-immaterial/per-tots-sants-monstres-valencians-21923/"}},
+      {"text": "El folklorista Francesc Martínez i Martínez recollí que la nit de Tots Sants les barques no ixen a la mar perquè s'hi pesquen calaveres.", "verificar": true, "font": {"titol": "València Plaza, «Tots Sants» (Joan Borja, 2019)", "url": "https://valenciaplaza.com/valenciaplaza/TotsSants"}},
+      {"text": "Les «palometes» o «animetes» són llumetes d'oli surant en una tassa d'aigua que s'encenien en record de les ànimes.", "font": {"titol": "Festes.org, «Llumenetes de Tots Sants»", "url": "https://www.festes.org/ca/articles/view.php?id=1365"}}
+    ]
+  }
+}

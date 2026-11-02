@@ -1,0 +1,442 @@
+/* ==========================================================================
+   R19.3 · INVESTIGACIÓ CLARA · CAIXA
+   Pell i senyals per a la recerca: la xip del HUD, la cinta de progrés, el
+   consell (tooltip) i la casella ressaltada de la Sala de Rondalles.
+   Depén només de variables CSS; si no n'hi ha, cau als colors del joc.
+   No toca cap JS: ELENA decidix QUAN es veu cada estat i FETS QUÈ diu.
+   ========================================================================== */
+
+:root {
+  --fets-os: #ede3d1;
+  --fets-fusta: #2a1a12;
+  --fets-or: #e6b455;
+  --fets-carbassa: #ff8a1f;
+  --fets-morat: #7b3fa0;
+  --fets-morat-clar: #b054ff;
+  --fets-verd: #4fbf5f;
+  --fets-roig: #d94b3a;
+  --fets-plum: #1a1420;
+  --fets-plum2: #241c2f;
+}
+
+/* ── 1 · La xip de recerca del HUD ─────────────────────────────────────── */
+
+/* marcatge:
+   <div class="fets-recerca" data-estat="buit|investigant|acabat">
+     <svg class="fets-recerca-ico"><use href="#lupa"/></svg>
+     <span class="fets-recerca-text">…</span>
+     <span class="fets-recerca-cinta"><i style="width:42%"></i></span>
+   </div>
+*/
+
+.fets-recerca {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2e2338, #211a2b);
+  border: 1px solid #4a3a58;
+  border-left: 3px solid #4a3a58;
+  color: var(--fets-os);
+  font: 600 13px/1.15 system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.fets-recerca-ico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  opacity: .9;
+}
+
+.fets-recerca-text { font-variant-numeric: tabular-nums; }
+
+/* la cinta curta que viu dins de la xip */
+.fets-recerca-cinta {
+  position: relative;
+  display: none;               /* només en l'estat «investigant» */
+  width: 74px;
+  height: 6px;
+  border-radius: 3px;
+  background: #120a18;
+  box-shadow: inset 0 0 0 1px #4a3a58;
+  overflow: hidden;
+}
+.fets-recerca-cinta > i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7b3fa0, #b054ff);
+  transition: width .35s linear;
+}
+
+/* ── estat «buit»: encara no hi ha Sala de Rondalles ─────────────────── */
+.fets-recerca[data-estat="buit"] {
+  border-left-color: var(--fets-carbassa);
+  color: #ffd9a8;
+  cursor: pointer;
+}
+.fets-recerca[data-estat="buit"] .fets-recerca-ico { color: var(--fets-carbassa); }
+.fets-recerca[data-estat="buit"]::after {           /* senyal de «cal construir» */
+  content: '';
+  width: 7px; height: 7px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--fets-carbassa);
+  box-shadow: 0 0 0 3px rgba(255, 138, 31, .18);
+}
+
+/* ── estat «investigant» ─────────────────────────────────────────────── */
+.fets-recerca[data-estat="investigant"] { border-left-color: var(--fets-morat-clar); }
+.fets-recerca[data-estat="investigant"] .fets-recerca-cinta { display: block; }
+.fets-recerca[data-estat="investigant"] .fets-recerca-ico { color: var(--fets-morat-clar); }
+
+/* ── estat «acabat»: tot investigat ──────────────────────────────────── */
+.fets-recerca[data-estat="acabat"] { border-left-color: var(--fets-verd); color: #bff3c6; }
+.fets-recerca[data-estat="acabat"] .fets-recerca-ico { color: var(--fets-verd); }
+
+/* ── 2 · El consell (tooltip) ────────────────────────────────────────────
+   El fan servir la xip, el botó de la Sala i la barra de construcció.
+   Ha de ser llegible damunt del mapa: fons quasi opac + vora daurada.
+   En pantalles tàctils s'obri amb pulsació llarga (M-01) i es tanca en tocar. */
+
+.fets-consell {
+  position: absolute;
+  z-index: 78;
+  max-width: 22rem;
+  padding: 9px 12px 10px 14px;
+  border-radius: 8px;
+  background: rgba(20, 13, 26, .97);
+  border: 1px solid #6b5a2a;
+  box-shadow: 0 10px 26px #000c, inset 0 1px 0 #ffffff10;
+  color: var(--fets-os);
+  font: 400 13px/1.45 system-ui, sans-serif;
+  text-align: left;
+  pointer-events: none;
+}
+.fets-consell[hidden] { display: none; }
+.fets-consell::before {              /* la punxeta */
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: -6px;
+  width: 10px; height: 10px;
+  background: rgba(20, 13, 26, .97);
+  border-right: 1px solid #6b5a2a;
+  border-bottom: 1px solid #6b5a2a;
+  transform: rotate(45deg);
+}
+.fets-consell b { color: var(--fets-or); font-weight: 700; }
+.fets-consell .fets-consell-requisits {
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.fets-consell .fets-consell-requisits li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+.fets-consell .fets-consell-requisits svg { width: 14px; height: 14px; flex: 0 0 14px; }
+.fets-consell .fets-consell-requisits li[data-ok="0"] { color: #c9bdd6; }
+.fets-consell .fets-consell-requisits li[data-ok="1"] { color: #bff3c6; }
+
+/* ── 3 · La casella ressaltada de la Sala de Rondalles ──────────────────
+   S'aplica al botó de la barra de construcció, no al mapa 3D.
+   Marca «esta és la que et deixa investigar» sense pintar-la de neó. */
+
+.fets-sala-ressaltada {
+  position: relative;
+  outline: 2px solid rgba(230, 180, 85, .9);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.fets-sala-ressaltada::before {     /* la lupa a la cantonada */
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 38%, #ede3d1 0 2.2px, transparent 2.6px),
+    radial-gradient(circle, transparent 0 5.4px, #e6b455 5.4px 6.8px, transparent 7px),
+    #1a1420;
+  box-shadow: 0 2px 6px #000a;
+}
+.fets-sala-ressaltada::after {      /* pols lenta, només opacitat */
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
+  border: 1px solid rgba(230, 180, 85, .55);
+  animation: fets-respira 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes fets-respira {
+  0%, 100% { opacity: .25; }
+  50%      { opacity: .75; }
+}
+
+/* ── 4 · La cinta gran de la fitxa / finestra d'investigació ──────────── */
+
+.fets-recerca-gran {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #241c2f, #1a1420);
+  border: 1px solid #4a3a58;
+}
+.fets-recerca-gran .fets-recerca-ico { width: 24px; height: 24px; flex-basis: 24px; }
+.fets-recerca-gran .cinta {
+  height: 10px;
+  border-radius: 5px;
+  background: #120a18;
+  box-shadow: inset 0 0 0 1px #4a3a58;
+  overflow: hidden;
+}
+.fets-recerca-gran .cinta > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7b3fa0, #b054ff 70%, #e0a6ff);
+  transition: width .35s linear;
+}
+.fets-recerca-gran .temps {
+  font: 600 12px/1 ui-monospace, Menlo, monospace;
+  color: var(--fets-os);
+  opacity: .8;
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+/* ── 5 · Accessibilitat i tacte ──────────────────────────────────────── */
+
+/* En tàctil la xip sencera és un toc: mínim 44 px d'alt i prou ampla. */
+@media (pointer: coarse) {
+  .fets-recerca { min-height: 48px; padding: 8px 14px 8px 10px; font-size: 14px; }
+  .fets-recerca-cinta { width: 58px; height: 8px; }
+  .fets-consell { max-width: min(22rem, 78vw); font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fets-sala-ressaltada::after { animation: none; opacity: .6; }
+  .fets-recerca-cinta > i,
+  .fets-recerca-gran .cinta > i { transition: none; }
+}
+
+/* Contrast: damunt del mapa (que pot ser clar o fosc) la xip sempre du fons
+   propi i vora; no confiem en la lluminositat del joc de darrere. */
+@media (prefers-contrast: more) {
+  .fets-recerca { background: #120a18; border-color: var(--fets-os); }
+  .fets-consell { background: #0d0812; border-color: var(--fets-os); }
+}
+
+/* ── 6 · El contenidor del HUD, el botó «Ves-hi» i el títol del consell ──
+   R19-3B · el mòdul `recerca_hud.js` produïx este marcatge. Si el joc encara
+   no ha carregat el mòdul, estes regles no fan res: no depenen de res.      */
+
+.fets-recerca-hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 76;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;            /* el contenidor no es menja el clic del mapa */
+}
+
+.fets-recerca-hud > * { pointer-events: auto; }
+
+/* La xip és un <button>: cal llevar-li l'aspecte de botó del navegador. */
+.fets-recerca {
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 6px 18px #0009;
+  transition: transform .12s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.fets-recerca:hover { transform: translateY(-1px); box-shadow: 0 9px 22px #000b; }
+.fets-recerca:active { transform: translateY(0); }
+.fets-recerca:focus-visible { outline: 2px solid var(--fets-or); outline-offset: 2px; }
+
+/* El botó «Ves-hi» viu dins de la xip. */
+.fets-recerca-anar {
+  margin-left: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #3a2a1a;
+  border: 1px solid var(--fets-or);
+  color: var(--fets-or);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+
+.fets-recerca:hover .fets-recerca-anar,
+.fets-recerca:focus-visible .fets-recerca-anar { background: var(--fets-or); color: #1a1008; }
+.fets-recerca-anar[hidden] { display: none; }
+.fets-recerca[data-estat="acabat"] .fets-recerca-anar { border-color: #3d6b46; color: #bff3c6; }
+.fets-recerca[data-estat="acabat"]:hover .fets-recerca-anar { background: #3d6b46; color: #eafff0; }
+
+/* El consell va DAMUNT de la xip, no davall (la xip viu a la vora inferior). */
+.fets-consell {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+}
+.fets-consell::before {              /* la punxeta ara mira cap avall */
+  top: auto;
+  bottom: -6px;
+}
+
+.fets-consell-requisits-titol {
+  margin-top: 9px;
+  color: #c9bdd6;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* A pantalles baixes (mòbil en horitzontal) el consell no ha de tapar el HUD. */
+@media (max-height: 520px) {
+  .fets-recerca-hud { bottom: 10px; left: 10px; }
+  .fets-consell { max-height: 46vh; overflow: auto; }
+}
+
+/* ── 7 · La xip no pot traure's de la pantalla en mòbil (R19-3B) ──────── */
+.fets-recerca {
+  max-width: min(92vw, 34rem);
+}
+.fets-recerca-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fets-recerca-anar { flex: 0 0 auto; }
+
+/* En pantalles estretes, el «d'ací 23 s» s'amaga del text de la xip: el
+   consell (pulsació llarga) el continua dient sencer. El mòdul marca eixa
+   part amb <span class="fets-recerca-quan">. */
+@media (max-width: 520px) {
+  .fets-recerca-quan { display: none; }
+  .fets-recerca { max-width: calc(100vw - 28px); }
+}
+
+/* El tros «Investigant:» només es veu quan hi ha lloc de sobres. */
+@media (max-width: 520px) {
+  .fets-recerca-paraula { display: none; }
+}
+
+/* ==========================================================================
+   R19-3C · Claude 23:56 · «la persona no ho troba» (CAIXA)
+   --------------------------------------------------------------------------
+   1. El bloqueig es diu EN LLETRA GRAN, no dins d'un tooltip: sense Sala de
+      Rondalles, i amb la sala feta però sense Bruixa.
+   2. `.fets-recerca-hud[data-lloc="dalt"]`: la mateixa xip, fixa dalt al mig
+      i més gran, perquè «Investigant: Taller de Pirotècnia 40 %» es veja.
+   ========================================================================== */
+
+/* ── 1 · Bloqueig gran ──────────────────────────────────────────────────── */
+
+.fets-recerca[data-estat="buit"],
+.fets-recerca[data-estat="sense-bruixa"] {
+  border-left-width: 6px;
+  padding: 14px 20px 14px 16px;
+  max-width: min(46rem, 92vw);
+}
+
+.fets-recerca[data-estat="buit"] .fets-recerca-text,
+.fets-recerca[data-estat="sense-bruixa"] .fets-recerca-text {
+  font-size: clamp(1rem, 1.9vw, 1.28rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffe3bd;
+  letter-spacing: 0.1px;
+  white-space: normal;
+  text-align: left;
+}
+
+.fets-recerca[data-estat="sense-bruixa"] {
+  border-left-color: #b98cff;
+  color: #e6d8ff;
+}
+.fets-recerca[data-estat="sense-bruixa"] .fets-recerca-ico { color: #b98cff; }
+
+/* Sense sala: la cinta no té res a mesurar. */
+.fets-recerca[data-estat="buit"] .fets-recerca-cinta,
+.fets-recerca[data-estat="sense-bruixa"] .fets-recerca-cinta { display: none; }
+
+/* El consell del cas «sense Bruixa»: cap i cos. */
+.fets-consell-cap {
+  font-weight: 700;
+  color: #e6d8ff;
+  margin-bottom: 6px;
+}
+.fets-consell-cos { margin: 0; line-height: 1.45; }
+
+/* ── 2 · La barra de dalt ───────────────────────────────────────────────── */
+
+.fets-recerca-hud[data-lloc="dalt"] {
+  left: 50%;
+  right: auto;
+  top: 12px;
+  bottom: auto;
+  transform: translateX(-50%);
+  align-items: center;
+  z-index: 74;
+}
+
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca {
+  min-height: 48px;                       /* M-01, també en escriptori */
+  padding: 10px 18px;
+}
+
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca-text {
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* A dalt hi ha espai: res de retallar el nom de la investigació. */
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca { max-width: none; }
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca-text {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Dalt, el consell va davall de la barra i no la tapa. */
+.fets-recerca-hud[data-lloc="dalt"] .fets-consell {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Amb la cinta més ampla quan viu a dalt: s'ha de vore de lluny. */
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca-cinta {
+  width: clamp(9rem, 16vw, 14rem);
+  height: 8px;
+}
+
+@media (max-width: 620px) {
+  .fets-recerca-hud[data-lloc="dalt"] { left: 8px; right: 8px; transform: none; top: 8px; }
+  .fets-recerca-hud[data-lloc="dalt"] .fets-recerca { width: 100%; justify-content: center; }
+  .fets-recerca-hud[data-lloc="dalt"] .fets-recerca-cinta { width: clamp(5rem, 30vw, 9rem); }
+}

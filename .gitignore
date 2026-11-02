@@ -1,0 +1,6 @@
+node_modules/
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+/tmp/

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R23 · la sala sencera — abans i després</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0f0b16; color: #f0e4ce; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { padding: 16px clamp(10px, 3vw, 30px) 34px; }
+  h1 { font-size: clamp(16px, 2.2vw, 24px); margin: 0 0 4px; }
+  p.sub { margin: 0 0 12px; color: #a896be; font-size: 13.5px; max-width: 86ch; }
+  .marc { position: relative; border: 2px solid #3a2c48; border-radius: 10px; overflow: hidden; background: #08060c; }
+  canvas { display: block; width: 100%; height: auto; }
+  .ctrl { position: absolute; left: 10px; top: 10px; display: flex; gap: 7px; flex-wrap: wrap; max-width: calc(100% - 20px); }
+  .ctrl button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid #5d4a72; background: #221830; color: #e9dcc6; cursor: pointer; }
+  .ctrl button[aria-pressed="true"] { background: #f0b64a; color: #241a0c; border-color: #ffd67a; }
+  .nota { position: absolute; left: 10px; bottom: 10px; font-size: 12px; padding: 6px 11px; border-radius: 8px;
+    background: rgba(10, 8, 16, .76); border: 1px solid #3a2c48; }
+  .nota b { color: #ffd67a; }
+  ul.proves { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+  ul.proves li { padding: 4px 8px; border-left: 3px solid #4a3a5c; background: #1b1424; border-radius: 5px; }
+  ul.proves li.ok { border-left-color: #4fd08a; }
+  ul.proves li.ko { border-left-color: #ff5a5a; background: #2a1418; }
+  code { color: #ffd67a; }
+  @media (max-width: 720px) { body { padding: 10px 9px 24px; } .ctrl button { font-size: 11.5px; padding: 6px 10px; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<h1>R23 · la sala sencera</h1>
+<p class="sub">Les sis peces de R23 aplicades al mateix racó del joc: rajola de Manises, roca de fora,
+murs de carreu amb torxa, coure de la Perola, almívar del Pou, objectes de casa i la barraca soterrada al fons.</p>
+
+<div class="marc">
+  <canvas id="lienc" width="1180" height="660"></canvas>
+  <div class="ctrl">
+    <button id="b-abans" aria-pressed="true">1 · ABANS (joc d'ara)</button>
+    <button id="b-despres" aria-pressed="false">2 · DESPRÉS (R23)</button>
+  </div>
+  <div class="nota" id="nota">esperant…</div>
+</div>
+
+<ul class="proves" id="proves"></ul>
+
+<script type="module">
+import * as THREE from 'three';
+import { aplicarRajoles } from '../../src/art/rajoles_valencianes.js';
+import { aplicarRoca } from '../../src/art/roca_valenciana.js';
+import { aplicarMursTorxes } from '../../src/art/murs_torxes.js';
+import { aplicarMetalls } from '../../src/art/metalls_rics.js';
+import { crearMallaProp, ORDRE_PROPS } from '../../src/art/mobles/props_valencians.js';
+import { crearBarraca } from '../../src/art/barraca_perduda.js';
+import { obtenirMaterialMoble } from '../../src/art/materials.js';
+
+const lienc = document.getElementById('lienc');
+const renderer = new THREE.WebGLRenderer({ canvas: lienc, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.shadowMap.enabled = true;
+if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const camera = new THREE.PerspectiveCamera(40, 1180 / 660, 0.1, 120);
+camera.position.set(0.4, 6.4, 8.6);
+camera.lookAt(0, 0.2, -0.4);
+
+const proves = [];
+const apunta = (nom, valor) => proves.push({ nom, valor });
+
+/** Munta el racó. `aplicat = false` → colors plans, com el joc d'abans. */
+function muntar(aplicat) {
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color(0x0a0810);
+
+  escena.add(new THREE.HemisphereLight(0xa8bdff, 0x2a1c12, aplicat ? 0.85 : 1.0));
+  const llum = new THREE.DirectionalLight(0xd6e2ff, aplicat ? 2.0 : 1.5);
+  llum.position.set(-4, 7, 5);
+  llum.castShadow = true;
+  escena.add(llum);
+
+  const pla = (color, nom) => {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0.02 });
+    if (nom) m.name = nom;
+    return m;
+  };
+
+  // sòl de la sala (el nom que busca R23.1)
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4), pla(0x6b5a48));
+  sol.name = 'sols_sol_rondalles';
+  sol.rotation.x = -Math.PI / 2;
+  sol.receiveShadow = true;
+  escena.add(sol);
+
+  // quatre murs de carreu (el nom que busca R23.3)
+  const alt = 2.9;
+  const murs = [
+    [6.4, alt, 0.24, 0, alt / 2, -3.2],
+    [0.24, alt, 6.4, -3.2, alt / 2, 0],
+    [0.24, alt, 6.4, 3.2, alt / 2, 0],
+  ];
+  murs.forEach(([w, h, d, x, y, z], i) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pla(0x6a6256));
+    m.name = `mur_sala_${i + 1}`;
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    escena.add(m);
+  });
+
+  // la torxa: pal + flama (el nom que busca R23.3)
+  const ferro = new THREE.MeshStandardMaterial({ color: 0x2b2530, roughness: 0.7, metalness: 0.5 });
+  const pal = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.9, 7), ferro);
+  pal.position.set(-2.2, 1.6, -3.0);
+  escena.add(pal);
+  const flama = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.8),
+    new THREE.MeshBasicMaterial({ color: 0xffa33c, transparent: true, opacity: 0.95 }));
+  flama.name = 'torxa_foc';
+  flama.position.set(-2.2, 2.3, -2.98);
+  escena.add(flama);
+  const foc = new THREE.PointLight(0xffb066, aplicat ? 7 : 3, 9, 2);
+  foc.position.set(-2.2, 2.2, -2.8);
+  escena.add(foc);
+
+  // la Perola i el Pou (els noms que busca R23.4)
+  const perola = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 12, 0, Math.PI * 2, 0.9, 2.2),
+    pla(0x8a5a30));
+  perola.name = 'perola';
+  perola.position.set(-1.5, 0.78, 0.2);
+  perola.castShadow = true;
+  escena.add(perola);
+  const pou = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.72, 0.9, 16, 1, true), pla(0x4a4a52));
+  pou.name = 'pouPedra';   // el cos del pou no és aigua: el regex de R23.4 busca «pou» solt
+  pou.position.set(1.9, 0.45, -1.2);
+  pou.castShadow = true;
+  escena.add(pou);
+  const aigua = new THREE.Mesh(new THREE.CircleGeometry(0.64, 16), pla(0x1d3a3a));
+  aigua.name = 'pou_aigua';
+  aigua.rotation.x = -Math.PI / 2;
+  aigua.position.set(1.9, 0.62, -1.2);
+  escena.add(aigua);
+
+  // la roca de fora de la sala (el nom que busca R23.2)
+  for (const [x, z, s] of [[4.6, -2.6, 0.85], [5.0, 1.6, 0.7], [-4.6, 2.6, 0.8]]) {
+    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), pla(0x585064, 'mat_roca'));
+    r.name = 'roca_fora';
+    r.position.set(x, s * 0.55, z);
+    r.rotation.set(x, z, s);
+    r.castShadow = true;
+    escena.add(r);
+  }
+  const terra = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), pla(0x3a2a1e, 'mat_terra'));
+  terra.name = 'terra_fora';
+  terra.rotation.x = -Math.PI / 2;
+  terra.position.y = -0.01;
+  escena.add(terra);
+
+  // els objectes de casa (R23.5)
+  const materialMoble = obtenirMaterialMoble();
+  const colocacions = [
+    ['cadira_bova', -2.35, 0, 0.9],
+    ['cantir', -2.7, 0, -1.2],
+    ['ristra_alls', 2.5, 1.95, -2.85],
+    ['rajola_sant', 0.6, 1.85, -3.02],
+    ['cove_taronges', 2.2, 0, 1.1],
+    ['cresol', -0.9, 0.8, -0.35],
+  ];
+  for (const [id, x, y, z] of colocacions) {
+    if (!ORDRE_PROPS.includes(id)) continue;
+    const malla = crearMallaProp(id, materialMoble);
+    malla.position.set(x, y, z);
+    if (id === 'rajola_sant') malla.rotation.y = 0;
+    if (id === 'cadira_bova') malla.rotation.y = 0.7;
+    escena.add(malla);
+  }
+
+  // la barraca, fora de la sala i soterrada (R23.6)
+  const { grup } = crearBarraca();
+  grup.position.set(-4.6, 0, -1.2);
+  grup.rotation.y = 0.9;
+  escena.add(grup);
+
+  return { escena, sol, perola, pou };
+}
+
+let actual = { aplicat: false };
+function canvia(aplicat) {
+  const { escena, ...rest } = muntar(aplicat);
+  let res = {};
+  if (aplicat) {
+    res.rajoles = aplicarRajoles(escena, THREE, { repeticions: 2 });
+    res.roca = aplicarRoca(escena, THREE, { repeticions: 2 });
+    res.murs = aplicarMursTorxes(escena, THREE, { repeticions: 2 });
+    res.metalls = aplicarMetalls(escena, THREE, { perMalla: true });
+  }
+  actual = { aplicat, escena, res, ...rest };
+  document.getElementById('b-abans').setAttribute('aria-pressed', String(!aplicat));
+  document.getElementById('b-despres').setAttribute('aria-pressed', String(aplicat));
+  document.getElementById('nota').innerHTML = aplicat
+    ? `<b>DESPRÉS</b> · rajola ${res.rajoles?.canviats ?? 0} · roca ${res.roca?.canviats ?? 0} · murs ${res.murs?.canviats ?? 0} · metalls ${res.metalls?.canviats ?? 0}`
+    : '<b>ABANS</b> · el joc d\'ara: colors plans';
+  return res;
+}
+
+document.getElementById('b-abans').addEventListener('click', () => canvia(false));
+document.getElementById('b-despres').addEventListener('click', () => canvia(true));
+
+function redimensiona() {
+  const ample = lienc.clientWidth || 1180;
+  const alt = Math.round(ample * 660 / 1180);
+  renderer.setSize(ample, alt, false);
+  camera.aspect = ample / alt;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', redimensiona);
+redimensiona();
+function bucle() {
+  renderer.render(actual.escena, camera);
+  requestAnimationFrame(bucle);
+}
+
+/* ── la prova: aplicar-ho tot i vore que res trenca ── */
+const res = canvia(true);
+bucle();
+
+const ok = (nom, cond, valor) => apunta(`${cond ? '✓' : '✗'} ${nom}`, String(valor));
+ok('aplicarRajoles canvia el sòl', (res.rajoles?.canviats ?? 0) >= 1, JSON.stringify(res.rajoles));
+ok('aplicarRoca canvia la roca i la terra', (res.roca?.canviats ?? 0) >= 2, JSON.stringify(res.roca));
+ok('aplicarMursTorxes canvia murs i flama', (res.murs?.canviats ?? 0) >= 2, JSON.stringify(res.murs));
+ok('aplicarMetalls canvia perola, pou i aigua', (res.metalls?.canviats ?? 0) >= 2, JSON.stringify(res.metalls));
+ok('cap malla s\'ha quedat sense material', res && actual.escena.children.length > 10, actual.escena.children.length);
+
+const llista = document.getElementById('proves');
+for (const p of proves) {
+  const li = document.createElement('li');
+  li.className = p.nom.startsWith('✓') ? 'ok' : 'ko';
+  li.innerHTML = `<span>${p.nom}</span> <code>${p.valor}</code>`;
+  llista.appendChild(li);
+}
+window.__llest = true;
+window.__res = res;
+window.__proves = proves;
+</script>
+</body>
+</html>

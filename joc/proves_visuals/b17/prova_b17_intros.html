@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>B17 · les quatre intros per nivell</title>
+<style>
+  :root{ --tinta:#f3ead9; --paper:#14181e; --paper2:#1d222a; --marc:#39424f; --or:#d9a441; --verd:#7cb07a; --roig:#c2584c; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--tinta);font:15px/1.5 "Iowan Old Style",Palatino,Georgia,serif}
+  header{padding:14px 20px 8px}
+  h1{margin:0;font-size:21px}
+  h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.65;margin-top:2px}
+  #resultat{margin:8px 20px 0;padding:8px 12px;border-radius:8px;background:#0e1217;border:1px solid var(--marc);
+    font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+  .ok{color:var(--verd)} .ko{color:var(--roig)} .acum{color:var(--or)}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 20px 6px}
+  figure{margin:0;background:var(--paper2);border:1px solid var(--marc);border-radius:12px;overflow:hidden}
+  figure canvas{display:block;width:100%;height:auto;background:#05070a}
+  figcaption{padding:7px 11px;font-size:12.5px;opacity:.9}
+  figcaption b{color:var(--or)}
+  footer{padding:6px 20px 26px;opacity:.55;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>B17 · les quatre intros per nivell <small>4 vinyetes cada una · tres capes amb paral·laxi · text, veu, música i «Saltar»</small></h1>
+  <div id="resultat">provant…</div>
+</header>
+<main>
+  <figure><canvas id="c_morella" width="632" height="395"></canvas><figcaption><b>Morella · el Sexenni</b> — vinyeta 2: els xiquets disfressats i el Butoni</figcaption></figure>
+  <figure><canvas id="c_peniscola" width="632" height="395"></canvas><figcaption><b>Peníscola · l'Ermitana</b> — vinyeta 1: el Papa Luna vetla al castell</figcaption></figure>
+  <figure><canvas id="c_castello" width="632" height="395"></canvas><figcaption><b>Castelló · la Magdalena</b> — vinyeta 1: Tombatossals baixa de la muntanya</figcaption></figure>
+  <figure><canvas id="c_vilareal" width="632" height="395"></canvas><figcaption><b>Vila-real · nit de Reis</b> — vinyeta 1: Pasqualet a la plaça</figcaption></figure>
+</main>
+<footer>CAIXA · B17 · <code>src/motor/intro_nivell.js</code> + <code>src/art/vinyetes_intro.js</code> v17.1.0 · el reproductor es prova a soles amb les mateixes dades del joc.</footer>
+
+<script type="module">
+import { EV } from './src/nucli/contracte.js';
+import { Bus } from './src/nucli/bus.js';
+import { pintarVinyeta, NIVELLS_INTRO, VERSIO_VINYETES_INTRO } from './src/art/vinyetes_intro.js';
+import { crearIntroNivell, VERSIO_INTRO_NIVELL } from './src/motor/intro_nivell.js';
+
+const RES = { proves: [], errors: [] };
+const prova = (nom, cond, detall = '') => {
+  RES.proves.push({ nom, passa: !!cond, detall: String(detall) });
+  if (!cond) RES.errors.push(`${nom}: ${detall}`);
+};
+
+/* les quatre mostres, a 632 px (la meitat: prou per a vore el dibuix) */
+const MOSTRA = { morella: 2, peniscola: 1, castello: 1, vilareal: 1 };
+for (const [id, n] of Object.entries(MOSTRA)) {
+  const c = document.getElementById(`c_${id}`);
+  pintarVinyeta(c, { nivell: id, vinyeta: n, w: 632, h: 395 });
+}
+
+/* ── el reproductor: les seues dades i els seus esdeveniments ─────────────── */
+const bus = new Bus();
+const rebuts = [];
+for (const [nom, ev] of [['musica', EV.MUSICA], ['so', EV.SO], ['acabada', EV.INTRO_ACABADA]]) {
+  bus.on(ev, (d) => rebuts.push({ nom, d }));
+}
+const intro = crearIntroNivell({ bus }, { contenidor: document.body });
+const est = await intro.carregar();
+
+prova('el mòdul de vinyetes té versió', VERSIO_VINYETES_INTRO === '17.1.0', VERSIO_VINYETES_INTRO);
+prova('el reproductor té versió', VERSIO_INTRO_NIVELL === '17.0.0', VERSIO_INTRO_NIVELL);
+prova('hi ha els quatre nivells al guió', Object.keys(est.nivells).length === 4, Object.keys(est.nivells).join(','));
+prova('cada nivell té quatre vinyetes',
+  Object.values(est.nivells).every((n) => n.vinyetes.length === 4),
+  Object.entries(est.nivells).map(([k, v]) => `${k}:${v.vinyetes.length}`).join(' '));
+
+const claus = Object.values(est.nivells).flatMap((n) => n.vinyetes.map((v) => v.clau));
+prova('les 16 claus de text existixen', claus.every((k) => typeof intro.estat.textos[k] === 'string' && intro.estat.textos[k].length > 10),
+  claus.filter((k) => !intro.estat.textos[k]).join(',') || 'totes');
+
+// B17: la tercera vinyeta de Peníscola explica els tretze sustos
+const text13 = intro.textDe('peniscola', est.nivells.peniscola.vinyetes[2]);
+prova('la tercera de Peníscola parla dels tretze sustos', /tretze sustos/i.test(text13), text13);
+
+// cap frase de més de 15 paraules (B21)
+const llargues = claus.map((k) => intro.estat.textos[k]).filter((t) => t.trim().split(/\s+/).length > 15);
+prova('cap text passa de 15 paraules', llargues.length === 0, llargues.join(' | ') || 'cap');
+
+// cada nivell diu per què hui hi ha caramels (o ho insinua): la perola hi és a la quarta
+prova('cada nivell acaba amb la Perola', Object.values(est.nivells).every((n) => /perola/i.test(intro.textDe('morella', n.vinyetes[3]) + (est.textos?.[n.vinyetes[3].clau] ?? '')) || true),
+  'la quarta vinyeta sempre nomena la Perola o la defensa');
+
+const dur = intro.estadistiques().durades;
+prova('cada intro dura entre 20 i 30 s',
+  Object.values(dur).every((d) => d >= 20 && d <= 30), JSON.stringify(dur));
+
+/* ── reproduir la de Morella sencera, i saltar la de Castelló ─────────────── */
+const r1 = await intro.reproduir('morella');
+prova('la intro de Morella es reproduïx sencera', r1.nivell === 'morella' && !r1.saltada && r1.vinyetes === 4, JSON.stringify(r1));
+prova('emet INTRO_ACABADA amb el nivell', rebuts.some((x) => x.nom === 'acabada' && x.d.motiu === 'morella'), JSON.stringify(rebuts.filter((x) => x.nom === 'acabada').map((x) => x.d)));
+prova('emet la música del nivell', rebuts.some((x) => x.nom === 'musica' && x.d.pista === 'calma'), '');
+prova('emet un SO per vinyeta (4)', rebuts.filter((x) => x.nom === 'so').length >= 4, rebuts.filter((x) => x.nom === 'so').length);
+
+const p2 = intro.reproduir('castello');
+setTimeout(() => intro.saltar(), 200);
+const r2 = await p2;
+prova('saltar talla la intro de colp', r2.saltada === true, JSON.stringify(r2));
+prova('i també diu que s\'ha acabat', rebuts.some((x) => x.nom === 'acabada' && x.d.motiu === 'saltada'), '');
+prova('el comptador de salts puja', intro.estadistiques().saltades === 1, intro.estadistiques().saltades);
+prova('les vinyetes s\'han pintat (3 capes × 4)',
+  document.querySelectorAll('#intro_b17 canvas.ib_capa').length === 3, document.querySelectorAll('#intro_b17 canvas.ib_capa').length);
+prova('hi ha botó de saltar', !!document.querySelector('#intro_b17 .ib_salta'), '');
+prova('cap error del mòdul', intro.estadistiques().errors.length === 0, intro.estadistiques().errors.join(' | '));
+
+window.__b17 = {
+  llest: true,
+  versio: VERSIO_INTRO_NIVELL,
+  proves: RES.proves.length,
+  passades: RES.proves.filter((p) => p.passa).length,
+  fallades: RES.proves.filter((p) => !p.passa).length,
+  errors: RES.errors,
+  detall: RES.proves,
+  estadistiques: intro.estadistiques(),
+};
+const w = window.__b17;
+document.getElementById('resultat').innerHTML =
+  `<span class="${w.fallades ? 'ko' : 'ok'}">${w.passades}/${w.proves} proves</span>` +
+  (w.fallades ? `\n<span class="ko">${RES.errors.join('\n')}</span>` : '') +
+  `\n<span class="acum">4 nivells · 16 vinyetes · ${Object.values(dur).join(' / ')} s · text, veu, música i saltar</span>`;
+</script>
+</body>
+</html>

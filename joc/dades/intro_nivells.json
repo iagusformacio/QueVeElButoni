@@ -1,0 +1,48 @@
+{
+  "_nota": "B17 · les 4 intros per nivell. Cada nivell té 4 vinyetes; el text viu a textos_intro.json (clau intro.<nivell>.<n>) i es pot sobreescriure des de textos_va.json. `so` i `veu` són noms de pista: si el motor no els té, es calla i el rellotge continua igual. `vinyeta` és la imatge de reserva que pinta src/art/vinyetes_intro.js.",
+  "versio": 1,
+  "autor": "CAIXA (reproductor + vinyetes provisionals) · textos provisionals per a FETS",
+  "transicio": 0.9,
+  "nivells": {
+    "morella": {
+      "nom": "Morella · el Sexenni", "num": 0,
+      "musica": "calma",
+      "vinyetes": [
+        { "vinyeta": 0, "durada": 6.0, "clau": "intro.morella.0", "veu": "narradora", "so": "intro_morella" },
+        { "vinyeta": 1, "durada": 6.0, "clau": "intro.morella.1", "veu": "narradora", "so": "butoni_arriba" },
+        { "vinyeta": 2, "durada": 6.5, "clau": "intro.morella.2", "veu": "narradora", "so": "onada_lluny" },
+        { "vinyeta": 3, "durada": 6.0, "clau": "intro.morella.3", "veu": "narradora", "so": "perola_coure" }
+      ]
+    },
+    "peniscola": {
+      "nom": "Peníscola · l'Ermitana", "num": 1,
+      "musica": "calma",
+      "vinyetes": [
+        { "vinyeta": 0, "durada": 6.0, "clau": "intro.peniscola.0", "veu": "narradora", "so": "mar_onades" },
+        { "vinyeta": 1, "durada": 6.5, "clau": "intro.peniscola.1", "veu": "narradora", "so": "pedra_grinyola" },
+        { "vinyeta": 2, "durada": 7.0, "clau": "intro.peniscola.2", "veu": "narradora", "so": "tretze_sustos" },
+        { "vinyeta": 3, "durada": 6.0, "clau": "intro.peniscola.3", "veu": "papa_luna", "so": "perola_coure" }
+      ]
+    },
+    "castello": {
+      "nom": "Castelló · la Magdalena", "num": 2,
+      "musica": "calma",
+      "vinyetes": [
+        { "vinyeta": 0, "durada": 6.0, "clau": "intro.castello.0", "veu": "narradora", "so": "gaiates_desfilada" },
+        { "vinyeta": 1, "durada": 6.0, "clau": "intro.castello.1", "veu": "narradora", "so": "gegant_pas" },
+        { "vinyeta": 2, "durada": 6.0, "clau": "intro.castello.2", "veu": "narradora", "so": "petard" },
+        { "vinyeta": 3, "durada": 6.0, "clau": "intro.castello.3", "veu": "narradora", "so": "perola_coure" }
+      ]
+    },
+    "vilareal": {
+      "nom": "Vila-real · nit de Reis", "num": 3,
+      "musica": "calma",
+      "vinyetes": [
+        { "vinyeta": 0, "durada": 6.0, "clau": "intro.vilareal.0", "veu": "narradora", "so": "placa_nit" },
+        { "vinyeta": 1, "durada": 6.0, "clau": "intro.vilareal.1", "veu": "narradora", "so": "gegant_pas" },
+        { "vinyeta": 2, "durada": 6.5, "clau": "intro.vilareal.2", "veu": "narradora", "so": "entrada_mussa" },
+        { "vinyeta": 3, "durada": 6.0, "clau": "intro.vilareal.3", "veu": "narradora", "so": "petard" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Fitxa del Papa Luna · D02</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; background: #0b0810; color: #f2e9dc;
+    font: 15px/1.32 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #full { position: relative; width: 1536px; height: 1024px; margin: 0 auto; overflow: hidden; }
+  h1 { position: absolute; left: 16px; top: 10px; margin: 0; font-size: 25px; letter-spacing: .3px; }
+  h1 small { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #a3907a;
+    margin-left: 12px; vertical-align: 3px; }
+  .sub { position: absolute; left: 16px; top: 42px; margin: 0; font-size: 13.5px; color: #bda98f; }
+  .panell { position: absolute; background: #120e18; border: 1px solid #2b2438; border-radius: 9px;
+    overflow: hidden; }
+  .panell canvas { display: block; }
+  .rotul { position: absolute; left: 10px; bottom: 8px; font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; color: #e3d5c2; opacity: .92; text-shadow: 0 1px 3px #000; }
+  .num { position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; border-radius: 50%;
+    background: #e8b04a; color: #1a1208; font: 700 12px/20px system-ui; text-align: center; }
+  #paleta { position: absolute; left: 16px; top: 846px; width: 640px; height: 88px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 10px 12px;
+    box-sizing: border-box; display: flex; gap: 7px; align-items: center; }
+  .mostra { flex: 1; height: 44px; border-radius: 6px; position: relative; }
+  .mostra span { position: absolute; left: 0; right: 0; bottom: -19px; text-align: center;
+    font-size: 10px; color: #a3907a; letter-spacing: .02em; }
+  #dades { position: absolute; left: 672px; top: 846px; width: 848px; height: 88px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 10px 14px;
+    box-sizing: border-box; font-size: 12.6px; color: #cbbda9; column-count: 2; column-gap: 22px; }
+  #dades b, #regles b, #tron b { color: #f0c88a; font-weight: 600; }
+  #regles { position: absolute; left: 16px; top: 940px; width: 1504px; height: 64px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 8px 14px;
+    box-sizing: border-box; font-size: 12px; color: #cbbda9; column-count: 2; column-gap: 26px; }
+  #regles .si { color: #8fe0a0; } #regles .no { color: #ff9b86; }
+  .nota { position: absolute; left: 16px; top: 1006px; font-size: 10.5px; color: #867669; }
+  #tron { position: absolute; left: 16px; top: 792px; width: 1504px; height: 52px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 8px 14px;
+    box-sizing: border-box; font-size: 12.4px; color: #cbbda9; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="full">
+  <h1>EL PAPA LUNA <small>fitxa de personatge · D02</small></h1>
+  <p class="sub">Peníscola · <b>estàtua de pedra</b> al tron fins a l'onada 2 · <b>ivori, granat i or</b> quan s'alça. Una sola cara.</p>
+
+  <div class="panell" id="pA" style="left:16px;top:64px;width:600px;height:640px"><span class="num">1</span><span class="rotul">alçat · davant · la silueta</span></div>
+  <div class="panell" id="pB" style="left:632px;top:64px;width:444px;height:310px"><span class="num">2</span><span class="rotul">estàtua al tron · tres quarts</span></div>
+  <div class="panell" id="pC" style="left:1092px;top:64px;width:428px;height:310px"><span class="num">3</span><span class="rotul">perfil · barba i mitra</span></div>
+  <div class="panell" id="pD" style="left:632px;top:386px;width:444px;height:318px"><span class="num">4</span><span class="rotul">esquena · la capa de set panys</span></div>
+  <div class="panell" id="pE" style="left:1092px;top:386px;width:428px;height:318px"><span class="num">5</span><span class="rotul">la cara</span></div>
+
+
+  <div id="tron">
+    <b>El tron va a part</b> (`crearTronPapa()`): pedra amb coixí de vellut, escut daurat i potes de lleó.
+    Es queda a lloc quan ell se'n va a córrer. Panells 6–9: la pedra es fon mentre s'alça (postura 0 → 0,35 → 0,70 → 1).
+  </div>
+
+  <div id="paleta">
+    <div class="mostra" style="background:#f2ede2"><span>#f2ede2 ivori</span></div>
+    <div class="mostra" style="background:#8f2b26"><span>#8f2b26 granat</span></div>
+    <div class="mostra" style="background:#e2ba55"><span>#e2ba55 or</span></div>
+    <div class="mostra" style="background:#dcb69a"><span>#dcb69a pell</span></div>
+    <div class="mostra" style="background:#eae4d5"><span>#eae4d5 barba</span></div>
+    <div class="mostra" style="background:#9c968c"><span>#9c968c pedra</span></div>
+    <div class="mostra" style="background:#271d16"><span>#271d16 ulls</span></div>
+  </div>
+
+  <div id="dades">
+    <b>Alçada</b> 1,62 m amb mitra · <b>radi</b> 0,40 · <b>4.066 triangles</b><br>
+    <b>Postura</b> un número: 0 pedra → 1 dret<br>
+    <b>Mitra</b> aresta al davant, cinta d'or i creueta<br>
+    <b>Barba</b> tres flocs fins al pit · <b>ulls</b> foscos<br>
+    <b>Pedra</b> la de la Barraca i la roca de fora
+  </div>
+
+  <div id="regles">
+    <b>El que SÍ ha de portar</b> — <span class="si">capa pluvial de set panys amb rivet d'or, casulla granada,
+    túnica d'ivori amb plecs, mitra amb aresta, barba de tres flocs, nas fort, mans grosses i anell.</span><br>
+    <b>El que NO</b> — <span class="no">res de blanc de neu ni de neó (l'ivori és càlid), cap corona de rei,
+    cap aspecte de fantasma: és un Papa cansat i tossut, no un monstre; i mai dos models distints per a
+    estàtua i persona.</span><br>
+    <b>Caràcter</b> — dorm fet pedra durant segles i es desperta de mal humor: «Xiquets, ja m'estau cansant».
+    Es mou com un home vell que va ser molt fort, no com un superheroi.
+  </div>
+
+  <div class="nota">Renders del model 3D canònic del joc (<code>src/art/criatures/papa_luna.js</code>, v30.2.1, variant 0) amb l'escena d'estudi i PMREM. La fitxa no inventa un Papa nou: fixa el que el model ja és.</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { crearPapaLuna, crearTronPapa, VERSIO_PAPA, ALCADA_PAPA, RADI_PAPA, PEDRA_PAPA } from '/src/art/criatures/papa_luna.js';
+
+/* ── entorn d'estudi (la pedra i l'or necessiten reflexos) ─────────────────── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.10;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const env = (() => {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const cel = g.createLinearGradient(0, 0, 0, 256);
+  cel.addColorStop(0, '#1a1224');
+  cel.addColorStop(0.5, '#33263a');
+  cel.addColorStop(0.75, '#4d3327');
+  cel.addColorStop(1, '#100a0e');
+  g.fillStyle = cel; g.fillRect(0, 0, 512, 256);
+  for (const [x, y, r, col] of [[90, 80, 50, '#ffd9a0'], [380, 96, 44, '#ffe9c2'], [240, 150, 34, '#8fc6ff']]) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromEquirectangular(t).texture;
+  pm.dispose(); t.dispose();
+  return tex;
+})();
+
+/** Una escena d'estudi amb el Papa a la postura demanada (i el tron, si toca). */
+function escena({ postura = 1, ambTron = false, variant = 0 } = {}) {
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x0e0a13);
+  sc.environment = env;
+
+  const terra = new THREE.Mesh(
+    new THREE.CircleGeometry(3, 48),
+    new THREE.MeshStandardMaterial({ color: 0x241c19, roughness: 0.95 }),
+  );
+  terra.rotation.x = -Math.PI / 2;
+  terra.receiveShadow = true;
+  sc.add(terra);
+
+  const papa = crearPapaLuna({ variant, ambTron: false, estatua: postura < 0.5 }, {});
+  papa.postura = postura;
+  const grup = papa.objecte ?? papa.grup ?? papa.malla;
+  grup.traverse((o) => {
+    if (o.isMesh && /contorn|outline/i.test(o.name ?? '')) o.visible = false;
+    if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  sc.add(grup);
+  if (ambTron) {
+    const tron = crearTronPapa({ variant });
+    tron.position.copy(grup.position);
+    tron.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    sc.add(tron);
+  }
+  grup.updateMatrixWorld(true);
+  sc.updateMatrixWorld(true);
+
+  const caixa = new THREE.Box3();
+  caixa.expandByObject(grup);
+  if (ambTron) for (const f of sc.children) if (f !== terra) caixa.expandByObject(f);
+  const mida = new THREE.Vector3(); caixa.getSize(mida);
+  sc.userData.mida = mida;
+  sc.userData.centre = caixa.getCenter(new THREE.Vector3());
+
+  let tris = 0;
+  grup.traverse((o) => {
+    if ((o.isMesh || o.isSkinnedMesh) && o.visible && o.geometry?.attributes?.position) {
+      tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
+    }
+  });
+  sc.userData.tris = Math.round(tris);
+
+  const amb = new THREE.HemisphereLight(0x8a7aa4, 0x2a1d16, 0.80);
+  sc.add(amb);
+  const clau = new THREE.PointLight(0xffd2a4, 9.5, 8, 2);
+  clau.position.set(1.5, 2.4, 1.8);
+  clau.castShadow = true;
+  clau.shadow.mapSize.set(1024, 1024);
+  clau.shadow.bias = -0.0012;
+  sc.add(clau);
+  const contra = new THREE.PointLight(0xa8c8ff, 8.0, 8, 2);
+  contra.position.set(-1.6, 2.0, -2.2);
+  sc.add(contra);
+  const far = new THREE.PointLight(0xffe0b0, 3.0, 5, 2);
+  far.position.set(-0.8, 0.7, 2.4);
+  sc.add(far);
+  return sc;
+}
+
+const VISTES = {
+  davant: { w: 600, h: 640, dir: [0, 0.07, 1], marge: 1.05, alt: 0.5, fov: 30 },
+  tresquarts: { w: 444, h: 310, dir: [0.78, 0.30, 0.85], marge: 1.08, alt: 0.52, fov: 30 },
+  perfil: { w: 428, h: 310, dir: [1, 0.05, 0.05], marge: 1.08, alt: 0.5, fov: 30 },
+  esquena: { w: 444, h: 318, dir: [0, 0.06, -1], marge: 1.08, alt: 0.5, fov: 30 },
+  cara: { w: 428, h: 318, dir: [0.16, 0.02, 1], marge: 0.34, alt: 0.735, fov: 30 },
+};
+function encuadra(v, mida, centre) {
+  const cam = new THREE.PerspectiveCamera(v.fov, v.w / v.h, 0.01, 60);
+  const r = 0.5 * Math.hypot(mida.x, mida.y, mida.z);
+  const fovV = (v.fov * Math.PI) / 180;
+  const fovH = 2 * Math.atan(Math.tan(fovV / 2) * (v.w / v.h));
+  const meitat = Math.min(fovV, fovH) / 2;
+  const d = (r / Math.sin(meitat)) * v.marge;
+  const blanc = new THREE.Vector3(centre.x, centre.y - mida.y / 2 + mida.y * v.alt, centre.z);
+  const dir = new THREE.Vector3(...v.dir).normalize();
+  cam.position.copy(blanc).addScaledVector(dir, d);
+  cam.lookAt(blanc);
+  return cam;
+}
+
+function pinta(id, vista, opcions) {
+  const v = VISTES[vista];
+  const sc = escena(opcions);
+  const cam = encuadra(v, sc.userData.mida, sc.userData.centre);
+  renderer.setSize(v.w, v.h, false);
+  renderer.render(sc, cam);
+  const desti = document.createElement('canvas');
+  desti.width = v.w; desti.height = v.h;
+  const ctx = desti.getContext('2d');
+  ctx.drawImage(renderer.domElement, 0, 0, v.w, v.h);
+  const viny = ctx.createRadialGradient(v.w / 2, v.h / 2, Math.min(v.w, v.h) * 0.22,
+    v.w / 2, v.h / 2, Math.max(v.w, v.h) * 0.72);
+  viny.addColorStop(0, 'rgba(0,0,0,0)');
+  viny.addColorStop(1, 'rgba(6,4,9,0.55)');
+  ctx.fillStyle = viny; ctx.fillRect(0, 0, v.w, v.h);
+  document.getElementById(id).appendChild(desti);
+  return { mida: sc.userData.mida.clone(), tris: sc.userData.tris };
+}
+
+const r1 = pinta('pA', 'davant', { postura: 1, ambTron: false });
+pinta('pB', 'tresquarts', { postura: 0, ambTron: true });
+pinta('pC', 'perfil', { postura: 0, ambTron: true });
+pinta('pD', 'esquena', { postura: 1, ambTron: false });
+pinta('pE', 'cara', { postura: 1, ambTron: false });
+
+/* ── l'última fila: la pedra que es fon (postura 0 → 0,35 → 0,70 → 1) ─────── */
+const POSTURES = [0, 0.35, 0.70, 1];
+POSTURES.forEach((p, i) => {
+  const id = `pS${i}`;
+  const div = document.createElement('div');
+  div.className = 'panell';
+  div.id = id;
+  const ample = 366, alt = 116;
+  div.style.cssText = `left:${16 + i * 374}px;top:712px;width:${ample}px;height:${alt}px;`;
+  const rot = document.createElement('span');
+  rot.className = 'rotul';
+  rot.style.fontSize = '10.5px';
+  rot.textContent = `postura ${p.toFixed(2)}`;
+  div.appendChild(rot);
+  document.getElementById('full').appendChild(div);
+  VISTES.__s = { w: ample, h: alt, dir: [0.7, 0.25, 0.9], marge: 1.06, alt: 0.5, fov: 30 };
+  pinta(id, '__s', { postura: p, ambTron: false });
+});
+
+window.__res = {
+  llest: true,
+  versio: VERSIO_PAPA,
+  alcada: ALCADA_PAPA,
+  radi: RADI_PAPA,
+  pedra: `#${PEDRA_PAPA.toString(16).padStart(6, '0')}`,
+  mida: { x: +r1.mida.x.toFixed(3), y: +r1.mida.y.toFixed(3), z: +r1.mida.z.toFixed(3) },
+  triangles: r1.tris,
+  postures: POSTURES,
+  panells: 9,
+};
+</script>
+</body>
+</html>

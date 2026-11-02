@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Fitxa de Pasqualet · R30-GEGANTS-v2</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; background: #0b0810; color: #f2e9dc;
+    font: 15px/1.32 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #full { position: relative; width: 1536px; height: 1024px; margin: 0 auto; overflow: hidden; }
+  h1 { position: absolute; left: 16px; top: 10px; margin: 0; font-size: 25px; letter-spacing: .3px; }
+  h1 small { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #a3907a;
+    margin-left: 12px; vertical-align: 3px; }
+  .sub { position: absolute; left: 16px; top: 42px; margin: 0; font-size: 13.5px; color: #bda98f; }
+  .panell { position: absolute; background: #120e18; border: 1px solid #2b2438; border-radius: 9px;
+    overflow: hidden; }
+  .panell canvas { display: block; }
+  .rotul { position: absolute; left: 10px; bottom: 8px; font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; color: #e3d5c2; opacity: .92; text-shadow: 0 1px 3px #000; }
+  .num { position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; border-radius: 50%;
+    background: #e8b04a; color: #1a1208; font: 700 12px/20px system-ui; text-align: center; }
+  #paleta { position: absolute; left: 16px; top: 842px; width: 700px; height: 84px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 9px 12px 22px;
+    box-sizing: border-box; display: flex; gap: 6px; align-items: center; }
+  .mostra { flex: 1; height: 40px; border-radius: 6px; position: relative; }
+  .mostra span { position: absolute; left: -4px; right: -4px; bottom: -17px; text-align: center;
+    font-size: 10px; color: #a3907a; letter-spacing: .01em; white-space: nowrap; }
+  .mostra i { position: absolute; left: 0; right: 0; top: 13px; text-align: center; font: 9px/1 ui-monospace, monospace;
+    font-style: normal; color: rgba(255,255,255,.78); text-shadow: 0 1px 2px #000; }
+  #dades { position: absolute; left: 724px; top: 842px; width: 796px; height: 84px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 8px 14px;
+    box-sizing: border-box; font-size: 12.4px; color: #cbbda9; column-count: 2; column-gap: 22px; }
+  #dades b, #regles b { color: #f0c88a; font-weight: 600; }
+  #regles { position: absolute; left: 16px; top: 932px; width: 1504px; height: 70px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 7px 14px;
+    box-sizing: border-box; font-size: 11.8px; color: #cbbda9; column-count: 2; column-gap: 26px; }
+  #regles .si { color: #8fe0a0; } #regles .no { color: #ff9b86; }
+  .nota { position: absolute; left: 16px; top: 1006px; font-size: 10.5px; color: #867669; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="full">
+  <h1>PASQUALET <small>fitxa de personatge · R30-GEGANTS-v2</small></h1>
+  <p class="sub">Vila-real · el <b>gegant de festa</b> de la Colla Gegantera · cap de <b>cartó-pedra</b> i <b>faldó</b> que amaga el portador · balla · només l'espanten <b>Tombatossals + la traca</b>.</p>
+
+  <div class="panell" id="p1" style="left:16px;top:64px;width:370px;height:380px"><span class="num">1</span><span class="rotul">repòs · davant · la silueta</span></div>
+  <div class="panell" id="p2" style="left:394px;top:64px;width:370px;height:380px"><span class="num">2</span><span class="rotul">ballar · el faldó en campana</span></div>
+  <div class="panell" id="p3" style="left:772px;top:64px;width:370px;height:380px"><span class="num">3</span><span class="rotul">perfil · faixa i plec</span></div>
+  <div class="panell" id="p4" style="left:1150px;top:64px;width:370px;height:380px"><span class="num">4</span><span class="rotul">esquena · faldó negre amb plecs</span></div>
+  <div class="panell" id="p5" style="left:16px;top:452px;width:294px;height:382px"><span class="num">5</span><span class="rotul">el cap de cartó-pedra</span></div>
+  <div class="panell" id="p6" style="left:318px;top:452px;width:294px;height:382px"><span class="num">6</span><span class="rotul">espantat</span></div>
+  <div class="panell" id="p7" style="left:620px;top:452px;width:294px;height:382px"><span class="num">7</span><span class="rotul">fugint</span></div>
+  <div class="panell" id="p8" style="left:922px;top:452px;width:294px;height:382px"><span class="num">8</span><span class="rotul">davall del faldó · el portador</span></div>
+  <div class="panell" id="p9" style="left:1224px;top:452px;width:296px;height:382px"><span class="num">9</span><span class="rotul">escala · Papa, Tomba, Pasqualet</span></div>
+
+  <div id="paleta"></div>
+
+  <div id="dades">
+    <b>Alçada</b> <span id="dAlt">2,52</span> m · <b>radi</b> 0,45 (la vora)<br>
+    <b id="dTris">—</b> · 3 variants (brusa, faixa, faldó)<br>
+    <b>Postures</b> ballar · espantat · fugint<br>
+    <b>Faldó</b> es deforma: campana, arrossegament<br>
+    <b>Braços</b> solts amb pèndol: volen quan gira<br>
+    <b>API</b> <code>posar</code> · <code>ballar()</code> · <code>espantar()</code> · <code>fugir()</code>
+  </div>
+
+  <div id="regles">
+    <b>SÍ</b> — <span class="si">cap gran de cartó-pedra (jove, cabell curt fosc, afaitat, galtes rosades), brusa gris blavosa abotonada
+    amb coll blanc, faixa roja amb la punta a l'esquerra, plec daurat, faldó negre fins a terra amb reixeta, espardenyes del portador.</span><br>
+    <b>NO</b> — <span class="no">res de cames de gegant (és de festa, no un home gran), cap arma, res de neó (O4).
+    Espantat no cau ni es trenca: bota arrere, alça els braços i fuig.</span><br>
+    <b>Caràcter</b> — alegre i cerimoniós: balla a la plaça de la Vila. A la campanya, ell és el que s'espanta.
+  </div>
+
+  <div class="nota" id="nota">Renders del model 3D del joc (<code>src/art/criatures/pasqualet.js</code>, variant 0) amb l'escena d'estudi i PMREM de la fitxa del Papa Luna (D02).</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { crearPasqualet, VERSIO_PASQUALET, ALCADA_PASQUALET, RADI_PASQUALET } from '/src/art/criatures/pasqualet.js';
+import { crearTombatossals } from '/src/art/criatures/tombatossals.js';
+import { crearPapaLuna } from '/src/art/criatures/papa_luna.js';
+
+const errors = [];
+window.addEventListener('error', (e) => errors.push(String(e.message || e)));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.10;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const env = (() => {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const cel = g.createLinearGradient(0, 0, 0, 256);
+  cel.addColorStop(0, '#1a1224'); cel.addColorStop(0.5, '#33263a');
+  cel.addColorStop(0.75, '#4d3327'); cel.addColorStop(1, '#100a0e');
+  g.fillStyle = cel; g.fillRect(0, 0, 512, 256);
+  for (const [x, y, r, col] of [[90, 80, 50, '#ffd9a0'], [380, 96, 44, '#ffe9c2'], [240, 150, 34, '#8fc6ff']]) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromEquirectangular(t).texture;
+  pm.dispose(); t.dispose();
+  return tex;
+})();
+
+/** Caixa només del que es veu (les malles d'expressió amagades no compten). */
+function caixaVisible(obj) {
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3();
+  obj.traverseVisible((o) => {
+    if (!o.isMesh) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+  });
+  return b;
+}
+function trianglesVisibles(obj) {
+  let n = 0;
+  obj.traverseVisible((o) => { if (o.isMesh) n += o.geometry.attributes.position.count / 3; });
+  return Math.round(n);
+}
+
+function escena(figures) {
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x0e0a13);
+  sc.environment = env;
+  const terra = new THREE.Mesh(new THREE.CircleGeometry(4, 48),
+    new THREE.MeshStandardMaterial({ color: 0x241c19, roughness: 0.95 }));
+  terra.rotation.x = -Math.PI / 2;
+  terra.receiveShadow = true;
+  sc.add(terra);
+  const caixa = new THREE.Box3();
+  for (const f of figures) {
+    f.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    sc.add(f);
+    caixa.union(caixaVisible(f));
+  }
+  const alt = Math.max(1.6, caixa.max.y);
+  sc.add(new THREE.HemisphereLight(0x8a7aa4, 0x2a1d16, 0.85));
+  const clau = new THREE.PointLight(0xffd2a4, 16, 12, 2);
+  clau.position.set(1.8, alt * 1.15, 2.4);
+  clau.castShadow = true;
+  clau.shadow.mapSize.set(1024, 1024);
+  clau.shadow.bias = -0.0012;
+  sc.add(clau);
+  const contra = new THREE.PointLight(0xa8c8ff, 12, 12, 2);
+  contra.position.set(-2.0, alt * 0.95, -2.6);
+  sc.add(contra);
+  const far = new THREE.PointLight(0xffe0b0, 4.5, 7, 2);
+  far.position.set(-1.0, alt * 0.35, 3.0);
+  sc.add(far);
+  sc.userData.caixa = caixa;
+  return sc;
+}
+
+function camera(w, h, caixa, dir, { marge = 1.06, alt = 0.5, fov = 30, objectiu = null, dist = null } = {}) {
+  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.01, 80);
+  const mida = caixa.getSize(new THREE.Vector3());
+  const centre = caixa.getCenter(new THREE.Vector3());
+  const fovV = (fov * Math.PI) / 180;
+  const fovH = 2 * Math.atan(Math.tan(fovV / 2) * (w / h));
+  const blanc = objectiu ? objectiu.clone() : new THREE.Vector3(centre.x, caixa.min.y + mida.y * alt, centre.z);
+  const d = dist ?? Math.max((mida.y / 2) / Math.tan(fovV / 2), (Math.max(mida.x, mida.z) / 2) / Math.tan(fovH / 2)) * marge + Math.max(mida.x, mida.z) / 2;
+  const v = new THREE.Vector3(...dir).normalize();
+  cam.position.copy(blanc).addScaledVector(v, d);
+  cam.lookAt(blanc);
+  return cam;
+}
+
+function pinta(id, sc, cam) {
+  const el = document.getElementById(id);
+  const w = el.clientWidth, h = el.clientHeight;
+  renderer.setSize(w, h, false);
+  renderer.render(sc, cam);
+  const desti = document.createElement('canvas');
+  desti.width = w; desti.height = h;
+  const ctx = desti.getContext('2d');
+  ctx.drawImage(renderer.domElement, 0, 0, w, h);
+  const viny = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.22, w / 2, h / 2, Math.max(w, h) * 0.72);
+  viny.addColorStop(0, 'rgba(0,0,0,0)');
+  viny.addColorStop(1, 'rgba(6,4,9,0.55)');
+  ctx.fillStyle = viny; ctx.fillRect(0, 0, w, h);
+  el.insertBefore(desti, el.firstChild);
+  return desti;
+}
+
+const mida = (id) => { const el = document.getElementById(id); return [el.clientWidth, el.clientHeight]; };
+const pasq = (postura, fase = 0, opcions = {}) => {
+  const p = crearPasqualet({ variant: 0 }, {});
+  p.posar(postura, fase, opcions);
+  return p;
+};
+
+// 1 · repòs, davant
+const p1 = pasq('repos', 0);
+let sc = escena([p1.objecte]);
+const caixa1 = caixaVisible(p1.objecte);
+const mida1 = caixa1.getSize(new THREE.Vector3());
+pinta('p1', sc, camera(...mida('p1'), sc.userData.caixa, [0, 0.06, 1]));
+const tris = trianglesVisibles(p1.objecte);
+
+// 2 · ballar (tres quarts, a mitja volta)
+const p2 = pasq('ballar', 0.3, { gir: 0.55 });
+sc = escena([p2.objecte]);
+pinta('p2', sc, camera(...mida('p2'), sc.userData.caixa, [0.6, 0.20, 1]));
+const voraBallar = caixaVisible(p2.parts.faldo).getSize(new THREE.Vector3()).x / 2;
+
+// 3 · perfil (es veu el costat esquerre: faixa i plec)
+const p3 = pasq('repos', 0);
+p3.objecte.rotation.y = -Math.PI / 2 + 0.25;
+sc = escena([p3.objecte]);
+pinta('p3', sc, camera(...mida('p3'), sc.userData.caixa, [0, 0.05, 1]));
+
+// 4 · esquena
+const p4 = pasq('repos', 0);
+sc = escena([p4.objecte]);
+pinta('p4', sc, camera(...mida('p4'), sc.userData.caixa, [-0.3, 0.10, -1]));
+
+// 5 · el cap: dos gestos, davant i tres quarts
+{
+  const el = document.getElementById('p5');
+  const [w, h] = mida('p5');
+  const quad = document.createElement('canvas');
+  quad.width = w; quad.height = h;
+  const qc = quad.getContext('2d');
+  [['repos', 'riu', [0, 0.04, 1]], ['repos', 'riu · ¾', [0.75, 0.06, 0.7]], ['espantat', 'espantat «O»', [0, 0.04, 1]], ['espantat', '«O» · ¾', [0.75, 0.06, 0.7]]]
+    .forEach(([post, nom, dir], i) => {
+      const p = pasq(post, 0);
+      p.parts.cap.rotation.set(0, 0, 0);
+      p.parts.figura.rotation.set(0, 0, 0);
+      p.objecte.updateMatrixWorld(true);
+      const s = escena([p.objecte]);
+      const cap = new THREE.Vector3(0, 0.26, 0.05).applyMatrix4(p.parts.cap.matrixWorld);
+      const cw = w / 2, ch = (h - 26) / 2;
+      const cam = camera(cw, ch, s.userData.caixa, dir, { objectiu: cap, dist: 0.95, fov: 30 });
+      renderer.setSize(cw, ch, false);
+      renderer.render(s, cam);
+      qc.drawImage(renderer.domElement, (i % 2) * cw, Math.floor(i / 2) * ch, cw, ch);
+      qc.fillStyle = 'rgba(232,176,74,.95)';
+      qc.font = '600 11px system-ui';
+      qc.fillText(nom, (i % 2) * cw + 36, Math.floor(i / 2) * ch + 20);
+    });
+  el.insertBefore(quad, el.firstChild);
+}
+
+// 6 · espantat
+const p6 = pasq('espantat', 0.25);
+sc = escena([p6.objecte]);
+pinta('p6', sc, camera(...mida('p6'), sc.userData.caixa, [0.5, 0.10, 1]));
+
+// 7 · fugint (de perfil: s'inclina i el faldó arrossega)
+const p7 = pasq('fugint', 0.25);
+p7.objecte.rotation.y = Math.PI / 2 - 0.35;
+sc = escena([p7.objecte]);
+pinta('p7', sc, camera(...mida('p7'), sc.userData.caixa, [0, 0.10, 1]));
+
+// 8 · davall del faldó: els peus del portador (ballant: el faldó s'alça)
+const p8 = pasq('ballar', 0.25, { gir: 0.3 });
+sc = escena([p8.objecte]);
+pinta('p8', sc, camera(...mida('p8'), sc.userData.caixa, [0.35, 0.03, 1], { objectiu: new THREE.Vector3(0, 0.36, 0), dist: 1.75, fov: 34 }));
+
+// 9 · escala: Papa Luna (1,62), Tombatossals (2,42) i Pasqualet (2,52)
+const p9 = pasq('repos', 0);
+const t9 = crearTombatossals({ variant: 0 }, {});
+t9.posar('repos', 0, { reclutat: true });
+const papa = crearPapaLuna({ variant: 0, ambTron: false, estatua: false }, {});
+papa.postura = 1;
+const gp = papa.objecte ?? papa.grup;
+p9.objecte.position.set(0.95, 0, -0.1); p9.objecte.rotation.y = -0.3;
+t9.objecte.position.set(-0.75, 0, 0); t9.objecte.rotation.y = 0.3;
+gp.position.set(0.12, 0, 0.55);
+sc = escena([p9.objecte, t9.objecte, gp]);
+pinta('p9', sc, camera(...mida('p9'), sc.userData.caixa, [0, 0.10, 1], { marge: 1.02 }));
+const altPapa = caixaVisible(gp).max.y;
+const altTomba = caixaVisible(t9.objecte).max.y;
+
+const PALETA = [
+  ['#e2b896', 'cartó-pedra'], ['#2a1f19', 'cabell'], ['#5f6b7d', 'brusa'], ['#eee8dc', 'coll'], ['#a3352c', 'faixa'],
+  ['#d9b45a', 'plec'], ['#2a2b31', 'faldó'], ['#55575f', 'vora'], ['#d98a7a', 'galtes'], ['#c9ad7a', 'espart'],
+];
+document.getElementById('paleta').innerHTML = PALETA.map(([c, n]) =>
+  `<div class="mostra" style="background:${c}"><i>${c.slice(1)}</i><span>${n}</span></div>`).join('');
+document.getElementById('dAlt').textContent = mida1.y.toFixed(2).replace('.', ',');
+document.getElementById('dTris').textContent = `${tris.toLocaleString('ca')} triangles`;
+document.getElementById('nota').innerHTML += ` Versió ${VERSIO_PASQUALET}. Panell 9: Papa Luna ${altPapa.toFixed(2).replace('.', ',')} m · Tombatossals ${altTomba.toFixed(2).replace('.', ',')} m.`;
+
+window.__res = {
+  llest: true,
+  versio: VERSIO_PASQUALET,
+  alcada: ALCADA_PASQUALET,
+  radi: RADI_PASQUALET,
+  mida: { x: +mida1.x.toFixed(3), y: +mida1.y.toFixed(3), z: +mida1.z.toFixed(3) },
+  triangles: tris,
+  voraBallar: +voraBallar.toFixed(3),
+  papaLuna: +altPapa.toFixed(3),
+  tombatossals: +altTomba.toFixed(3),
+  panells: 9,
+  errors,
+};
+</script>
+</body>
+</html>

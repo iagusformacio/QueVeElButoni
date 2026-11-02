@@ -1,0 +1,140 @@
+{
+  "_nota": "V-13 · guió de la intro. EL TEXT ÉS PROVISIONAL (FETS ha de donar el definitiu a docs/GUIO_INTRO.md). Els temps es poden canviar ací sense tocar codi. `so` i `veu` són noms de pista: si el motor de so no té eixa pista, es calla i el rellotge continua igual.",
+  "versio": 1,
+  "autor": "IAGUS (reproductor) · textos provisionals",
+  "acte1": {
+    "nota": "Il·lustracions pintades amb moviment lent de càmera (Ken Burns), creuament de 0,7 s i partícules.",
+    "plans": [
+      {
+        "id": "micalet_nit",
+        "imatge": "intro_lluna",
+        "durada": 8,
+        "text": "València, la nit de Tots Sants.",
+        "veu": "narradora",
+        "so": "intro_ambient",
+        "zoom": 1.12,
+        "pan": [
+          0.03,
+          -0.02
+        ]
+      },
+      {
+        "id": "ciutat",
+        "imatge": "intro_1",
+        "durada": 8,
+        "text": "El Micalet vigila la ciutat com un avi golut.",
+        "veu": "narradora",
+        "so": "intro_ambient",
+        "zoom": 1.08,
+        "pan": [
+          -0.02,
+          0.02
+        ]
+      },
+      {
+        "id": "xiquets",
+        "imatge": "intro_2",
+        "durada": 9,
+        "text": "Els xiquets ja van pels carrers amb les bosses buides.",
+        "veu": "xiquets",
+        "so": "intro_xiquets",
+        "zoom": 1.14,
+        "pan": [
+          0.04,
+          0
+        ]
+      },
+      {
+        "id": "porta",
+        "imatge": "intro_7",
+        "durada": 8,
+        "text": "Diuen que davall del Micalet hi ha un cau…",
+        "veu": "narradora",
+        "so": "intro_porta",
+        "zoom": 1.1,
+        "pan": [
+          0,
+          0.03
+        ]
+      },
+      {
+        "id": "cau",
+        "imatge": "intro_3",
+        "durada": 8,
+        "text": "I al cau hi viuen uns monstres xicotets i molt treballadors.",
+        "veu": "narradora",
+        "so": "intro_cau",
+        "zoom": 1.12,
+        "pan": [
+          -0.03,
+          -0.01
+        ]
+      },
+      {
+        "id": "iaia",
+        "imatge": "intro_5",
+        "durada": 9,
+        "text": "La Iaia Amparo ho sap tot d'ells: «Bona nit, monstret…»",
+        "veu": "iaia",
+        "so": "intro_iaia",
+        "zoom": 1.16,
+        "pan": [
+          0.02,
+          0.02
+        ]
+      },
+      {
+        "id": "perola",
+        "imatge": "intro_4",
+        "durada": 8,
+        "text": "La Perola bull i els caramels brillen com estreles.",
+        "veu": "narradora",
+        "so": "intro_perola",
+        "zoom": 1.13,
+        "pan": [
+          -0.02,
+          0.03
+        ]
+      },
+      {
+        "id": "butonis",
+        "imatge": "intro_8",
+        "durada": 8,
+        "text": "Ara ve el Butoni. I enguany… juga tu.",
+        "veu": "narradora",
+        "so": "intro_final",
+        "zoom": 1.1,
+        "pan": [
+          0,
+          -0.03
+        ]
+      }
+    ]
+  },
+  "acte2": {
+    "nota": "Descens 3D provisional mentres CAIXA fa les animacions i el model de la Iaia. Es baixa des de 34 unitats amb la terra tapant el mapa (no es pixa el cau); en l'últim tram s'obri. Es pot apagar amb `acte2.actiu: false` per a passar directament al joc.",
+    "actiu": true,
+    "durada": 8,
+    "altura_inicial": 34,
+    "fov_inicial": 62,
+    "fov_final": 48,
+    "sacseig": 0.35,
+    "text": "",
+    "saltar_amb": [
+      "Escape",
+      "Enter",
+      "Space",
+      "click"
+    ],
+    "ulls": true
+  },
+  "salt": {
+    "tecles": [
+      "Escape",
+      "Enter",
+      "Space"
+    ],
+    "boto": "Saltar la intro ▸",
+    "mai_toca_tutorial": true
+  }
+}

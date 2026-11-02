@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Que ve el Butoni! · El motor de IAGUS</title>
+<!--
+  La pàgina de demostració del motor. No carrega res de fora: ni fonts, ni
+  imatges, ni CDN. Three.js ix de `joc/vendor/three` (r170 local), que és
+  el que mana el contracte.
+
+  Obri este fitxer amb qualsevol servidor estàtic (els mòduls ES no es poden
+  carregar des de `file://`):
+
+      npx serve joc        ò      python3 -m http.server -d joc 8000
+
+  i vés a  http://localhost:8000/demo/
+
+  Paràmetres per URL:
+      ?qualitat=alta|mitjana|baixa|nitida   (per defecte alta)
+      &entitats=24                          (quantes criatures)
+      &postproces=0                         (apagar el bloom)
+      &autoQualitat=1                       (que baixe sola si va justa)
+      &minimapa=1  &depuracio=1             (començar amb F2/F3 engegats)
+      &escala=0.5                           (forçar l'escala interna)
+-->
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0d0812; overflow: hidden; }
+  #escena { position: fixed; inset: 0; }
+  #avis {
+    position: fixed; inset: 0; display: none; place-content: center;
+    padding: 2rem; color: #e8e2f2; background: #0d0812;
+    font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; text-align: center;
+  }
+  #avis strong { color: #ffd24a; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/three.module.js",
+    "three/addons/": "../vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="escena"></div>
+
+  <div id="avis">
+    <div>
+      <p><strong>Ací no hi ha WebGL.</strong></p>
+      <p>El motor necessita un navegador amb WebGL2 (Firefox o Chrome dels
+         últims anys). Prova-ho també sense acceleració de maquinari: hauria
+         d'anar, només més lenta.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    // Si no hi ha WebGL, ni ho intentem: un avís clar i prou.
+    const proves = document.createElement('canvas');
+    const gl = proves.getContext('webgl2') || proves.getContext('webgl');
+    if (!gl) {
+      document.getElementById('avis').style.display = 'grid';
+    } else {
+      const { arrencar } = await import('./demo.js');
+      try {
+        arrencar();
+      } catch (err) {
+        console.error(err);
+        const avis = document.getElementById('avis');
+        avis.style.display = 'grid';
+        avis.innerHTML = '<div><p><strong>El motor no ha arrancat.</strong></p><pre style="text-align:left;white-space:pre-wrap">' +
+          String(err && err.stack || err).replace(/</g, '&lt;') + '</pre></div>';
+      }
+    }
+  </script>
+</body>
+</html>

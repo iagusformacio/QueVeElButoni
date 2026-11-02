@@ -1,0 +1,122 @@
+/* ==========================================================================
+   ARRANJAMENT DEL HUD i LLETRA — Claude, 01/11
+   Es carrega l'ÚLTIM (index.html). No canvia cap mòdul: només col·loca els
+   panells perquè no es tapen i posa una lletra llegible.
+   ========================================================================== */
+
+:root {
+  --fets-text: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fets-titol: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --fets-serif: var(--fets-text);
+  --hud-alt: 46px;
+  --hud-sota: 54px;
+}
+
+html, body { overflow: clip; }
+#ui { overflow: clip !important; }
+
+body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
+  font-family: var(--fets-text) !important;
+}
+#ui h1, #ui h2, #ui .fets-pantalla h1 {
+  font-family: var(--fets-titol) !important;
+  font-weight: 700;
+}
+#ui { font-size: 15px; text-shadow: 0 1px 2px #000c; -webkit-font-smoothing: antialiased; }
+
+#ui .fets-hud { font-size: 15px; font-weight: 600; }
+#ui .fets-pestanya { font-size: 13px !important; padding: .22rem .6rem; }
+#ui .fets-plegar { font-size: 12px !important; }
+#ui .fets-element { font-size: 13px !important; }
+#ui .fets-element .fets-cost { font-size: 12px !important; }
+#ui .fets-element .fets-tipus-nom { max-width: 10rem; }
+#ui .fets-vendre { font-size: 12px !important; padding: .15rem .5rem !important; }
+#ui .fets-minimapa-titol { font-size: 12px; }
+#ui .fets-info { font-size: 14px; width: 220px; }
+#ui .fets-info h3 { font-size: 16px; }
+#ui .fets-alerta { font-size: 13px; max-width: 230px; color: var(--fets-os); background: #2a1a12f5; }
+#ui .fets-tut-ajuda { font-size: 13px !important; }
+.fets-onada-cares__etiqueta { font-size: 11px !important; }
+.fets-onada-cares, .fets-onada-cares__quants { font-size: 13px !important; }
+
+#ui .fets-hud {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: .8rem;
+  padding-left: max(.9rem, var(--marge-segur-esq));
+  padding-right: max(.9rem, var(--marge-segur-dret));
+  min-height: var(--hud-alt);
+}
+#ui .fets-hud > .fets-hud-item { flex: 0 0 auto; }
+#ui #fets-hud-recerca, #ui #fets-hud-barra-recerca { display: none !important; }
+
+#fets-objectiu { top: var(--hud-sota) !important; }
+#ui .fets-element .fets-atraccio { font-size: 12px !important; }
+#ui .fets-comptador-sala { font-size: 13px !important; }
+
+.fets-recerca-hud[data-lloc="dalt"] {
+  top: calc(var(--hud-sota) + 38px) !important;
+  max-width: min(44rem, calc(100vw - 600px));
+}
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca {
+  min-height: 38px !important;
+  padding: 6px 14px !important;
+}
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca-text,
+.fets-recerca[data-estat="buit"] .fets-recerca-text,
+.fets-recerca[data-estat="sense-bruixa"] .fets-recerca-text {
+  font-size: 15px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.fets-recerca[data-estat="buit"],
+.fets-recerca[data-estat="sense-bruixa"] { padding: 6px 14px 6px 12px !important; }
+
+#ui.fets-menu-obert ~ .fets-recerca-hud,
+#ui.fets-menu-obert .fets-onada-cares,
+#ui.fets-menu-obert #fets-objectiu,
+#ui.fets-menu-obert #iagus-onada { display: none !important; }
+
+.fets-onada-cares {
+  top: var(--hud-sota) !important;
+  right: 12px !important;
+  z-index: 6;
+}
+#ui .fets-info { top: 140px !important; right: 12px !important; }
+
+#ui .fets-peu-panell #fets-recerca,
+#ui .fets-peu-panell .fets-recerca { display: none !important; }
+#ui .fets-peu-panell { max-width: none; right: 2.4rem; }
+
+#ui .fets-panell { width: min(1040px, calc(100vw - 2 * 200px)) !important; }
+
+@media (max-width: 900px) {
+  .fets-recerca-hud[data-lloc="dalt"] { max-width: none; }
+  #ui .fets-panell { width: calc(100vw - 16px) !important; }
+}
+/* PROFESSOR 01/11 20:10 · vertical de debò (412×915). Mesurat al navegador amb el porter:
+   el tauler tàctil fa 254 px d'alt i arranca a y=552, i el panell «pròxima onada» li queia
+   damunt (756..845) igual que sobre el minimapa. Ací es posa una pila de baix a dalt, amb
+   números que ixen de la mesura i no del gust: tauler tàctil → onada → Iaia → avisos.
+   Tot va dins d'este @media, així que l'escriptori no es toca. */
+@media (max-width: 620px) {
+  :root {
+    --hud-sota: calc(96px + var(--marge-segur-dalt));
+    --peu: 70px;
+    --tactil-alt: 371px;   /* mesurat: el tauler tàctil acaba a 552 px d'un ecran de 915 */
+    --onada-alt: 96px;
+  }
+  #ui .fets-hud { flex-wrap: wrap; row-gap: 2px; gap: .2rem .6rem; font-size: 13px; padding-top: max(.35rem, var(--marge-segur-dalt)); }
+  #ui #fets-hud-capacitat, #ui #fets-hud-por-valor, #ui #fets-hud-butoris { display: none !important; }
+  #ui .fets-hud .fets-hud-separador { display: none; }
+  #ui #iagus-onada { display: none !important; }
+  #fets-objectiu { top: calc(var(--hud-sota) + 6px) !important; max-width: calc(100vw - 16px); font-size: 13px !important; white-space: normal !important; text-align: center; }
+  .fets-recerca-hud[data-lloc="dalt"] { top: calc(var(--hud-sota) + 74px) !important; }
+  #ui .fets-minimapa { bottom: calc(var(--tactil-alt) + 8px) !important; left: 8px !important; }
+  .fets-onada-cares { top: auto !important; bottom: calc(var(--tactil-alt) + 8px) !important; left: 200px !important; right: 8px !important; max-width: none; }
+  #ui .fets-iaia { bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
+  .fets-tut-objectiu { top: calc(var(--hud-sota) + 122px) !important; right: 8px !important; }
+  /* El cartell «gira el mòbil» només ix una volta i tapava el tauler: se'n va del mig. */
+  #ui .fets-tut-ajuda { right: auto !important; left: 8px !important; bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
+}

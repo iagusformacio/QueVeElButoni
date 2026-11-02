@@ -1,0 +1,364 @@
+{
+  "_comentari": "B14 · Peníscola, l’Ermitana. Patró B13: 32×32, Perola i Pou 3×3, porta al sud, tres onades 4/7/12. Castell fictici inspirat en la vila; cap afirmació històrica sobre el Papa Luna.",
+  "id": "peniscola",
+  "num": 1,
+  "nom": "nivell.peniscola.nom",
+  "amplada": 32,
+  "alcada": 32,
+  "llegenda": {
+    "R": {
+      "terreny": "ROCA"
+    },
+    "#": {
+      "terreny": "TERRA"
+    },
+    "$": {
+      "terreny": "VETA"
+    },
+    "*": {
+      "terreny": "TORRO"
+    },
+    ".": {
+      "terreny": "SOL"
+    },
+    "=": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES",
+      "_nota": "sòl propi: ací es construïx des del primer minut"
+    },
+    "h": {
+      "terreny": "SOL",
+      "propietari": "HEROIS"
+    },
+    "H": {
+      "terreny": "PORTA_HEROIS",
+      "propietari": "HEROIS"
+    },
+    "~": {
+      "terreny": "AIGUA"
+    },
+    "C": {
+      "terreny": "RUINA"
+    },
+    "F": {
+      "terreny": "MUR_FORT",
+      "propietari": "MONSTRES"
+    },
+    "P": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES",
+      "_nota": "Perola"
+    },
+    "O": {
+      "terreny": "SOL",
+      "_nota": "Pou"
+    },
+    "T": {
+      "terreny": "SOL",
+      "propietari": "MONSTRES",
+      "_nota": "Tron del Papa Luna, al costat de la Perola"
+    }
+  },
+  "files": [
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "RR##########################RRRR",
+    "RR##########################R~~~",
+    "RR##########################R~~~",
+    "RRFFFFFFFFFFFFFFFFFFFFFFFFFFR~~~",
+    "RRF########################FR~~~",
+    "RRF########################FR~~~",
+    "RRF##$$$###############$$$#FR~~~",
+    "RRF##$$$###############$$$#FR~~~",
+    "RRF##$$$###############$$$#FR~~~",
+    "RRF##$$$###############$$$#FR~~~",
+    "RRF####..................##FR~~~",
+    "RRF####....C...........C.##FR~~~",
+    "RRF####......=========...##FR~~~",
+    "RRF####......=========...##FR~~~",
+    "RRF####.OOO..===PPP==T...##FR~~~",
+    "RRF####.OOO..===PPP===...##FR~~~",
+    "RRF####.OOO..===PPP===...##FR~~~",
+    "RRF####......=========...##FR~~~",
+    "RRF#***......=========...##FR~~~",
+    "RRF#***......=========...##FR~~~",
+    "RRF#***......=========...##FR~~~",
+    "RRF#***..................##FR~~~",
+    "RRF####....C...........C.##FR~~~",
+    "RRF####..................##FR~~~",
+    "RRF####..................##FR~~~",
+    "RRF###########hhhhh########FR~~~",
+    "RRFFFFFFFFFFFFhhHhhFFFFFFFFFR~~~",
+    "RR##########################RRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+    "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+  ],
+  "perola": {
+    "x": 17,
+    "z": 17
+  },
+  "pous": [
+    {
+      "x": 9,
+      "z": 17
+    }
+  ],
+  "portaHerois": {
+    "x": 16,
+    "z": 28
+  },
+  "tron": {
+    "x": 21,
+    "z": 16
+  },
+  "ajudant": "papa_luna",
+  "camera": {
+    "x": 16.5,
+    "z": 20.5,
+    "zoom": 18,
+    "gir": 0
+  },
+  "zones": [
+    {
+      "id": "inici",
+      "nom": "zona.peniscola.placa",
+      "rect": [
+        12,
+        13,
+        23,
+        23
+      ],
+      "amagada": false
+    },
+    {
+      "id": "pou",
+      "nom": "zona.peniscola.pou",
+      "rect": [
+        7,
+        14,
+        11,
+        22
+      ],
+      "amagada": false
+    },
+    {
+      "id": "porta",
+      "nom": "zona.peniscola.porta",
+      "rect": [
+        12,
+        24,
+        20,
+        28
+      ],
+      "amagada": false
+    },
+    {
+      "id": "tresoreria",
+      "nom": "zona.peniscola.tresoreria",
+      "rect": [
+        4,
+        7,
+        8,
+        12
+      ],
+      "amagada": true
+    },
+    {
+      "id": "cripta",
+      "nom": "zona.peniscola.cripta",
+      "rect": [
+        22,
+        7,
+        26,
+        12
+      ],
+      "amagada": true
+    }
+  ],
+  "inici": {
+    "caramels": 2400,
+    "caramelsInicials": 3000,
+    "por": 240,
+    "butonis": 5
+  },
+  "objectes": [
+    {
+      "tipus": "pila_caramels",
+      "x": 13,
+      "z": 14,
+      "quantitat": 150,
+      "_nota": "cistell de l’Ermitana 1"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 20,
+      "z": 14,
+      "quantitat": 150,
+      "_nota": "cistell de l’Ermitana 2"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 13,
+      "z": 25,
+      "quantitat": 150,
+      "_nota": "cistell de l’Ermitana 3"
+    },
+    {
+      "tipus": "pila_caramels",
+      "x": 20,
+      "z": 25,
+      "quantitat": 150,
+      "_nota": "cistell de l’Ermitana 4"
+    }
+  ],
+  "monstres": [
+    "butoni",
+    "bubota",
+    "bruixa"
+  ],
+  "objectiu": {
+    "tipus": "onades",
+    "onades": 3,
+    "clau": "nivell.peniscola.objectiu"
+  },
+  "onades": [
+    {
+      "num": 1,
+      "hora": "20:15",
+      "nom": "onada.peniscola.1.nom",
+      "mentora": "mentora.peniscola.onada.1",
+      "origen": "porta",
+      "final": false,
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 2
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 2
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "hora": "20:39",
+      "nom": "onada.peniscola.2.nom",
+      "mentora": "mentora.peniscola.onada.2",
+      "origen": "porta",
+      "final": false,
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 3
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 3
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 1
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "hora": "21:03",
+      "nom": "onada.peniscola.3.nom",
+      "mentora": "mentora.peniscola.onada.3",
+      "origen": "porta",
+      "final": true,
+      "herois": [
+        {
+          "tipus": "xiquet_fantasma",
+          "quantitat": 5
+        },
+        {
+          "tipus": "xiquet_carabassa",
+          "quantitat": 4
+        },
+        {
+          "tipus": "xiqueta_bruixeta",
+          "quantitat": 3
+        }
+      ]
+    }
+  ],
+  "excavadors": [],
+  "esdeveniments": [
+    {
+      "hora": "20:00",
+      "tipus": "mentora",
+      "clau": "mentora.peniscola.benvinguda"
+    },
+    {
+      "hora": "20:00",
+      "tipus": "musica",
+      "pista": "calma"
+    },
+    {
+      "hora": "20:13",
+      "tipus": "mentora",
+      "clau": "mentora.peniscola.avis1"
+    },
+    {
+      "hora": "20:37",
+      "tipus": "mentora",
+      "clau": "mentora.peniscola.avis2"
+    },
+    {
+      "hora": "20:52",
+      "tipus": "revelar",
+      "zona": "tresoreria"
+    },
+    {
+      "hora": "20:52",
+      "tipus": "mentora",
+      "clau": "mentora.peniscola.tresoreria"
+    },
+    {
+      "hora": "21:01",
+      "tipus": "mentora",
+      "clau": "mentora.peniscola.avis3"
+    },
+    {
+      "hora": "21:03",
+      "tipus": "musica",
+      "pista": "combat"
+    }
+  ],
+  "victoria": {
+    "onades": 3,
+    "caramelsMinim": 1
+  },
+  "derrota": {
+    "saldoZero": true,
+    "carregaRecuperable": true,
+    "pilesAmbCami": true
+  },
+  "intro": {
+    "id": "peniscola",
+    "claus": [
+      "b14.intro.0",
+      "b14.intro.1",
+      "b14.intro.2",
+      "b14.intro.3"
+    ],
+    "veus": [
+      "narradora",
+      "iaia",
+      "papa_luna",
+      "narradora"
+    ]
+  },
+  "final": {
+    "cinematicaDerrota": "peniscola",
+    "clauVictoria": "nivell.peniscola.victoria",
+    "clauDerrota": "nivell.peniscola.derrota",
+    "cinematica": null,
+    "pista": "calma",
+    "pantalla": "pant_peniscola",
+    "_nota": "M-05h · CAIXA 02/11 · Peníscola és un nivell d'onades: mai Cremà (P2). Cap cinemàtica, música de calma i la làmina pant_peniscola (M-05d). La música és d'ELENA: si vol una altra pista, es canvia només «pista»."
+  }
+}

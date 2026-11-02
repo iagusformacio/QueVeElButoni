@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R14.8 · pointer routing harness</title>
+<link rel="stylesheet" href="../src/contingut/ui/estils.css">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  #map { position: fixed; inset: 0; z-index: 0; background: #30445b; }
+  #ui { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  #result { position: fixed; top: 8px; left: 8px; z-index: 200; padding: 8px; color: white; background: #000b; pointer-events: none; font: 13px monospace; }
+</style>
+<div id="map"></div>
+<div id="ui"><div class="fets-panell fets-marc interactiu" id="fets-panell"></div></div>
+<pre id="result">initializing…</pre>
+<script type="module">
+  import panells from '../src/contingut/ui/panells.js';
+  import { EV } from '../src/nucli/contracte.js';
+  const $ = (s) => document.querySelector(s);
+  const resultat = $('#result');
+  let mapClicks = 0;
+  let lastMode = null;
+  const estat = { jugador: { mode: 'ma', modeTipus: null }, desbloquejat: {}, recerca: { actual: null } };
+  const listeners = new Map();
+  const bus = {
+    on(ev, fn) { const l = listeners.get(ev) ?? []; l.push(fn); listeners.set(ev, l); return () => {}; },
+    emit(ev, payload) { for (const fn of listeners.get(ev) ?? []) fn(payload); },
+  };
+  $('#map').addEventListener('pointerdown', () => { mapClicks++; });
+  const ui = {
+    _pantalla: 'joc',
+    posarMode: (mode, tipus) => {
+      lastMode = { mode, tipus };
+      estat.jugador.mode = mode; estat.jugador.modeTipus = tipus;
+      bus.emit(EV.MODE_CANVI, { mode, tipus });
+    },
+    pestanya: () => {},
+  };
+  const joc = {
+    cost: () => ({ caramels: 10, por: 0 }),
+    desbloquejat: () => true,
+    resumCriatures: () => [],
+  };
+  const t = (k) => k;
+  t.te = () => true;
+  const ctx = {
+    doc: document, estat,
+    dades: { equilibri: { sales: {}, trampes: {}, portes: {}, encanteris: {}, recerca: { ordre: [] } } },
+    serveis: { obtenir: (n) => n === 'ui' ? ui : n === 'joc' ? joc : null },
+    bus, entitats: { perCategoria: () => [], perTipus: () => [] }, t,
+  };
+  await panells.init(ctx);
+  const root = $('#fets-panell');
+  const rect = root.getBoundingClientRect();
+  function findBlank() {
+    const step = 2;
+    for (let y = Math.ceil(rect.top + 4); y < rect.bottom - 4; y += step) {
+      for (let x = Math.ceil(rect.left + 4); x < rect.right - 4; x += step) {
+        const el = document.elementFromPoint(x, y);
+        if (el && !el.closest('button')) return { x, y, target: el.id || el.className || el.tagName };
+      }
+    }
+    return null;
+  }
+  function clickAtBlank(point) {
+    if (!point) return;
+    const hit = document.elementFromPoint(point.x, point.y);
+    hit?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: point.x, clientY: point.y }));
+  }
+  const blankBefore = findBlank();
+  const firstTab = root.querySelector('.fets-pestanya');
+  let tabChanged = false;
+  firstTab?.addEventListener('click', () => { tabChanged = true; });
+  const summary = {
+    panel: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+    blankBefore: blankBefore,
+    buttons: { tab: !!firstTab, item: !!root.querySelector('.fets-element') },
+    rootPointerEventsBeforeTool: getComputedStyle(root).pointerEvents,
+  };
+  clickAtBlank(blankBefore);
+  summary.blankClickReachedMapBeforeTool = mapClicks === 1;
+  const tabRect = firstTab?.getBoundingClientRect();
+  const tabHit = tabRect ? document.elementFromPoint(tabRect.x + tabRect.width / 2, tabRect.y + tabRect.height / 2) : null;
+  summary.tabHitTargetsControl = !!tabHit && (tabHit === firstTab || firstTab.contains(tabHit));
+  tabHit?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: tabRect.x + tabRect.width / 2, clientY: tabRect.y + tabRect.height / 2 }));
+  summary.tabStillWorks = tabChanged;
+  summary.tabDidNotReachMap = mapClicks === 1;
+  const firstItem = root.querySelector('.fets-element');
+  const itemRect = firstItem?.getBoundingClientRect();
+  const itemHit = itemRect ? document.elementFromPoint(itemRect.x + itemRect.width / 2, itemRect.y + itemRect.height / 2) : null;
+  summary.itemHitTargetsControl = !!itemHit && (itemHit === firstItem || firstItem.contains(itemHit));
+  summary.itemPointerEvents = firstItem ? getComputedStyle(firstItem).pointerEvents : null;
+  itemHit?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: itemRect.x + itemRect.width / 2, clientY: itemRect.y + itemRect.height / 2 }));
+  summary.buildButtonStillWorks = !!lastMode;
+  summary.buildButtonDidNotReachMap = mapClicks === 1;
+  const blankAfterTool = findBlank();
+  clickAtBlank(blankAfterTool);
+  summary.blankAfterTool = blankAfterTool;
+  summary.blankCapturedByPanelAfterTool = !!blankAfterTool && blankAfterTool.target === 'fets-panell';
+  summary.blankClickBlockedFromMapAfterTool = mapClicks === 1;
+  summary.rootPointerEventsAfterTool = getComputedStyle(root).pointerEvents;
+  summary.contentPointerEventsAfterTool = getComputedStyle($('#fets-contingut')).pointerEvents;
+  summary.tabPointerEvents = firstTab ? getComputedStyle(firstTab).pointerEvents : null;
+  summary.stylesheets = [...document.styleSheets].map((s) => ({ href: s.href, rules: (() => { try { return s.cssRules.length; } catch { return -1; } })() }));
+  window.R14_8_RESULTS = summary;
+  resultat.textContent = JSON.stringify(summary, null, 2);
+</script>

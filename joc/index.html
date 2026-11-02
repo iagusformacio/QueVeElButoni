@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ca-valencia">
+<head>
+  <meta charset="utf-8">
+  <!-- `viewport-fit=cover`: sense açò, en un mòbil amb notxa o amb la barra de gestos, el
+       `env(safe-area-inset-*)` val 0 i la barra tàctil de baix queda davall la barra del
+       sistema. Amb `viewport-fit=cover` el joc aprofita tota la pantalla i els marges
+       segurs els posa el CSS (`base.css`). PROFESSOR, 30/10. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0812">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Que ve el Butoni!</title>
+  <meta name="description" content="Un joc d'estratègia de monstres valencians la Nit de Tots Sants.">
+  <!-- Three.js r170 servit des de la carpeta vendor: funciona sense Internet -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="./src/base.css">
+  <link rel="stylesheet" href="./src/contingut/ui/estils.css">
+  <!-- B11 · la pantalla del mapa. El seu mòdul no s'injecta la fulla com fan
+       porta_marcador.js i recerca_hud.js, així que va ací: si no, la pantalla ix
+       sense estil (botons de 44 px, graella, pergamí). PROFESSOR, 30/10 14:20. -->
+  <link rel="stylesheet" href="./src/contingut/ui/mapa_terreta.css">
+  <link rel="stylesheet" href="./src/contingut/ui/arranjament.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+  <!-- El MOTOR hi posa el <canvas> -->
+  <div id="escena"></div>
+  <!-- El CONTINGUT hi posa la interfície (HUD, panells, menús). pointer-events: none excepte als panells -->
+  <div id="ui"></div>
+  <div id="carregant">Carregant el cau…</div>
+  <script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

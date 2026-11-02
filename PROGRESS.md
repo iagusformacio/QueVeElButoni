@@ -1,0 +1,13 @@
+# PROGRÉS
+
+**Base:** h8 (CAIXA, 02/11) migrada a GitHub el 02/11/2026 per Claude.
+
+| | |
+|---|---|
+| Proves | 517 · 516 pass · 0 fail · 1 todo (Q10, apaisat 620×480) |
+| Nivells jugables | Micalet (clàssic), Morella, Peníscola |
+| Música | 5 pistes de la cançó «Que ve el Butoni!» a `joc/recursos/so/musica/` |
+| Recursos | **pendents de pujar** (230 fitxers WebP, 36,8 MB): ara mateix les imatges fan 404 i el joc usa el dibuix per codi |
+| Jugar en línia | (enllaç de Netlify quan estiga connectat) |
+
+Actualitzeu esta taula a cada PR que canvie l'estat.

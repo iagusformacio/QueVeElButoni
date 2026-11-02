@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Fitxa del Butoni · R10.1</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; background: #0b0810; color: #f2e9dc;
+    font: 15px/1.32 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #full { position: relative; width: 1536px; height: 1024px; margin: 0 auto; overflow: hidden; }
+  h1 { position: absolute; left: 16px; top: 10px; margin: 0; font-size: 25px; letter-spacing: .3px; }
+  h1 small { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #a3907a;
+    margin-left: 12px; vertical-align: 3px; }
+  .sub { position: absolute; left: 16px; top: 42px; margin: 0; font-size: 13.5px; color: #bda98f; }
+  .panell { position: absolute; background: #120e18; border: 1px solid #2b2438; border-radius: 9px;
+    overflow: hidden; }
+  .panell canvas { display: block; }
+  .rotul { position: absolute; left: 10px; bottom: 8px; font-size: 12px; letter-spacing: .1em;
+    text-transform: uppercase; color: #e3d5c2; opacity: .92; text-shadow: 0 1px 3px #000; }
+  .num { position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; border-radius: 50%;
+    background: #e8b04a; color: #1a1208; font: 700 12px/20px system-ui; text-align: center; }
+  #paleta { position: absolute; left: 16px; top: 772px; width: 600px; height: 92px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 10px 12px;
+    box-sizing: border-box; display: flex; gap: 8px; align-items: center; }
+  .mostra { flex: 1; height: 58px; border-radius: 6px; position: relative; }
+  .mostra span { position: absolute; left: 0; right: 0; bottom: -19px; text-align: center;
+    font-size: 10.5px; color: #a3907a; letter-spacing: .04em; }
+  #dades { position: absolute; left: 632px; top: 772px; width: 904px; height: 92px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 10px 14px;
+    box-sizing: border-box; font-size: 12.6px; color: #cbbda9; column-count: 2; column-gap: 22px; }
+  #dades b { color: #f0c88a; font-weight: 600; }
+  #regles { position: absolute; left: 16px; top: 876px; width: 1504px; height: 118px;
+    background: #120e18; border: 1px solid #2b2438; border-radius: 9px; padding: 12px 16px;
+    box-sizing: border-box; font-size: 13px; color: #cbbda9; column-count: 2; column-gap: 26px; }
+  #regles b { color: #f0c88a; font-weight: 600; }
+  #regles .si { color: #8fe0a0; } #regles .no { color: #ff9b86; }
+  .nota { position: absolute; left: 16px; top: 1000px; font-size: 10.8px; color: #867669; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="full">
+  <h1>EL BUTONI <small>fitxa de personatge · R10.1</small></h1>
+  <p class="sub">L'obrer del cau · <b>pera peluda marró</b>, <b>banyes corbes d'os</b>, <b>ulls daurats</b>. No és un follet gris.</p>
+
+  <div class="panell" id="pA" style="left:16px;top:64px;width:600px;height:700px"><span class="num">1</span><span class="rotul">davant · la silueta</span></div>
+  <div class="panell" id="pB" style="left:632px;top:64px;width:444px;height:340px"><span class="num">2</span><span class="rotul">tres quarts</span></div>
+  <div class="panell" id="pC" style="left:1092px;top:64px;width:444px;height:340px"><span class="num">3</span><span class="rotul">perfil · la panxa i la gepa</span></div>
+  <div class="panell" id="pD" style="left:632px;top:420px;width:444px;height:340px"><span class="num">4</span><span class="rotul">esquena · la cueta amb borla</span></div>
+  <div class="panell" id="pE" style="left:1092px;top:420px;width:444px;height:340px"><span class="num">5</span><span class="rotul">la cara · ulls daurats i dentetes</span></div>
+
+  <div id="paleta">
+    <div class="mostra" style="background:#6e4c33"><span>#6e4c33 pel</span></div>
+    <div class="mostra" style="background:#5a3e2b"><span>#5a3e2b ombra</span></div>
+    <div class="mostra" style="background:#8a6240"><span>#8a6240 panxa</span></div>
+    <div class="mostra" style="background:#ede3d1"><span>#ede3d1 os</span></div>
+    <div class="mostra" style="background:#ffd84a"><span>#ffd84a ulls</span></div>
+    <div class="mostra" style="background:#2a1a12"><span>#2a1a12 veta</span></div>
+  </div>
+
+  <div id="dades">
+    <b>Alçada canònica</b> 0,35 m · en pantalla ×1,22 (0,43 m) · radi 0,15<br>
+    <b>Silueta</b> pera: ample de maluc 0,62 de l'alçada, cap xicotet i enfonsat<br>
+    <b>Banyes</b> corbes cap arrere, os, 18 cm des de la base del crani<br>
+    <b>Braços</b> llargs fins a terra; mans de tres dits<br>
+    <b>Ulls</b> daurats emissius (0,92) sense nineta<br>
+    <b>Peus</b> espardenyes de careta, sola de cànem
+  </div>
+
+  <div id="regles">
+    <b>El que SÍ ha de portar</b> — <span class="si">pèl de tres tons naturals, panxa més clara, orelles caigudes,
+    banyes d'os amb anells de creixement, dentetes de dos en dos, cueta curta amb borla, pic de fusta i
+    espardenyes de careta.</span><br>
+    <b>El que NO</b> — <span class="no">cap color saturat; no és un follet gris ni un goblin verd; res de plàstic
+    ni de neó. Els colors vius són només per al foc, la màgia, els caramels i els ulls.</span><br>
+    <b>Caràcter</b> — treballa de nit, cava i apila caramels amb pressa. Quan el mires de prop s'atura i
+    amaga el pic darrere l'esquena: eixe és el gest que el fa seu.
+  </div>
+  <div class="nota">Renders del model 3D canònic del joc (src/art/criatures/butoni.js, variant 0). La fitxa no inventa un Butoni nou: fixa el que el model ja és, perquè ningú no el torne a fer gris.</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { crearButoni } from '/src/art/criatures/butoni.js';
+
+/* ── entorn d'estudi (el metall i la pell necessiten reflexos) ─────────────── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const env = (() => {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const cel = g.createLinearGradient(0, 0, 0, 256);
+  cel.addColorStop(0, '#1a1224');
+  cel.addColorStop(0.5, '#33263a');
+  cel.addColorStop(0.75, '#4d3327');
+  cel.addColorStop(1, '#100a0e');
+  g.fillStyle = cel; g.fillRect(0, 0, 512, 256);
+  for (const [x, y, r, col] of [[90, 80, 50, '#ffd9a0'], [380, 96, 44, '#ffe9c2'], [240, 150, 34, '#8fc6ff']]) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromEquirectangular(t).texture;
+  pm.dispose(); t.dispose();
+  return tex;
+})();
+
+const ALCADA = 0.43;  // 0,35 m × 1,22 d'escala en pantalla
+
+/** Un Butoni nou, dret, amb la llum d'estudi. */
+function escena() {
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x0e0a13);
+  sc.environment = env;
+
+  const terra = new THREE.Mesh(
+    new THREE.CircleGeometry(3, 48),
+    new THREE.MeshStandardMaterial({ color: 0x241c19, roughness: 0.95 }),
+  );
+  terra.rotation.x = -Math.PI / 2;
+  terra.receiveShadow = true;
+  sc.add(terra);
+
+  const b = crearButoni({ variant: 0 }, {});
+  const grup = b.grup ?? b.objecte ?? b.malla;
+  // El contorn del joc (el rivet morat de la silueta) no va a una fitxa d'estudi.
+  const contorn = grup.userData?.mallaContorn ?? b.mallaContorn ?? null;
+  if (contorn) contorn.visible = false;
+  grup.traverse((o) => {
+    if (o.isMesh && /contorn|outline/i.test(o.name ?? '')) o.visible = false;
+    if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  sc.add(grup);
+  grup.updateMatrixWorld(true);
+  const caixa = new THREE.Box3().setFromObject(grup);
+  const mida = new THREE.Vector3(); caixa.getSize(mida);
+  sc.userData.mida = mida;
+  sc.userData.centre = caixa.getCenter(new THREE.Vector3());
+  let tris = 0;
+  grup.traverse((o) => {
+    if ((o.isMesh || o.isSkinnedMesh) && o.visible && o.geometry?.attributes?.position) {
+      tris += o.geometry.attributes.position.count / (o.geometry.index ? 3 : 3);
+    }
+  });
+  sc.userData.tris = Math.round(tris);
+
+  const amb = new THREE.HemisphereLight(0x7a6a94, 0x2a1d16, 0.62);
+  sc.add(amb);
+  const clau = new THREE.PointLight(0xffd2a4, 6.5, 6, 2);
+  clau.position.set(0.55, 0.95, 0.68);
+  clau.castShadow = true;
+  clau.shadow.mapSize.set(1024, 1024);
+  clau.shadow.bias = -0.0012;
+  sc.add(clau);
+  const contra = new THREE.PointLight(0xa8c8ff, 6.0, 6, 2);
+  contra.position.set(-0.55, 0.80, -0.85);
+  sc.add(contra);
+  const far = new THREE.PointLight(0xffe0b0, 2.2, 4, 2);
+  far.position.set(-0.3, 0.24, 0.9);
+  sc.add(far);
+  return sc;
+}
+
+// Les vistes s'encuadren soles amb la caixa del model: si el model canvia de mida, la fitxa
+// continua ben encuadrada. `dir` és la direcció des d'on mira la càmera, `marge` l'aire que
+// deixem al voltant i `alt` quant de la figures (0 = baix, 1 = dalt) mira la càmera.
+const VISTES = {
+  davant: { w: 600, h: 700, dir: [0, 0.07, 1], marge: 1.06, alt: 0.5, fov: 30 },
+  tresquarts: { w: 444, h: 340, dir: [0.78, 0.34, 0.85], marge: 1.10, alt: 0.52, fov: 30 },
+  perfil: { w: 444, h: 340, dir: [1, 0.05, 0.05], marge: 1.10, alt: 0.5, fov: 30 },
+  esquena: { w: 444, h: 340, dir: [0, 0.06, -1], marge: 1.10, alt: 0.5, fov: 30 },
+  cara: { w: 444, h: 340, dir: [0.14, 0.04, 1], marge: 0.46, alt: 0.80, fov: 30 },
+};
+function encuadra(v, mida, centre) {
+  const cam = new THREE.PerspectiveCamera(v.fov, v.w / v.h, 0.005, 30);
+  // Encaix de l'ESFERA que embolcalla el model, amb el camp més estret dels dos (vertical
+  // en una placa apaïsada, horitzontal en un panell estret). Així no es talla mai res.
+  const r = 0.5 * Math.hypot(mida.x, mida.y, mida.z);
+  const fovV = (v.fov * Math.PI) / 180;
+  const fovH = 2 * Math.atan(Math.tan(fovV / 2) * (v.w / v.h));
+  const meitat = Math.min(fovV, fovH) / 2;
+  const d = (r / Math.sin(meitat)) * v.marge;
+  const blanc = new THREE.Vector3(
+    centre.x, centre.y - mida.y / 2 + mida.y * v.alt, centre.z,
+  );
+  const dir = new THREE.Vector3(...v.dir).normalize();
+  cam.position.copy(blanc).addScaledVector(dir, d);
+  cam.lookAt(blanc);
+  return cam;
+}
+const PANELLS = [
+  ['pA', 'davant'], ['pB', 'tresquarts'], ['pC', 'perfil'], ['pD', 'esquena'], ['pE', 'cara'],
+];
+
+let triangles = 0;
+let midaModel = null;
+for (const [id, nom] of PANELLS) {
+  const v = VISTES[nom];
+  const sc = escena();
+  if (nom === 'davant') triangles = sc.userData.tris;
+  const cam = encuadra(v, sc.userData.mida, sc.userData.centre);
+  if (nom === 'davant') midaModel = sc.userData.mida.clone();
+
+  renderer.setSize(v.w, v.h, false);
+  renderer.render(sc, cam);
+  const desti = document.createElement('canvas');
+  desti.width = v.w; desti.height = v.h;
+  const ctx = desti.getContext('2d');
+  // vinyeta suau perquè la vista no es menge el fons
+  ctx.drawImage(renderer.domElement, 0, 0, v.w, v.h);
+  const viny = ctx.createRadialGradient(v.w / 2, v.h / 2, Math.min(v.w, v.h) * 0.22, v.w / 2, v.h / 2, Math.max(v.w, v.h) * 0.72);
+  viny.addColorStop(0, 'rgba(0,0,0,0)');
+  viny.addColorStop(1, 'rgba(6,4,9,0.55)');
+  ctx.fillStyle = viny; ctx.fillRect(0, 0, v.w, v.h);
+  document.getElementById(id).appendChild(desti);
+}
+
+window.__res = {
+  llest: true,
+  alcada: ALCADA,
+  mida: midaModel ? { x: +midaModel.x.toFixed(3), y: +midaModel.y.toFixed(3), z: +midaModel.z.toFixed(3) } : null,
+  triangles: Math.round(triangles),
+  panells: PANELLS.length,
+  versio: 'R10.1',
+};
+</script>
+</body>
+</html>

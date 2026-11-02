@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>R23.4c · desgranat de la Perola i del Pou · 23.4.2</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; padding: 0; background: #0b0810; color: #efe6da;
+    font: 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #full { width: 1536px; height: 1024px; box-sizing: border-box; padding: 0 16px 8px;
+    display: grid; grid-template-columns: 744px 744px; grid-template-rows: 40px 484px 484px;
+    gap: 8px 16px; margin: 0 auto; overflow: hidden; }
+  header { grid-column: 1 / span 2; display: flex; align-items: baseline; gap: 14px; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: .2px; white-space: nowrap; }
+  header h1 span { color: #e8b04a; }
+  header .sub { color: #a89a86; font-size: 12.5px; margin: 0; }
+  .reixeta { display: contents; }
+  .cel·la { position: relative; width: 744px; height: 484px; background: #14101b;
+    border: 1px solid #2b2438; border-radius: 10px; overflow: hidden; }
+  .cel·la canvas { display: block; width: 744px; height: 484px; }
+  .peu { position: absolute; left: 0; right: 0; bottom: 0; display: flex;
+    justify-content: space-between; align-items: baseline; gap: 10px; padding: 22px 12px 9px;
+    font-size: 13.5px; background: linear-gradient(to top, rgba(10,7,14,.94), rgba(10,7,14,.0)); }
+  .peu b { font-size: 14px; }
+  .taronja { color: #d98b4a; } .maragda { color: #4fd39a; }
+  .mala { color: #ff8f7a; } .bona { color: #8fe0a0; }
+  .etiqueta { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+  #proves { max-width: 1536px; margin: 10px auto 24px; padding: 0 16px; font-size: 13px; color: #c8bcae; }
+  #comptador { font-weight: 700; }
+  .ok { color: #8fe0a0; } .ko { color: #ff8f7a; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="full">
+  <header>
+    <h1>R23.4c · <span>desgranat</span></h1>
+    <p class="sub">La Perola i el Pou són <b>una sola malla fusionada</b> amb colors per vèrtex · a l'esquerra la 23.4.1 (malla sencera) · a la dreta la 23.4.2 (només les cares del metall)</p>
+  </header>
+<div class="reixeta">
+    <div class="cel·la"><canvas id="c1" width="744" height="484"></canvas>
+      <div class="peu"><span><b class="taronja">Perola · abans</b> <span class="etiqueta">23.4.1 · malla sencera</span></span><span class="mala">pedestal i brases de coure</span></div></div>
+    <div class="cel·la"><canvas id="c2" width="744" height="484"></canvas>
+      <div class="peu"><span><b class="taronja">Perola · després</b> <span class="etiqueta">23.4.2 · desgranat</span></span><span class="bona">coure martellejat al perol · pedra a la pedra</span></div></div>
+    <div class="cel·la"><canvas id="c3" width="744" height="484"></canvas>
+      <div class="peu"><span><b class="maragda">Pou · abans</b> <span class="etiqueta">23.4.1 · malla sencera</span></span><span class="mala">el pou sencer d'aigua</span></div></div>
+    <div class="cel·la"><canvas id="c4" width="744" height="484"></canvas>
+      <div class="peu"><span><b class="maragda">Pou · després</b> <span class="etiqueta">23.4.2 · desgranat</span></span><span class="bona">vòrtex d'aigua dins · carreus de pedra</span></div></div>
+  </div>
+</div>
+<div id="proves">Carregant…</div>
+<script type="module">
+import * as THREE from 'three';
+import { crearMoble } from '/src/art/mobles/index.js';
+import * as M2 from '../../src/art/metalls_rics.js';  // 23.4.2 · desgranat (el del joc)
+import * as M1 from './metalls_rics_2341.js';   // 23.4.1 · malla sencera
+
+const proves = [];
+const T = (nom, ok, detall = '') => proves.push({ nom, ok: !!ok, detall: String(detall) });
+
+/* ── entorn: el metall necessita reflexos o es veu negre ───────────────────── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(744, 484, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+function entorn() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const cel = g.createLinearGradient(0, 0, 0, 256);
+  cel.addColorStop(0, '#1b1226');
+  cel.addColorStop(0.45, '#3a2a3d');
+  cel.addColorStop(0.62, '#5a3a2c');
+  cel.addColorStop(1, '#120a10');
+  g.fillStyle = cel; g.fillRect(0, 0, 512, 256);
+  // dues finestres càlides i un reflex fred, perquè el coure tinga vida
+  const llums = [[86, 88, 46, '#ffd9a0'], [352, 74, 38, '#ffe9c2'], [250, 150, 30, '#8fc6ff']];
+  for (const [x, y, r, col] of llums) {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromEquirectangular(t).texture;
+  pm.dispose(); t.dispose();
+  return tex;
+}
+const ENV = entorn();
+
+/* ── escena d'estudi ──────────────────────────────────────────────────────── */
+function estudi(moble, { ample, cam = null }) {
+  const sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x0d0912);
+  sc.environment = ENV;
+  const sol = new THREE.Mesh(
+    new THREE.CircleGeometry(9, 56),
+    new THREE.MeshStandardMaterial({ color: 0x2a221d, roughness: 0.92, metalness: 0.0 }),
+  );
+  sol.rotation.x = -Math.PI / 2;
+  sol.receiveShadow = true;
+  sc.add(sol);
+  sc.add(moble);
+  const amb = new THREE.HemisphereLight(0x6b5a86, 0x2a1d16, 0.55);
+  sc.add(amb);
+  const clau = new THREE.PointLight(0xffd0a0, 42, 12, 2);
+  clau.position.set(2.2, 3.4, 2.6);
+  clau.castShadow = true;
+  clau.shadow.mapSize.set(1024, 1024);
+  clau.shadow.bias = -0.0015;
+  sc.add(clau);
+  const fred = new THREE.PointLight(0x88b4ff, 16, 12, 2);
+  fred.position.set(-2.8, 2.3, -2.2);
+  sc.add(fred);
+  const v = new THREE.PerspectiveCamera(40, 744 / 484, 0.1, 60);
+  const [px, py, pz] = cam?.pos ?? [ample * 1.05, ample * 0.72, ample * 1.55];
+  v.position.set(px, py, pz);
+  v.lookAt(...(cam?.mira ?? [0, ample * 0.30, 0]));
+  return { sc, cam: v };
+}
+
+function pinta(id, sc, cam) {
+  renderer.render(sc, cam);
+  const ctx = document.getElementById(id).getContext('2d');
+  ctx.drawImage(renderer.domElement, 0, 0);
+}
+
+/* ── abans (23.4.1) i després (23.4.2) ───────────────────────────────────── */
+
+// 1 · Perola 23.4.1: la malla sencera es torna coure
+const perola1 = crearMoble('perola');
+const matPerolaOriginal = perola1.material;
+M1.aplicarMetallsAMalla(perola1, THREE, 'coure', { repeticions: 2 });
+{
+  const e = estudi(perola1, { ample: 2.6, cam: { pos: [2.1, 2.05, 3.7], mira: [0, 0.72, 0] } });
+  pinta('c1', e.sc, e.cam);
+}
+T('23.4.1 · la malla sencera de la Perola canvia de material', perola1.material !== matPerolaOriginal);
+
+// 2 · Perola 23.4.2: només el perol de coure
+const perola2 = crearMoble('perola');
+const geoPerola = perola2.geometry;
+const scPerola = new THREE.Scene();
+scPerola.add(perola2);
+const outPerola = M2.aplicarMetalls(scPerola, THREE, { perMalla: true, repeticions: 2 });
+const fillPerola = scPerola.getObjectByName('moble_perola_coure');
+{
+  const e = estudi(perola2, { ample: 2.6, cam: { pos: [2.1, 2.05, 3.7], mira: [0, 0.72, 0] } });
+  pinta('c2', e.sc, e.cam);
+}
+T('23.4.2 · la Perola té un sol desgranat de coure', outPerola.desgranats.length === 1 && outPerola.desgranats[0].clau === 'coure',
+  JSON.stringify(outPerola.desgranats));
+T('23.4.2 · el coure se separa en cares i en queden de pedra', outPerola.desgranats[0] && outPerola.desgranats[0].triangles > 100
+  && outPerola.desgranats[0].triangles < outPerola.desgranats[0].total,
+  `${outPerola.desgranats[0]?.triangles} de ${outPerola.desgranats[0]?.total} cares`);
+T('23.4.2 · existix la malla filla del coure amb material ric', !!fillPerola
+  && fillPerola.material.metalness === 1 && !!fillPerola.material.map && !!fillPerola.material.roughnessMap
+  && fillPerola.material.vertexColors === false);
+T('23.4.2 · la malla mare conserva el material d\'atles', perola2.material === matPerolaOriginal && perola2.material.vertexColors === true);
+T('23.4.2 · la malla mare perd les cares de coure', perola2.geometry !== geoPerola && perola2.geometry.attributes.position.count < geoPerola.attributes.position.count,
+  `${perola2.geometry.attributes.position.count / 3} cares a la mare`);
+
+// 3 · Pou 23.4.1: el pou sencer es torna aigua
+const pou1 = crearMoble('pou');
+M1.aplicarMetallsAMalla(pou1, THREE, 'aigua', { repeticions: 2 });
+{
+  const e = estudi(pou1, { ample: 2.4, cam: { pos: [1.85, 3.0, 2.95], mira: [0, 0.62, 0] } });
+  pinta('c3', e.sc, e.cam);
+}
+
+// 4 · Pou 23.4.2: només el vòrtex
+const pou2 = crearMoble('pou');
+const scPou = new THREE.Scene();
+scPou.add(pou2);
+const outPou = M2.aplicarMetalls(scPou, THREE, { perMalla: true, repeticions: 2 });
+const fillPou = scPou.getObjectByName('moble_pou_aigua');
+{
+  const e = estudi(pou2, { ample: 2.4, cam: { pos: [1.85, 3.0, 2.95], mira: [0, 0.62, 0] } });
+  pinta('c4', e.sc, e.cam);
+}
+T('23.4.2 · el Pou té un sol desgranat d\'aigua', outPou.desgranats.length === 1 && outPou.desgranats[0].clau === 'aigua',
+  JSON.stringify(outPou.desgranats));
+T('23.4.2 · l\'aigua no s\'emporta el pou sencer', outPou.desgranats[0]
+  && outPou.desgranats[0].triangles > 50 && outPou.desgranats[0].triangles < outPou.desgranats[0].total * 0.5,
+  `${outPou.desgranats[0]?.triangles} de ${outPou.desgranats[0]?.total} cares`);
+T('23.4.2 · el vòrtex té el material d\'aigua (brillant, poc rugós)', !!fillPou
+  && Math.abs(fillPou.material.roughness - 0.10) < 1e-6 && fillPou.material.metalness === 0.25);
+
+// 5 · l'halo de terra no es mulla: yMin lleva el torus maragda del sòl
+const pou3 = crearMoble('pou');
+const ambHalo = M2.prepararDesgranat(pou3, THREE, 'aigua', { yMin: -Infinity });
+const senseHalo = M2.prepararDesgranat(pou3, THREE, 'aigua', { yMin: 0.10 });
+T('23.4.2 · yMin deixa fora l\'halo del sòl', !!ambHalo && !!senseHalo && senseHalo.triangles < ambHalo.triangles,
+  `${senseHalo?.triangles} sense halo vs ${ambHalo?.triangles} amb halo`);
+
+// 6 · la memòria cau: la mateixa geometria no es partix dos voltes
+const a1 = M2.prepararDesgranat(crearMoble('perola'), THREE, 'coure');
+const a2 = M2.prepararDesgranat(crearMoble('perola'), THREE, 'coure');
+T('23.4.2 · el desgranat es guarda a la memòria cau per geometria', a1 === a2);
+
+// 7 · idempotència: passar dos voltes no fa res de nou
+const out2 = M2.aplicarMetalls(scPerola, THREE, { perMalla: true });
+T('23.4.2 · passar dos voltes no duplica res', out2.canviats === 0 && out2.desgranats.length === 0);
+
+/* ── les guardes del porter, dins del mòdul de CAIXA (R23.4c) ─────────────── */
+function falsa(nom) {
+  // material pla, com el dels mobles que no són de metall: sense colors de vèrtex
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0x8d8478, roughness: 0.7 }));
+  m.name = nom;
+  return m;
+}
+const scFalsos = new THREE.Scene();
+for (const n of ['sols_sol_perola terreny mat_sol_perola', 'pila_caramels', 'suplent_pila_caramels']) scFalsos.add(falsa(n));
+const outFalsos = M2.aplicarMetalls(scFalsos, THREE, { perMalla: true });
+T('R23.4c · «sol_/terreny» i els caramels NO es tornen metall', outFalsos.canviats === 0, JSON.stringify(outFalsos));
+
+const scBons = new THREE.Scene();
+scBons.add(falsa('moble_perola'));
+const outBons = M2.aplicarMetalls(scBons, THREE, { perMalla: true, desgranar: false });
+T('R23.4c · sense colors de vèrtex, la via de la malla sencera seguix', outBons.materials === 1 && outBons.perMalla.length === 1,
+  JSON.stringify(outBons.perMalla));
+
+T('R23.4c · versió 23.4.2', M2.VERSIO_METALLS === '23.4.2', M2.VERSIO_METALLS);
+
+/* ── informe ──────────────────────────────────────────────────────────────── */
+const ok = proves.filter((p) => p.ok).length;
+document.getElementById('proves').innerHTML = `<span id="comptador" class="${ok === proves.length ? 'ok' : 'ko'}">${ok}/${proves.length} proves en verd</span>`
+  + ' · ' + proves.map((p) => `<span class="${p.ok ? 'ok' : 'ko'}">${p.ok ? '✓' : '✗'} ${p.nom}</span>`).join(' · ');
+window.__res = {
+  versio: M2.VERSIO_METALLS,
+  ok, total: proves.length,
+  proves,
+  perola: { desgranats: outPerola.desgranats, materials: outPerola.materials, canviats: outPerola.canviats },
+  pou: { desgranats: outPou.desgranats, materials: outPou.materials, canviats: outPou.canviats },
+  halo: { amb: ambHalo?.triangles ?? 0, sense: senseHalo?.triangles ?? 0 },
+  falsos: outFalsos,
+  llest: true,
+};
+document.title = `R23.4c · ${ok}/${proves.length}`;
+</script>
+</body>
+</html>
