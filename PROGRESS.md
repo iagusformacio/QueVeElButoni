@@ -8,6 +8,6 @@
 | Nivells jugables | Micalet (clàssic), Morella, Peníscola |
 | Música | 5 pistes de la cançó «Que ve el Butoni!» a `joc/recursos/so/musica/` |
 | Recursos | **pendents de pujar** (230 fitxers WebP, 36,8 MB): ara mateix les imatges fan 404 i el joc usa el dibuix per codi |
-| Jugar en línia | (enllaç de Netlify quan estiga connectat) |
+| Jugar en línia | https://queveelbutoni.netlify.app (es publica sol a cada fusió a `main`) |
 
 Actualitzeu esta taula a cada PR que canvie l'estat.
