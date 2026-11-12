@@ -17,6 +17,9 @@ Tot en valencià. Un «continua» = **1 hora de treball sense parar**: acabes un
 ## Disseny (no es discutix)
 Ningú mor ni rep colps; valentia; derrota amable. La Iaia ho explica tot la primera vegada. Rajola valenciana, folklore real. Campanya La Terreta: 0 Morella · 1 Peníscola (Papa Luna) · 2 Castelló (Tombatossals) · 3 Vila-real (Pasqualet, Tirorí).
 
-## Prioritat ara
-1. Issues de `INVENTARI.md` §Pendent.
-2. B16: nivells Castelló i Vila-real.
+## Prioritat ara (issues obertes amb etiqueta `lliure`, per orde)
+1. **#1 Recursos WebP** — sense açò la web no té dibuixos.
+2. **#2 B16** Castelló i Vila-real.
+3. #3 P3 · #4 estreles · #5 M-04 · #6 B14 v2 · #7 Q10 · #8 música i gest.
+
+En agafar una issue: comenta `AGAFE <nom>` i canvia `lliure` per `en-curs`. Si no en queden, crea'n de noves des d'ací.
