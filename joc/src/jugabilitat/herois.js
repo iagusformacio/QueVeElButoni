@@ -414,10 +414,10 @@ export class Herois {
     const q = ent.dades?.carrega ?? 0;
     if (q <= 0) return;
     ent.dades.carrega = 0;
-    /* M-04 · una pila robada es veu sempre (encara que hi haja mur) i qualsevol
-       Butoni la pot recollir: la marquem com a robada. */
+    /* M-04/B14 · la marca booleana conserva la visibilitat global; la quantitat
+       conserva quina part és recuperable a Peníscola. */
     ctx.entitats.crear(ITEM.CARAMELS, {
-      x: ent.x, z: ent.z, dades: { quantitat: q, robada: true },
+      x: ent.x, z: ent.z, dades: { quantitat: q, robada: true, robats: q },
     });
     ctx.bus.emit(EV.FX, { tipus: 'caramels', x: ent.x, y: 0.3, z: ent.z });
     // L'L1 (tasques) generarà una tasca «recollir» si hi ha espai al Sac.

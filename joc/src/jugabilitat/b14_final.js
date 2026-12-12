@@ -35,9 +35,11 @@ export function configuracioB14(ctx) {
   };
 }
 
-/** Piles amb quantitat > 0 que algun Butoni vàlid pot trepitjar (BFS, 4 veïns). */
+/** Només piles ROBADES, amb quantitat > 0 i ruta completa d'un Butoni vàlid. */
 export function pilesAccessibles(ctx) {
-  const piles = ctx.entitats.perTipus(ITEM.CARAMELS).filter((p) => n(p.dades?.quantitat) > 0);
+  const piles = ctx.entitats.perTipus(ITEM.CARAMELS).filter((p) =>
+    n(p.dades?.quantitat) > 0
+      && (n(p.dades?.robats) > 0 || p.dades?.robada === true));
   if (!piles.length) return [];
   const butonis = ctx.entitats.perTipus(MONSTRE.BUTONI).filter((b) =>
     b.vida > 0 && !b.enMa && !b.dades?.estabornit && !b.dades?.derrotat && !b.dades?.portatPer);
@@ -80,6 +82,7 @@ export class B14Final {
     this._pendent = false;
     this._tocPerola = false;
     this._caramelsEixits = 0;
+    this._zeroPerRobatori = false;
     this._acabat = false;
     this._inicial = this._caramelsInicials();
     this._installar();
@@ -107,11 +110,26 @@ export class B14Final {
       const ent = ctx.entitats.get(id);
       if (ent?.categoria === CATEGORIA.HEROI && n(ent.dades?.carrega) > 0) {
         this._caramelsEixits += n(ent.dades.carrega);
+        if (this.saldo <= 0) this._zeroPerRobatori = true;
         ent.dades.carrega = 0;
       }
       return this._originalEliminar(id);
     };
-    // 3) Punt únic de tancament: valida saldo/càrregues/piles i afig estreles.
+    // 3) Despesa i robatori no són el mateix. El ganxo s'executa DESPRÉS de
+    // la càrrega i estadística de herois._robar; mai tanquem dins del bus.
+    const herois = ctx.serveis.obtenir('joc.herois');
+    this._herois = herois;
+    this._originalRobar = herois?._robar;
+    if (herois) {
+      this._robarWrapper = (ent) => {
+        const abans = n(ent.dades?.carrega);
+        const resultat = this._originalRobar.call(herois, ent);
+        if (n(ent.dades?.carrega) > abans && this.saldo <= 0) this._zeroPerRobatori = true;
+        return resultat;
+      };
+      herois._robar = this._robarWrapper;
+    }
+    // 4) Punt únic de tancament: valida saldo/càrregues/piles i afig estreles.
     this._acabarWrapper = (resultat, info = {}) => this._acabar(resultat, info);
     ctx.acabar = this._acabarWrapper;
     this._offs.push(ctx.bus.on(EV.ONADA_INICI, ({ num }) => {
@@ -127,6 +145,7 @@ export class B14Final {
   _reiniciar() {
     this._onadesVistes.clear(); this._neteja = 0; this._pendent = false;
     this._tocPerola = false; this._caramelsEixits = 0; this._acabat = false;
+    this._zeroPerRobatori = false; this._potVictoriaCalculada = false;
     this._inicial = this._caramelsInicials();
     delete this.ctx.estat.flags?.['b14.estrelles'];
   }
@@ -138,8 +157,15 @@ export class B14Final {
       .reduce((s, h) => s + Math.max(0, n(h.dades?.carrega)), 0);
   }
 
+  carregaRobadaButonis() {
+    return this.ctx.entitats.perTipus(MONSTRE.BUTONI)
+      .reduce((s, b) => s + Math.min(Math.max(0, n(b.dades?.caramels)),
+        Math.max(0, n(b.dades?.caramelsRobatori))), 0);
+  }
+
   potRecuperar() {
-    return this.carregaDins() > 0 || pilesAccessibles(this.ctx).length > 0;
+    return this.carregaDins() > 0 || this.carregaRobadaButonis() > 0
+      || pilesAccessibles(this.ctx).length > 0;
   }
 
   _totesOnadesNetes() {
@@ -178,7 +204,9 @@ export class B14Final {
     const { ctx } = this;
     if (ctx.estat.nivell.fase !== FASE.JOC || this._acabat) return false;
     if (resultat === 'derrota') {
-      if (this.saldo > 0 || this.potRecuperar()) { this._pendent = true; return false; }
+      if (this.saldo > 0 || this.potRecuperar() || !this._zeroPerRobatori) {
+        this._pendent = this.saldo <= 0 && this.potRecuperar(); return false;
+      }
     } else if (resultat === 'victoria') {
       if (!this.potVictory()) return false;
     } else return this._originalAcabar(resultat, info);
@@ -220,10 +248,13 @@ export class B14Final {
     if (this.saldo <= 0) {
       if (this.potRecuperar()) { this._pendent = true; this._neteja = 0; return; }
       this._pendent = false;
-      this._acabar('derrota', { motiu: 'saldo' });
+      // Gastar fins a zero no activa derrota. Es pot recuperar cavant/recollint;
+      // amb zero tampoc no s'atorga una victòria artificial.
+      if (this._zeroPerRobatori) this._acabar('derrota', { motiu: 'saldo' });
       return;
     }
     this._pendent = false;
+    this._zeroPerRobatori = false;
     if (this._totesOnadesNetes()) {
       this._neteja += Math.max(0, n(dt));
       if (this._neteja >= this.cfg.segonsNeteja) this._acabar('victoria', { motiu: 'onades' });
@@ -236,6 +267,7 @@ export class B14Final {
   estat() {
     return {
       saldo: this.saldo, carregaDins: this.carregaDins(),
+      carregaRobadaButonis: this.carregaRobadaButonis(), zeroPerRobatori: this._zeroPerRobatori,
       pilesAccessibles: pilesAccessibles(this.ctx).length,
       pendent: this._pendent, tocPerola: this._tocPerola,
       caramelsEixits: this._caramelsEixits, neteja: this._neteja,
@@ -248,6 +280,7 @@ export class B14Final {
     this._offs = [];
     if (this.ctx.acabar === this._acabarWrapper) this.ctx.acabar = this._originalAcabar;
     else this.ctx.log?.('b14_final', 'ctx.acabar té un embolcall posterior; no es restaura');
+    if (this._herois && this._herois._robar === this._robarWrapper) this._herois._robar = this._originalRobar;
     this.ctx.entitats.eliminar = this._originalEliminar;
     if (this._combat && this._originalDerrotaPerola) this._combat._derrotaPerola = this._originalDerrotaPerola;
   }

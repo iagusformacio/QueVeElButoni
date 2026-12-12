@@ -61,6 +61,9 @@ const director = {
     on(EV.SALA_CREADA, ({ tipus }) => this._sala(ctx, tipus));
     on(EV.CRIATURA_ARRIBA, (d) => this._arribada(ctx, d, true));
     on(EV.INVASOR_NOU, (d) => this._arribada(ctx, d, false));
+    // T3: el BU és l'explicació amable de la defensa. L'FX és el punt comú
+    // de tots els ensurts; la bandera de `pas()` evita repetir-la.
+    on(EV.FX, (d) => this._fx(ctx, d));
     on(EV.ONADA_INICI, ({ num }) => this._onada(ctx, num));
     on(EV.ALERTA, ({ tipus }) => this._alerta(ctx, tipus));
     on(EV.MA_AGAFAT, () => this.pas(ctx, 'ma', 'mentora.tutorial.ma'));
@@ -217,6 +220,9 @@ const director = {
     else if (!esMonstre && ctx.t.te?.(`mentora.invasor.${dades.tipus}`)) {
       this.dir(ctx, `mentora.invasor.${dades.tipus}`, {}, 1);
     }
+    // La primera xiqueta o xiquet fa visible la regla central: no hi ha vida
+    // que es perda, només Valentia que s'esgota i una fugida segura.
+    if (!esMonstre) this.pas(ctx, 'valentia', 'mentora.tutorial.valentia', 2);
     if (dades.tipus === 'moro_mussa') {
       this._entradaMoraFins = this._rellotge + 12;
       if (ctx.t.te?.('mentora.entrada_mussa')) this.dir(ctx, 'mentora.entrada_mussa', {}, 2);
@@ -224,9 +230,15 @@ const director = {
     this._calma = 0;
   },
 
+  /** Primer BU: no és dany; explica la Valentia abans d'acumular-ne més. */
+  _fx(ctx, dades = {}) {
+    if (dades?.tipus === 'bu') this.pas(ctx, 'bu', 'mentora.tutorial.bu');
+  },
+
   /** Comença una onada. */
   _onada(ctx, num) {
     this._calma = 0;
+    this.pas(ctx, 'onades', 'mentora.tutorial.onades', 2);
     if (ctx.t.te?.(`mentora.onada.${num}`)) this.dir(ctx, `mentora.onada.${num}`, {}, 2);
     if (num === 1 && ctx.t.te?.('mentora.onada.entrada')) this.dir(ctx, 'mentora.onada.entrada', {}, 1);
     if (num === 5 && ctx.t.te?.('mentora.onada.final')) this.dir(ctx, 'mentora.onada.final', {}, 2);

@@ -354,10 +354,11 @@ export class Trampes {
   _impactarGegants(x, z, radi, id, potencia) {
     if (!id || radi <= 0) return;
     const gegants = this.ctx.serveis.obtenir('joc.tombatossals');
+    const b16 = this.ctx.serveis.obtenir('joc.b16');
     if (typeof gegants?.actors !== 'function' || typeof gegants?.aplicarImpacte !== 'function') return;
     for (const g of gegants.actors()) {
       if (!g || g.visible === false || g.dades?.fora || g.dades?.alCau
-        || g.dades?.estat === 'reclutat') continue;
+        || g.dades?.estat === 'reclutat' || (b16?.actiu && !b16.potImpactar(g))) continue;
       if (Math.hypot(g.x - x, g.z - z) <= radi) {
         gegants.aplicarImpacte(g, { id, potencia });
       }
@@ -565,6 +566,16 @@ export class Trampes {
     ctx.log('jugabilitat.trampes', 'trampa consumida', t.tipus, x, z);
   }
 
+  /** En B16 el gegant és qui trepitja la pólvora; cap heroi no fa falta al voltant. */
+  _gegantAl(t) {
+    const b16 = this.ctx.serveis.obtenir('joc.b16');
+    const gegants = this.ctx.serveis.obtenir('joc.tombatossals');
+    if (!b16?.actiu || typeof gegants?.actors !== 'function') return null;
+    return gegants.actors().find((g) => b16.potImpactar(g) && !g.dades?.fora && !g.dades?.alCau
+      && g.dades?.estat !== 'reclutat'
+      && Math.hypot(g.x - t.x, g.z - t.z) <= this.cfg.radiTreball) ?? null;
+  }
+
   /** Dispara les trampes instal·lades i mantín la Ponentà activa. */
   _disparar(dt) {
     const { ctx } = this;
@@ -579,9 +590,9 @@ export class Trampes {
       }
       if ((d.usosRestants ?? 0) <= 0) { this._consumir(t); continue; }
       if ((d.recarregaFins ?? 0) > ara) continue;
-      const heroi = this._heroiAl(t);
-      if (!heroi) continue;
-      this._activar(t, heroi, cfg, dt);
+      const blanc = this._heroiAl(t) ?? this._gegantAl(t);
+      if (!blanc) continue;
+      this._activar(t, blanc, cfg, dt);
     }
   }
 

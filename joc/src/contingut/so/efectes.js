@@ -61,6 +61,7 @@ const RECEPTES = Object.freeze({
   victoria: { i: 'campana', f: 294, v: 0.26 },
   derrota: { i: 'baix', f: 110, ff: 55, d: 1.20, v: 0.30 },
   desbloqueig: { i: 'dolcaina', notes: [72, 79, 84], d: 0.13, v: 0.28 },
+  tirori: { i: 'dolcaina', notes: [67, 72, 76, 79, 76, 72], d: 0.11, v: 0.23 },
   clic: { i: 'to', forma: 'square', f: 900, d: 0.04, v: 0.08 },
   error: { i: 'to', forma: 'square', f: 180, ff: 120, d: 0.18, v: 0.16 },
   pas: { i: 'soroll', f: 260, ff: 120, d: 0.07, v: 0.13 },

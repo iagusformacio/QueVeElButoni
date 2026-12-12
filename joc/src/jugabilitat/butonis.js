@@ -388,6 +388,8 @@ export class Butonis {
       try {
         this._salt(b, ara);
         if (b.enMa) { this._deixarAjudaRecerca(b); b.anim = ANIM.PENJAT; continue; }
+        // B14: el monstre espantat pel Papa no treballa ni ataca mentre torna al Cau.
+        if (ctx.serveis.obtenir('joc.fugida_papa')?.pas(b, dt)) continue;
         if (b.dades.atordit > 0) {
           this._deixarAjudaRecerca(b);
           b.dades.atordit -= dt;

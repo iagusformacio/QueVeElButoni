@@ -332,7 +332,9 @@ const modul = {
     if (!el || !this.doc) return;
     this.doc.getElementById?.('ui')?.classList.toggle('fets-menu-obert', nom !== 'joc');
     if (nom === 'joc') {
-      el.classList.remove('oberta');
+      // La classe del menú força `display:block`; cal llevar-la abans de tornar
+      // al joc o una làmina buida intercepta tots els clics de la partida.
+      el.classList.remove('oberta', 'fets-pantalla-menu');
       /* IAGUS 01/11 · PORTER DE PANTALLES · DEFECTE: ací es clavava `display: none` EN
          LÍNIA. Les pantalles que pinta un ALTRE mòdul (el final de `ui/final.js` i el
          bestiari de `ui/bestiari.js`) afigen la classe `.oberta` i prou: l'estil en línia
@@ -469,8 +471,27 @@ const modul = {
     this.boto(g, 'menu.jugar', () => {
       // PRIMER gest de l'usuari: ací es pot crear l'AudioContext (F.6).
       this.so()?.desbloquejar?.();
+      // V-13 · la primera vegada, la introducció (vinyetes + «Que ve el Butoni!»).
+      // La intro engega la partida ella sola quan acaba o es salta.
+      const intro = this.ctx.serveis?.obtenir?.('motor')?.intro?.();
+      let vista = false;
+      try { vista = localStorage.getItem('butoni.intro.vista') === '1'; } catch { /* sense storage */ }
+      if (intro?.reproduir && !vista && !intro.estadistiques?.()?.acabat) {
+        try { localStorage.setItem('butoni.intro.vista', '1'); } catch { /* sense storage */ }
+        this.servei.tancar?.();
+        Promise.resolve(intro.reproduir())
+          .then((ok) => { if (!ok) this.ctx.iniciarPartida(); })
+          .catch(() => this.ctx.iniciarPartida());
+        return;
+      }
       this.ctx.iniciarPartida();
     });
+    if (Array.isArray(this.ctx?.dades?.campanya?.nivells)) {
+      this.boto(g, 'mapa.entrar', () => this.servei.mostrar('mapa', {
+        pobles: this.ctx.dades.campanya.nivells,
+        progres: this.ctx.serveis.obtenir('joc.campanya')?.progres?.() ?? this.ctx.dades.progresCampanya,
+      }));
+    }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);
@@ -505,6 +526,7 @@ const modul = {
     this.linia(cos, 'credits.coordinacio');
     this.linia(cos, 'credits.impuls');
     this.linia(cos, 'credits.musica');
+    this.linia(cos, 'credits.il·lustracions');
     this.linia(cos, 'credits.fonts');
     this.linia(cos, 'credits.fonts.text');
     this.linia(cos, 'credits.avis');

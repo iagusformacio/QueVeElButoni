@@ -307,7 +307,8 @@ export class Combat {
         abast = 1.0;
         // Aplicar el mateix filtre del BU abans de triar la més pròxima:
         // una Bruixeta en la Mà, al Racó o invàlida no ha de tapar-ne una altra.
-        objectiu = ctx.entitats.mesProxima(m.x, m.z, abast, e => e.tipus === HEROI.BRUIXETA
+        objectiu = ctx.entitats.mesProxima(m.x, m.z, abast, e =>
+          (e.tipus === HEROI.BRUIXETA || (e.tipus === 'tombatossals' && e.categoria === CATEGORIA.DECORAT))
           && this.ensurts.victimaValida(e));
       } else objectiu = this._objectiuA(m, st.abast ?? 1, CATEGORIA.HEROI);
       if (!objectiu) continue;

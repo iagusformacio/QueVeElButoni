@@ -207,7 +207,9 @@ const modul = {
   /** El rectangle d'un node del joc, o null si no hi és (o si no té mida). */
   _rect(nom) {
     try {
-      const n = this.doc?.getElementById?.(nom);
+      const n = nom.startsWith('.')
+        ? this.doc?.querySelector?.(nom)
+        : this.doc?.getElementById?.(nom);
       if (!n) return null;
       let r = null;
       if (typeof n.getBoundingClientRect === 'function') r = n.getBoundingClientRect();
@@ -237,16 +239,18 @@ const modul = {
       const centre = vw / 2;
       const esquerra = centre - amplada / 2;
       const dreta = centre + amplada / 2;
-      for (const nom of ['iagus-onada', 'fets-onada-cares']) {
-        const r = this._rect(nom);
-        if (!r) continue;
+      const obstacles = ['iagus-onada', '.fets-onada-cares', '.fets-recerca-hud']
+        .map((nom) => this._rect(nom)).filter(Boolean);
+      // Ordenar per altura evita moure la barra per davall d'un panell llunyà.
+      obstacles.sort((a, b) => a.top - b.top);
+      for (const r of obstacles) {
         const esqR = Number(r.left) || 0;
         const dreR = esqR + (Number(r.width) || 0);
-        const toca = !(dreta < esqR || esquerra > dreR);
         const topR = Number(r.top) || 0;
-        if (toca && top < topR + (Number(r.height) || 0) + MARGE) {
-          top = Math.round(topR + (Number(r.height) || 0) + MARGE);
-        }
+        const baixR = topR + (Number(r.height) || 0);
+        const tocaX = !(dreta <= esqR || esquerra >= dreR);
+        const tocaY = top < baixR + MARGE && top + (Number(meua?.height) || 0) + MARGE > topR;
+        if (tocaX && tocaY) top = Math.round(baixR + MARGE);
       }
     }
     if (top !== this._topPosat) {
@@ -276,10 +280,13 @@ const modul = {
       if (this.node.style.display !== 'none') this.node.style.display = 'none';
       return;
     }
-    if (c.clau === this._ultimaClau) return;
-    this._ultimaClau = c.clau;
-    this.node.textContent = c.text;
-    this.node.style.display = 'inline-flex';
+    if (c.clau !== this._ultimaClau) {
+      this._ultimaClau = c.clau;
+      this.node.textContent = c.text;
+      this.node.style.display = 'inline-flex';
+    }
+    // Altres panells poden aparéixer, desaparéixer o canviar de mida sense
+    // modificar el text de l'objectiu (també en girar el dispositiu).
     this._colLocar();
   },
 

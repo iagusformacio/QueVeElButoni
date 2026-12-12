@@ -321,7 +321,7 @@ export const SO = Object.freeze([
   'vendre', 'alerta', 'campana', 'cop', 'cop_fort', 'estabornit_monstre', 'heroi_fuig', 'plor',
   'riure_xiquet', 'truc_o_tracte', 'masclet', 'traca', 'foc', 'cura', 'esglai', 'portal',
   'encanteri', 'recerca', 'nivell', 'victoria', 'derrota', 'clic', 'error', 'pas', 'cacareig',
-  'xiulet', 'ventallada', 'mascleta', 'menjar', 'roncar', 'bunyol', 'trinquet_pilota', 'desbloqueig',
+  'xiulet', 'ventallada', 'mascleta', 'menjar', 'roncar', 'bunyol', 'trinquet_pilota', 'desbloqueig', 'tirori',
 ]);
 
 /** Pistes de música (EV.MUSICA.pista). `null` atura la música i no s'afig ací. */

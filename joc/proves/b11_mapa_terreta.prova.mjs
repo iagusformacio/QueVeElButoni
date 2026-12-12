@@ -152,6 +152,15 @@ test('B11 · l’avanç es pot donar en tres formats distints i diu el mateix', 
   assert.equal(progresNormalitzat({ escombraries: 3 }).guanyats.size, 0, 'dades roïnes no peten');
 });
 
+test('G01 · les estreles accepten 1–3 i només es mostren en pobles superats', () => {
+  const nodes = nodesMapa({ progres: {
+    guanyats: ['morella'], estrelles: { morella: 3, peniscola: 2, castello: 4, inventat: 1 },
+  } });
+  assert.equal(nodes.find((n) => n.id === 'morella').estrelles, 3);
+  assert.equal(nodes.find((n) => n.id === 'peniscola').estrelles, 0, 'un poble bloquejat no mostra estreles');
+  assert.equal(nodes.find((n) => n.id === 'castello').estrelles, 0, 'una marca invàlida es descarta');
+});
+
 test('B11 · un desbloqueig exprés obri el poble sense haver guanyat l’anterior', () => {
   const nodes = nodesMapa({ progres: { guanyats: [], desbloquejats: ['castello'] } });
   assert.equal(estatDe(nodes, 'castello'), ESTAT_POBLE.OBERT);
@@ -267,6 +276,18 @@ test('B11 · si el joc no té els textos, ixen igualment en valencià', () => {
   assert.equal(titol, 'La Terreta', 'no pot eixir cap clau en brut');
   const peu = pantalles.tots('fets-mapa-peu')[0].textContent;
   assert.equal(peu, 'Tria un poble per a començar');
+});
+
+test('G01 · el mapa mostra segells d’estreles i els descriu per accessibilitat', () => {
+  const { m, pantalles, ctx } = context({ dades: { progres: {
+    guanyats: ['morella'], estrelles: { morella: 2 },
+  } } });
+  m.pintar(ctx.dades);
+  const boto = pantalles.tots('fets-mapa-poble').find((b) => b.dataset.nivell === 'morella');
+  const segell = boto.children.find((n) => n.conté?.('fets-mapa-estrelles'));
+  assert.equal(segell?.textContent, '★★☆');
+  assert.equal(segell.getAttribute('aria-hidden'), 'true');
+  assert.equal(boto.getAttribute('aria-label'), 'Morella · el Sexenni · Ja el tens · 2 de 3 estreles');
 });
 
 test('B11 · el poble que toca ara va marcat i el guanyat duu el segell', () => {

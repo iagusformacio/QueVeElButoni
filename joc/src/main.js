@@ -15,6 +15,8 @@ import { prepararIntroB17 } from './motor/entrada_nivell.js';
 import art from './art/index.js';
 import contingut from './contingut/index.js';
 import jugabilitat from './jugabilitat/index.js';
+import { Campanya } from './jugabilitat/campanya.js';
+import { connectarCampanya } from './jugabilitat/campanya_connexio.js';
 
 const params = new URLSearchParams(location.search);
 const config = {
@@ -81,7 +83,23 @@ let gos = setTimeout(() => {
 
 async function arrencar() {
   const dades = await carregarDades('./dades/', fitxerDeNivell(params.get('nivell')));
+  let campanya = null;
+  try {
+    const resposta = await fetch('./dades/nivells/index.json', { cache: 'no-cache' });
+    if (resposta.ok) {
+      const index = await resposta.json();
+      campanya = new Campanya(index);
+      dades.campanya = index;
+      dades.progresCampanya = campanya.estat();
+    }
+  } catch { /* sense índex: el joc antic continua jugable */ }
   const ctx = crearContext(dades, config);
+  // crearContext només copia equilibri/nivell/textos/bestiari: sense açò el menú
+  // no veu la campanya i el botó «Tria un poble» no apareix mai.
+  if (dades.campanya) {
+    ctx.dades.campanya = dades.campanya;
+    ctx.dades.progresCampanya = dades.progresCampanya;
+  }
 
   if (config.debug && params.has('caramels')) {
     ctx.estat.recursos.caramelsMax = Math.max(ctx.estat.recursos.caramelsMax, Number(params.get('caramels')));
@@ -98,6 +116,10 @@ async function arrencar() {
   for (const m of moduls) {
     if (typeof m.init === 'function') await m.init(ctx);
   }
+  if (campanya && campanya.disponible(ctx.dades?.nivell?.id)) {
+    try { connectarCampanya(ctx, campanya, ctx.dades.nivell.id); }
+    catch (err) { ctx.log?.('main.campanya', 'no s’ha pogut connectar', err?.message); }
+  }
 
   const bucle = new Bucle(ctx, moduls);
   ctx.bucle = bucle;
@@ -113,7 +135,10 @@ async function arrencar() {
   // V-13 és global i s'encarrega del seu propi handoff. En l'entrada ordinària
   // des del mapa, la B17 del nivell acaba abans que comence la partida; repetir=1
   // (botó «Torna a provar») la salta expressament.
-  if (params.has('jugar') && !params.has('intro')) {
+  if (params.get('mapa') === '1' && campanya) {
+    ctx.serveis.obtenir('ui')?.mostrar('mapa', { pobles: campanya.nivells, progres: campanya.estat() });
+  }
+  if (params.has('jugar') && !params.has('intro') && !params.has('mapa')) {
     await prepararIntroB17(ctx, params, ctx.dades?.nivell?.id);
     ctx.iniciarPartida();
   }

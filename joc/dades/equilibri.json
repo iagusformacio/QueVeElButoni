@@ -546,7 +546,8 @@
       "velocitat": 1.8,
       "alcada": 0.5,
       "radi": 0.18,
-      "objectiu": "suport"
+      "objectiu": "suport",
+      "valentia": 60
     },
     "monitora_esplai": {
       "vida": 180,
@@ -879,7 +880,9 @@
         3
       ],
       "alcada": 1.25,
-      "radi": 0.32
+      "radi": 0.32,
+      "segonsFugida": 8,
+      "multiplicadorFugida": 1.5
     }
   }
 }

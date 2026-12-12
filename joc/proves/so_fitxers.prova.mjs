@@ -39,11 +39,16 @@ test('els cinc MP3 existeixen al paquet i es poden resoldre amb URL relativa', (
 
 test('el service worker precacheja els àudios, els guions i la versió vigent', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /butoni-v1-20261212-t4/);
+  const precache = readFileSync(new URL('../precache.js', import.meta.url), 'utf8');
+  assert.match(sw, /butoni-v1-20261212-intro-mapa-t1-hud/);
+  assert.match(sw, /importScripts\('\.\/precache\.js'\)/);
   for (const fitxer of Object.values(PISTES_MP3)) {
-    assert.ok(sw.includes(`./recursos/so/musica/${fitxer}`), `${fitxer} no és a ESSENCIALS`);
+    assert.ok(precache.includes(`./recursos/so/musica/${fitxer}`), `${fitxer} no és al precache`);
   }
-  for (const fitxer of ['intro_nivells.json', 'textos_intro.json']) {
-    assert.ok(sw.includes(`./dades/${fitxer}`), `${fitxer} no és a ESSENCIALS`);
+  for (const fitxer of ['intro_nivells.json', 'textos_intro.json', 'nivells/index.json', 'nivells/castello.json', 'nivells/vilareal.json']) {
+    assert.ok(precache.includes(`./dades/${fitxer}`), `${fitxer} no és al precache`);
+  }
+  for (const m of ['b16.js', 'campanya.js', 'campanya_connexio.js']) {
+    assert.ok(precache.includes(`./src/jugabilitat/${m}`), `${m} no és al precache`);
   }
 });

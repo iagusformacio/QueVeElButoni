@@ -257,19 +257,19 @@
   {
    "disfressa": "xiqueta_bruixeta",
    "nom": "Xiqueta Bruixeta",
-   "valentiaMax": 70,
+   "valentiaMax": 60,
    "especial": "butoni",
    "resistent": "bruixa",
    "ensurts": {
-    "butoni": 8.75,
-    "bubota": 11.67,
-    "quarantamaula": 2.69,
-    "home_del_sac": 3.89,
-    "bruixa": 14,
-    "dimoni_xicotet": 7.78,
-    "moro_mussa": 2.06,
-    "home_dels_nassos": 5.83,
-    "drac_patriarca": 1.17
+    "butoni": 7.5,
+    "bubota": 10,
+    "quarantamaula": 2.31,
+    "home_del_sac": 3.33,
+    "bruixa": 12,
+    "dimoni_xicotet": 6.67,
+    "moro_mussa": 1.76,
+    "home_dels_nassos": 5,
+    "drac_patriarca": 1
    },
    "files": [
     {
@@ -278,8 +278,8 @@
      "atacBase": 4,
      "factor": 2,
      "copReal": 8,
-     "ensurts": 8.75,
-     "ensurtsSense": 17.5,
+     "ensurts": 7.5,
+     "ensurtsSense": 15,
      "paper": "fa por"
     },
     {
@@ -288,8 +288,8 @@
      "atacBase": 6,
      "factor": 1,
      "copReal": 6,
-     "ensurts": 11.67,
-     "ensurtsSense": 11.67,
+     "ensurts": 10,
+     "ensurtsSense": 10,
      "paper": "neutre"
     },
     {
@@ -298,8 +298,8 @@
      "atacBase": 26,
      "factor": 1,
      "copReal": 26,
-     "ensurts": 2.69,
-     "ensurtsSense": 2.69,
+     "ensurts": 2.31,
+     "ensurtsSense": 2.31,
      "paper": "neutre"
     },
     {
@@ -308,8 +308,8 @@
      "atacBase": 18,
      "factor": 1,
      "copReal": 18,
-     "ensurts": 3.89,
-     "ensurtsSense": 3.89,
+     "ensurts": 3.33,
+     "ensurtsSense": 3.33,
      "paper": "neutre"
     },
     {
@@ -318,8 +318,8 @@
      "atacBase": 10,
      "factor": 0.5,
      "copReal": 5,
-     "ensurts": 14,
-     "ensurtsSense": 7,
+     "ensurts": 12,
+     "ensurtsSense": 6,
      "paper": "no fa tanta por"
     },
     {
@@ -328,8 +328,8 @@
      "atacBase": 9,
      "factor": 1,
      "copReal": 9,
-     "ensurts": 7.78,
-     "ensurtsSense": 7.78,
+     "ensurts": 6.67,
+     "ensurtsSense": 6.67,
      "paper": "neutre"
     },
     {
@@ -338,8 +338,8 @@
      "atacBase": 34,
      "factor": 1,
      "copReal": 34,
-     "ensurts": 2.06,
-     "ensurtsSense": 2.06,
+     "ensurts": 1.76,
+     "ensurtsSense": 1.76,
      "paper": "neutre"
     },
     {
@@ -348,8 +348,8 @@
      "atacBase": 12,
      "factor": 1,
      "copReal": 12,
-     "ensurts": 5.83,
-     "ensurtsSense": 5.83,
+     "ensurts": 5,
+     "ensurtsSense": 5,
      "paper": "neutre"
     },
     {
@@ -358,8 +358,8 @@
      "atacBase": 60,
      "factor": 1,
      "copReal": 60,
-     "ensurts": 1.17,
-     "ensurtsSense": 1.17,
+     "ensurts": 1,
+     "ensurtsSense": 1,
      "paper": "neutre"
     }
    ]
