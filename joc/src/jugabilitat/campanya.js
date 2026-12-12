@@ -1,6 +1,11 @@
 /** B10: domini de campanya. No registra mòduls, no carrega el joc ni modifica nucli. */
 const CLAU = 'quevebutoni.campanya.v1';
 const llista = x => Array.isArray(x) ? [...new Set(x.filter(s => typeof s === 'string' && s.length > 0 && s.length <= 100))] : [];
+function estrellesValides(raw, perId) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).filter(([id, valor]) =>
+    perId.has(id) && Number.isInteger(valor) && valor >= 1 && valor <= 3));
+}
 export class Campanya {
   constructor(dades, {magatzem, clau = CLAU, fetcher} = {}) {
     if (!Array.isArray(dades?.nivells) || !dades.nivells.length) throw new TypeError('campanya sense nivells');
@@ -13,8 +18,20 @@ export class Campanya {
     try { llegit = JSON.parse(this.magatzem?.getItem(this.clau) ?? 'null'); } catch { /* primera partida o emmagatzematge blocat */ }
     // Ignorar versions futures: no interpretar ni sobreescriure dades desconegudes.
     this.versioDesconeguda = Number.isInteger(llegit?.versio) && llegit.versio !== 1;
-    this.progres = {versio:1, guanyats:llista(llegit?.guanyats).filter(id=>this.perId.has(id)),reclutats:llista(llegit?.reclutats),investigacions:llista(llegit?.investigacions)};
-    if(this.versioDesconeguda) this.progres = {versio:1,guanyats:[],reclutats:[],investigacions:[]};
+    const guanyats = llista(llegit?.guanyats).filter(id => this.perId.has(id));
+    const estreles = estrellesValides(llegit?.estrelles, this.perId);
+    // Les victòries anteriors a G01 no tenien nota desada: guanyar ja val 1 estrela.
+    for (const id of guanyats) if (!estreles[id]) estreles[id] = 1;
+    this.progres = {
+      versio: 1,
+      guanyats,
+      reclutats: llista(llegit?.reclutats),
+      investigacions: llista(llegit?.investigacions),
+      estrelles: estreles,
+    };
+    if (this.versioDesconeguda) this.progres = {
+      versio: 1, guanyats: [], reclutats: [], investigacions: [], estrelles: {},
+    };
   }
   estat() { return structuredClone(this.progres); }
   disponible(id) {
@@ -35,6 +52,11 @@ export class Campanya {
         const vells = llista(desat?.[clau]).filter(x => clau !== 'guanyats' || this.perId.has(x));
         this.progres[clau] = [...new Set([...vells,...this.progres[clau]])];
       }
+      const millors = estrellesValides(desat?.estrelles, this.perId);
+      for (const [id, valor] of Object.entries(this.progres.estrelles)) {
+        millors[id] = Math.max(millors[id] ?? 0, valor);
+      }
+      this.progres.estrelles = millors;
       this.magatzem.setItem(this.clau,JSON.stringify(this.progres));this.persistit=true;return true;
     } catch { this.persistit=false;return false; }
   }
@@ -42,6 +64,12 @@ export class Campanya {
     if(!this.disponible(id))return false;
     if(!this.progres.guanyats.includes(id)) this.progres.guanyats.push(id);
     this.guardar();return true;
+  }
+  registrarEstrelles(id, valor) {
+    if (!this.perId.has(id) || !Number.isInteger(valor) || valor < 1 || valor > 3) return false;
+    this.progres.estrelles[id] = Math.max(this.progres.estrelles[id] ?? 0, valor);
+    this.guardar();
+    return true;
   }
   reclutar(id) {if(typeof id!=='string'||!id||id.length>100)return false;if(!this.progres.reclutats.includes(id))this.progres.reclutats.push(id);this.guardar();return true;}
   investigar(id) {if(typeof id!=='string'||!id||id.length>100)return false;if(!this.progres.investigacions.includes(id))this.progres.investigacions.push(id);this.guardar();return true;}

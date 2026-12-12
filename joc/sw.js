@@ -25,7 +25,7 @@
  * tan sols reinstal·la el service worker (compara els bytes del fitxer) i la
  * persona es queda amb el joc vell per sempre més. Porta la data del dia.
  */
-const VERSIO = 'butoni-v1-20261102-h7b';
+const VERSIO = 'butoni-v1-20261212-g01';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 
