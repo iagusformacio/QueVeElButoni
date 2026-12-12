@@ -114,6 +114,8 @@ export class VictoriaOnades {
     if (estat?.nivell?.fase !== FASE.JOC) return false;
     if (this._ultima < this.total) return false;
     if (!this.perolaDempeus()) return false;
+    const b16 = this.ctx.serveis?.obtenir?.('joc.b16');
+    if (b16 && !b16.finalitzable()) return false;
     if (this.invasorsVius() > 0) { this._buit = 0; return false; }
     const pas = Number(dt);
     this._buit += Number.isFinite(pas) && pas > 0 ? pas : 0;

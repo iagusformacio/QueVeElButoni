@@ -5,11 +5,10 @@ import {
   PERFILS, coberturaNivells, executarMesura, simularPartida,
 } from '../eines/simula_equilibri.mjs';
 
-test('T2 · declara Castelló i Vila-real fora de cobertura mentre falten els JSON', () => {
+test('T2 · tots els nivells de la campanya són simulables (B16 inclòs)', () => {
   const cobertura = coberturaNivells();
-  assert.deepEqual(cobertura.simulables, ['morella', 'peniscola']);
-  assert.deepEqual(cobertura.noSimulables.map((n) => n.id), ['castello', 'vilareal']);
-  assert.ok(cobertura.noSimulables.every((n) => n.motiu.includes('falta joc/dades/nivells/')));
+  assert.deepEqual(cobertura.simulables, ['morella', 'peniscola', 'castello', 'vilareal']);
+  assert.deepEqual(cobertura.noSimulables, []);
 });
 
 test('T2 · una llavor, perfil i límit idèntics donen el mateix resum Node', async () => {
