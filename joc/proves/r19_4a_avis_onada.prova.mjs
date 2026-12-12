@@ -20,6 +20,9 @@ import fs from 'node:fs';
 import { Onades } from '../src/jugabilitat/onades.js';
 
 const nivell1 = JSON.parse(fs.readFileSync(new URL('../dades/nivell1.json', import.meta.url)));
+// Calendari sintètic històric per provar salts i llindars independentment de les dades.
+nivell1.onades.forEach((o, i) => { o.hora = ['21:00', '21:45', '22:30', '23:15', '23:45'][i]; });
+nivell1.esdeveniments = [{ hora: '20:55', tipus: 'mentora', clau: 'mentora.onada.s_acosten' }];
 const morella = JSON.parse(fs.readFileSync(new URL('../dades/nivells/morella.json', import.meta.url)));
 const peniscola = JSON.parse(fs.readFileSync(new URL('../dades/nivells/peniscola.json', import.meta.url)));
 
@@ -141,6 +144,8 @@ test('9 · el rellotge del joc (no el real): la pausa atura també l’avís', a
   const ctx = nouContext();
   // Un nivell sense calendari d'avisos, per no dependre de les dades del Micalet.
   ctx.dades.nivell.esdeveniments = [];
+  ctx.dades.nivell.onades = structuredClone(nivell1.onades);
+  ctx.dades.nivell.excavadors = [];
   mod.init(ctx);
   ctx.iniciarPartida();
   const api = ctx.serveis.obtenir('joc.onades');

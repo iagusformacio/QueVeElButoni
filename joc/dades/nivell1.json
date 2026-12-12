@@ -249,7 +249,7 @@
   "onades": [
     {
       "num": 1,
-      "hora": "21:00",
+      "hora": "20:10",
       "nom": "onada.1.nom",
       "origen": "porta",
       "herois": [
@@ -265,7 +265,7 @@
     },
     {
       "num": 2,
-      "hora": "21:45",
+      "hora": "20:25",
       "nom": "onada.2.nom",
       "origen": "porta",
       "herois": [
@@ -289,7 +289,7 @@
     },
     {
       "num": 3,
-      "hora": "22:30",
+      "hora": "20:45",
       "nom": "onada.3.nom",
       "origen": "porta",
       "herois": [
@@ -313,7 +313,7 @@
     },
     {
       "num": 4,
-      "hora": "23:15",
+      "hora": "21:05",
       "nom": "onada.4.nom",
       "origen": "porta",
       "herois": [
@@ -341,7 +341,7 @@
     },
     {
       "num": 5,
-      "hora": "23:45",
+      "hora": "21:25",
       "nom": "onada.5.nom",
       "origen": "porta",
       "final": true,
@@ -371,7 +371,7 @@
   ],
   "excavadors": [
     {
-      "hora": "22:15",
+      "hora": "20:35",
       "tipus": "llauro_tractor",
       "origen": {
         "x": 46,
@@ -387,22 +387,22 @@
       "clau": "mentora.tutorial.benvinguda"
     },
     {
-      "hora": "20:30",
+      "hora": "20:05",
       "tipus": "mentora",
       "clau": "mentora.tutorial.cau_forn"
     },
     {
-      "hora": "20:55",
+      "hora": "20:08",
       "tipus": "revelar",
       "zona": "apostols"
     },
     {
-      "hora": "20:55",
+      "hora": "20:08",
       "tipus": "mentora",
       "clau": "mentora.onada.s_acosten"
     },
     {
-      "hora": "22:00",
+      "hora": "20:30",
       "tipus": "arribada",
       "monstre": "home_dels_nassos",
       "_nota": "extra; només si es complixen les condicions d'atraccio"
@@ -419,7 +419,7 @@
       "_nota": "P0-11: el director de la Iaia interpreta els esdeveniments de tipus musica del nivell."
     },
     {
-      "hora": "23:45",
+      "hora": "21:25",
       "tipus": "musica",
       "pista": "combat",
       "_nota": "Onada final; el director ja detecta invasors, el calendari ho reforça."

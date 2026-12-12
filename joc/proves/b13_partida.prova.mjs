@@ -63,13 +63,13 @@ function avancar(ctx, segons, bucle) {
   }
 }
 
-test('B13 · a 20:15 ix la primera onada amb dos xiquets per la porta', () => {
+test('B13 · a 20:10 ix la primera onada amb dos xiquets per la porta', () => {
   const { ctx, fets, bucle } = partida();
   ctx.iniciarPartida();
-  avancar(ctx, 74, bucle);
-  assert.equal(fets.onades.length, 0, 'abans de 75 s no ha d’eixir ningú');
+  avancar(ctx, 49, bucle);
+  assert.equal(fets.onades.length, 0, 'abans de 50 s no ha d’eixir ningú');
   avancar(ctx, 3, bucle);
-  assert.equal(fets.onades.length, 1, 'a 20:15 ha d’eixir la primera onada');
+  assert.equal(fets.onades.length, 1, 'a 20:10 ha d’eixir la primera onada');
   assert.equal(fets.onades[0].num, 1);
   assert.equal(fets.onades[0].nom, 'onada.morella.1.nom');
   // onades.js encara gasta `mentora.onada.<num>`; amb la pedaç de la .md gasta `onada.mentora`.
@@ -85,12 +85,12 @@ test('B13 · a 20:15 ix la primera onada amb dos xiquets per la porta', () => {
   }
 });
 
-test('B13 · les tres onades ixen a 20:15, 20:39 i 21:03', () => {
+test('B13 · les tres onades ixen a 20:10, 20:25 i 20:45', () => {
   const { ctx, fets, bucle } = partida();
   ctx.iniciarPartida();
-  avancar(ctx, 200, bucle);   // 200 s reals = 40 minuts de joc → 20:40
+  avancar(ctx, 200, bucle);   // 40 minuts de joc → 20:40
   assert.deepEqual(fets.onades.map((o) => o.num), [1, 2]);
-  avancar(ctx, 130, bucle);   // fins passats els 21:03
+  avancar(ctx, 130, bucle);   // fins passats els 20:45
   assert.deepEqual(fets.onades.map((o) => o.num), [1, 2, 3]);
   assert.ok(fets.mentora.some((k) => k === 'mentora.morella.onada.3' || k === 'mentora.onada.3'));
 });

@@ -293,7 +293,7 @@ class Tutorial {
     if (this.ctx.dades?.nivell?.id === 'morella') return;
     this.ctx.bus.emit(EV.MENTORA, {
       clau: 'tutorial.fet', params: {}, prioritat: PRIORITAT, origen: 'tutorial',
-      text: 'Ja ho has pillat. A les 21:00 vindran els xiquets: que no et pillen la Perola!',
+      text: 'Ja ho has pillat. A les 20:10 vindran els xiquets: que no et pillen la Perola!',
     });
   }
 

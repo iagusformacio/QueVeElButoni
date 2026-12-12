@@ -136,3 +136,32 @@ derrotes per saldo, cap sense fi). Són perfils diferents dels tres de main i
 no s'han de barrejar amb el 72 %. Les proves `b14_retirada_90s.prova.mjs`
 reprodueixen les estratègies passiva i cava i comproven també termini, pausa,
 càrrega, cua, ruta bloquejada, saldo zero i aïllament respecte de Morella.
+
+
+## Ronda 23:40 · temps de preparació d'onades
+
+El rellotge comença a les 20:00. En Micalet, Morella, Peníscola, Castelló i
+Vila-real les onades comencen a **20:10, 20:25, 20:45** i, si n'hi ha més,
+**21:05 i 21:25**. Els avisos i els esdeveniments relacionats s'han avançat.
+La prova `calendari_onades.prova.mjs` revisa tots els fitxers de nivell, els
+intervals 10/15/≤20 i el sostre absolut de 25 minuts.
+
+Mesura reproduïble: `node joc/eines/simula_equilibri.mjs --partides 20 --segons
+1200 --sortida joc/mesures/equilibri_onades_20261212.json`. El simulador ara
+obre també Castelló i Vila-real amb els prerequisits reals de campanya; abans
+fallava en arribar a Castelló. Són 20 llavors × 3 perfils, no persones reals.
+
+| Nivell | Victòries | Derrotes | Sense fi als 1.200 s |
+| --- | ---: | ---: | ---: |
+| Morella | 21/60 | 7 | 32 |
+| Peníscola | 60/60 | 0 | 0 |
+| Castelló | 0/60 | 3 | 57 |
+| Vila-real | 0/60 | 1 | 59 |
+
+**Limitació important:** no es pot afirmar que els quatre nivells estiguen
+calibrats ni que els zeros siguen derrotes: la majoria són partides sense final.
+Els perfils no controlen expressament els objectius dels gegants de Castelló i
+Vila-real; cal un playtest i estratègies específiques. No s'han apujat els
+caramels a cegues: la majoria de partides sense final conserven saldo i més
+caramels no demostren resoldre els bloquejos. La mesura antiga de Peníscola
+(72 %) pertany al calendari anterior i no és el resultat actual.
