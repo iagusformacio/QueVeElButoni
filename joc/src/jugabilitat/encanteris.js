@@ -126,7 +126,7 @@ export class Encanteris {
     return this.ctx.entitats.mesProxima(x + 0.5, z + 0.5, this.cfg.radiPossessio,
       (e) => e.categoria === CATEGORIA.MONSTRE && e.bandol === BANDOL.MONSTRES
         && e.tipus !== MONSTRE.BUTONI && e.vida > 0 && !e.enMa
-        && !e.dades?.estabornit && !e.dades?.vaga && !e.dades?.posseït);
+        && !e.dades?.estabornit && !e.dades?.vaga && !e.dades?.fugidaPapa && !e.dades?.posseït);
   }
 
   /** Validació per a la UI i per a `llancar`. */

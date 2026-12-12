@@ -68,7 +68,7 @@ export class Feines {
   get economia() { return this.api.economia; }
 
   /** Guarda una pila de caramels a terra quan no caben al magatzem. */
-  deixarPila(b, quantitat) {
+  deixarPila(b, quantitat, robats = Math.min(quantitat, Math.max(0, b.dades?.caramelsRobatori ?? 0))) {
     if (quantitat <= 0) return;
     const { mapa, entitats, bus } = this.ctx;
     const c = casellaDe(b);
@@ -77,9 +77,11 @@ export class Feines {
       if (mapa.esCaminable(v.x, v.z)) { desti = v; break; }
     }
     if (!desti) return;
+    const robatsNets = Math.min(quantitat, Math.max(0, Number(robats) || 0));
     const pila = entitats.crear(ITEM.CARAMELS, {
       x: desti.x + 0.5, z: desti.z + 0.5,
-      dades: { quantitat },
+      // `robada` manté M-04; `robats` manté la quantitat que B14 pot recuperar.
+      dades: { quantitat, robada: robatsNets > 0, robats: robatsNets },
     });
     bus.emit(EV.FX, { tipus: 'caramels', x: pila.x, y: 0.3, z: pila.z });
     this.tauler?.invalidar();
@@ -105,26 +107,38 @@ export class Feines {
     if (!desti) {
       this.deixarPila(b, b.dades.caramels);
       b.dades.caramels = 0;
+      b.dades.caramelsRobatori = 0;
       b.portant = null;
       b.dades.entrega = false;
       return;
     }
-    const res = this.api.apropar(b, desti, {}, `entrega:${desti.x},${desti.z}`,
+    const robatsB14 = this.ctx.dades.nivell?.id === 'peniscola' && (b.dades.caramelsRobatori ?? 0) > 0;
+    const opcions = robatsB14 ? { ignoraBoira: true, parcial: false } : {};
+    const res = this.api.apropar(b, desti, opcions, `entrega:${desti.x},${desti.z}`,
       dt, velocitat * this.cfg.velocitatCarregat, this.cfg.distanciaCasella);
     b.anim = ANIM.PORTAR;
     b.dades.estatText = 'estat.portant';
     if (res !== 'aprop') return;
     const { bus } = this.ctx;
-    const guardats = this.economia?.dipositar(b.dades.caramels,
+    const carrega = Math.max(0, Number(b.dades.caramels) || 0);
+    const robatsCarrega = Math.min(carrega, Math.max(0, Number(b.dades.caramelsRobatori) || 0));
+    const guardats = this.economia?.dipositar(carrega,
       b.dades.origenCaramels ?? 'cavar') ?? 0;
-    const restants = b.dades.caramels - guardats;
+    const restants = carrega - guardats;
+    // Es diposita primer la part normal. Així, si el Sac només admet una part,
+    // la porció robada que queda a terra continua marcada i recuperable.
+    const normals = carrega - robatsCarrega;
+    const robatsRestants = Math.min(restants,
+      Math.max(0, robatsCarrega - Math.max(0, guardats - normals)));
     bus.emit(EV.FX, { tipus: 'caramels', x: b.x, y: 0.4, z: b.z });
     bus.emit(EV.SO, { nom: 'caramels', x: desti.x, z: desti.z });
     if (restants > 0) {
-      this.deixarPila(b, restants);
+      this.deixarPila(b, restants, robatsRestants);
       emetreAlerta(this.ctx, 'sac_ple', desti.x, desti.z);
     }
     b.dades.caramels = 0;
+    // La part no depositada ja viatja amb la pila; no duplicar-ne el comptador.
+    b.dades.caramelsRobatori = 0;
     b.dades.origenCaramels = null;
     b.portant = null;
     b.dades.entrega = false;
@@ -310,6 +324,16 @@ export class Feines {
       b.dades.caramels += quantitat;
       b.dades.ultimTreball = estat.temps.sim;
       b.dades.origenCaramels = 'recuperar';
+      // Les piles M-04 anteriors només tenien `robada:true`; per a no perdre
+      // eixa procedència, equival a tota la quantitat que contenia la pila.
+      const marcador = Number(pila.dades.robats);
+      const robatsDisponibles = Number.isFinite(marcador)
+        ? Math.max(0, marcador)
+        : (pila.dades.robada === true ? Math.max(0, Number(pila.dades.quantitat) || 0) : 0);
+      const robats = Math.min(quantitat, robatsDisponibles);
+      b.dades.caramelsRobatori = Math.max(0, Number(b.dades.caramelsRobatori) || 0) + robats;
+      pila.dades.robats = Math.max(0, robatsDisponibles - robats);
+      pila.dades.robada = pila.dades.robats > 0;
       b.portant = { tipus: 'caramels', quantitat: b.dades.caramels };
       pila.dades.quantitat -= quantitat;
       bus.emit(EV.FX, { tipus: 'caramels', x: pila.x, y: 0.4, z: pila.z });
@@ -343,7 +367,10 @@ export class Feines {
   /** Executa la tasca reservada (primer s'hi apropa pel camí calculat). */
   executarTasca(b, t, dt, velocitat, impuls) {
     const solid = t.tipus === TASCA.CAVAR || t.tipus === TASCA.FORTIFICAR;
-    const opcions = solid ? { adjacent: true } : {};
+    const pila = t.tipus === TASCA.RECOLLIR ? this.ctx.entitats.get(t.dades.entitatId) : null;
+    const robatsB14 = this.ctx.dades.nivell?.id === 'peniscola'
+      && (pila?.dades?.robada === true || Number(pila?.dades?.robats) > 0);
+    const opcions = solid ? { adjacent: true } : robatsB14 ? { ignoraBoira: true, parcial: false } : {};
     const clau = `${t.tipus}:${t.x},${t.z}`;
     if (t.tipus === TASCA.CAVAR && this.ctx.mapa.terreny(t.x, t.z) === TERRENY.TORRO
       && this.ctx.estat.temps.sim < (b.dades.torroFins ?? 0)) {

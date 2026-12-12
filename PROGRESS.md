@@ -4,10 +4,11 @@
 
 | | |
 |---|---|
-| Proves | 522 · 522 pass · 0 fail · 0 todo (Q10 resolt: apaisat 620×480; música espera el gest) |
-| Nivells jugables | Micalet (clàssic), Morella, Peníscola |
+| Proves | 536 · 536 pass · 0 fail · 0 todo (B14 v2, M-04 i inventari h8 validats) |
+| Nivells jugables | Micalet (clàssic), Morella, Peníscola (Papa Luna v2: fa fugir monstres cap al Cau, sense dany) |
 | Música | 5 pistes de la cançó «Que ve el Butoni!» a `joc/recursos/so/musica/` |
-| Recursos | **pendents de pujar** (230 fitxers WebP, 36,8 MB): ara mateix les imatges fan 404 i el joc usa el dibuix per codi |
+| Recursos | 230 originals restaurats a `joc/recursos/` (218 WebP, 3 PNG, 1 JPG, 2 JSON, 5 MP3 i README; 36,8 MB; cap fitxer >5 MB) |
+| Navegador en branca | Chromium/WebGL2: la Iaia carrega `iaia_normal.webp` (1024×1024, sense reserva ni 404) i Peníscola inicia Papa Luna v2 sense errors JS/HTTP |
 | Jugar en línia | https://queveelbutoni.netlify.app (es publica sol a cada fusió a `main`) |
 
 Actualitzeu esta taula a cada PR que canvie l'estat.

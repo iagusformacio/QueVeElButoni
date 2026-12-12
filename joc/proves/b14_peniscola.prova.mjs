@@ -101,27 +101,34 @@ test('B14 · cicle Papa: quiet → alça → 13 BU → tron caminant → alça d
   assert.equal(p.estat().estat, 'tornant');
 });
 
-test('B14 · càrrega del Papa fa fugir sense dany i deixa la càrrega a terra', () => {
+test('B14 · càrrega del Papa fa fugir el Butoni sense dany ni perdre la càrrega', () => {
   const { ctx } = partida();
   const p = papa(ctx);
   ctx.serveis.obtenir('joc.onades').iniciarOnada(2, true);
   p.tick(1.3);
+  const b = ctx.entitats.perTipus(C.MONSTRE.BUTONI)[0];
+  ctx.entitats.moure(b, p.entitat.x + 0.6, p.entitat.z);
+  b.dades.caramels = 40; b.dades.caramelsRobatori = 40;
+  const vidaAbans = b.vida;
   const h = ctx.serveis.obtenir('joc.herois').crear(C.HEROI.FANTASMA, {
-    x: p.entitat.x + 0.6, z: p.entitat.z, dades: { carrega: 40 },
+    x: p.entitat.x + 0.8, z: p.entitat.z, dades: { carrega: 10 },
   });
-  const vidaAbans = h.vida;
   p.tick(0.05);
-  assert.equal(h.dades.valentia, 0);
-  assert.equal(h.dades.fugint, true);
-  assert.equal(h.vida, vidaAbans);
-  assert.equal(h.dades.carrega, 0);
-  assert.ok(ctx.entitats.perTipus(C.ITEM.CARAMELS).some((s) => s.dades.quantitat === 40));
+  assert.equal(b.dades.fugint, true);
+  assert.equal(b.vida, vidaAbans);
+  assert.equal(b.dades.caramels, 40);
+  assert.equal(b.dades.caramelsRobatori, 40);
+  assert.notEqual(h.dades.fugint, true);
+  assert.equal(h.dades.carrega, 10);
 });
 
-test('B14 · saldo 0 sense recuperació és derrota; la cinemàtica és peniscola', () => {
+test('B14 · robatori a zero sense recuperació és derrota; la cinemàtica és peniscola', () => {
   const { ctx, fets } = partida();
   buidaPiles(ctx);
-  ctx.estat.recursos.caramels = 0;
+  ctx.estat.recursos.caramels = 10;
+  const h = ctx.serveis.obtenir('joc.herois').crear(C.HEROI.FANTASMA, { x: 16.5, z: 24.5 });
+  ctx.serveis.obtenir('joc.herois')._robar(h);
+  ctx.entitats.eliminar(h.id);
   final(ctx).tick(0.05);
   assert.equal(ctx.estat.nivell.fase, C.FASE.DERROTA);
   assert.equal(fets.fi[0].motiu, 'saldo');
@@ -145,7 +152,8 @@ test('B14 · pila amb camí ajorna la derrota; pila sense camí no compta', () =
   const { ctx } = partida();
   buidaPiles(ctx);
   ctx.estat.recursos.caramels = 0;
-  const p = ctx.entitats.crear(C.ITEM.CARAMELS, { x: 14.5, z: 20.5, dades: { quantitat: 25 } });
+  const p = ctx.entitats.crear(C.ITEM.CARAMELS, { x: 14.5, z: 20.5, dades: { quantitat: 25, robats: 25 } });
+  final(ctx)._zeroPerRobatori = true; // fixture d'un robatori anterior ja completat
   assert.equal(pilesAccessibles(ctx).length, 1);
   final(ctx).tick(0.05); assert.equal(ctx.estat.nivell.fase, C.FASE.JOC);
   // El mar a llevant està separat de la plaça per roca/muralla: no hi ha camí.
@@ -168,7 +176,8 @@ test('B14 · victòria exigeix 3 onades netes i >=1 caramel; estreles 50% i Pero
   const zero = partida();
   tresOnades(zero.ctx); zero.ctx.estat.recursos.caramels = 0; buidaPiles(zero.ctx);
   final(zero.ctx).tick(2.2);
-  assert.equal(zero.ctx.estat.nivell.fase, C.FASE.DERROTA);
+  assert.equal(zero.ctx.estat.nivell.fase, C.FASE.JOC);
+  assert.equal(zero.fets.fi.length, 0);
 });
 
 test('B14 · Morella no hereta el final ni el Papa de Peníscola', () => {
