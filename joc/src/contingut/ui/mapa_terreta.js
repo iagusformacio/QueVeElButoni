@@ -10,7 +10,8 @@
  * no hi és, s'usa la llista provisional de davall, que és exactament el que diu
  * `BORSA_DETALL.md` per a la campanya. L'avanç (guanyats, reclutats) es pot
  * passar en `dades.progres`, o llegir-lo del servei `joc.campanya` de B10, o
- * dels flags de l'estat: el mòdul no guarda res pel seu compte.
+ * dels flags de l'estat: el mòdul no guarda res pel seu compte. Les millors
+ * estreles de cada poble també arriben dins d'eixe progrés.
  *
  * Si `recursos/pantalles/mapa_terreta.png` (D01) no hi és —i en el zip de codi
  * no hi és— el fons es dibuixa amb un SVG de la costa, sense cap petició: així
@@ -40,8 +41,8 @@ export const VERSIO_MAPA_TERRETA = '1.1.0';
  *     (no s'esborren: es tornen a obrir tal com estaven en `amagar()`);
  *   - el marc del mapa rep `tabindex="-1"` i el focus, i en tancar es torna el
  *     focus a qui el tenia.
- * No toca `textos_va.json` ni `menus.js`, i si el DOM és de joguet (proves) tot
- * és opcional i no peta.
+ * No modifica `menus.js`, i si el DOM és de joguet (proves) tot és opcional i
+ * no peta.
  */
 
 export const CONTRACTE_ESPERAT = VERSIO_CONTRACTE;
@@ -71,14 +72,16 @@ const RESERVA = Object.freeze({
   'mapa.pista': 'Tria un poble per a començar',
   'mapa.bloquejat': 'Encara no hi pots anar',
   'mapa.guanyat': 'Ja el tens',
+  'mapa.estrelles': '{n} de 3 estreles',
   'mapa.ocult': 'Algú t’espera',
   'mapa.tornar': 'Tornar',
 });
 
-function textDe(t, clau) {
+function textDe(t, clau, params) {
   let s = null;
-  try { if (typeof t === 'function') s = t(clau); } catch { s = null; }
-  return (typeof s === 'string' && s && s !== clau) ? s : (RESERVA[clau] ?? clau);
+  try { if (typeof t === 'function') s = t(clau, params); } catch { s = null; }
+  const base = (typeof s === 'string' && s && s !== clau) ? s : (RESERVA[clau] ?? clau);
+  return String(base).replace(/\{(\w+)\}/g, (m, nom) => (params && nom in params ? String(params[nom]) : m));
 }
 
 /**
@@ -87,17 +90,27 @@ function textDe(t, clau) {
  * i no depén de l'orde del JSON.
  */
 export function progresNormalitzat(raw) {
-  const buit = { guanyats: new Set(), reclutats: new Set(), desbloquejats: new Set() };
+  const buit = {
+    guanyats: new Set(), reclutats: new Set(), desbloquejats: new Set(),
+    estrelles: Object.create(null),
+  };
   if (!raw) return buit;
   const llista = (v) => (Array.isArray(v) ? v : (typeof v === 'string' ? [v] : []));
   const font = Array.isArray(raw) ? { guanyats: raw } : (raw ?? {});
   const guanyats = llista(font.guanyats ?? font.nivells);
   const reclutats = llista(font.reclutats);
   const desbloquejats = llista(font.desbloquejats);
+  const estrelles = Object.create(null);
+  if (font.estrelles && typeof font.estrelles === 'object' && !Array.isArray(font.estrelles)) {
+    for (const [id, valor] of Object.entries(font.estrelles)) {
+      if (Number.isInteger(valor) && valor >= 1 && valor <= 3) estrelles[id] = valor;
+    }
+  }
   return {
     guanyats: new Set(guanyats.map((x) => (typeof x === 'string' ? x : x?.id)).filter(Boolean)),
     reclutats: new Set(reclutats.filter((x) => typeof x === 'string')),
     desbloquejats: new Set(desbloquejats.filter((x) => typeof x === 'string')),
+    estrelles,
   };
 }
 
@@ -128,6 +141,7 @@ export function nodesMapa({ pobles = POBLES, progres } = {}) {
       y: Number.isFinite(n.y) ? n.y : 50,
       monstre: n.monstre ?? null,
       ajudant: n.ajudant ?? null,
+      estrelles: guanyat ? (p.estrelles[n.id] ?? 0) : 0,
       ocult: n.ocult === true,
       obert: ES_OBERT.has(estat),
       guanyat,
@@ -174,7 +188,7 @@ const modul = {
     this.ctx = ctx ?? null;
     this.doc = ctx?.doc ?? (typeof document !== 'undefined' ? document : null);
     this.servei = ctx?.serveis?.obtenir?.('ui') ?? null;
-    this.t = (clau) => textDe(ctx?.t, clau);
+    this.t = (clau, params) => textDe(ctx?.t, clau, params);
     this.opcions = { enTriar: null, tancarEnTriar: true, ...opcions };
     this._triat = null;
     this._nodes = [];
@@ -313,6 +327,13 @@ const modul = {
       const nom = doc.createElement('span');
       nom.className = 'fets-mapa-poble__nom';
       nom.textContent = node.nom;
+      if (node.estrelles > 0) {
+        const segell = doc.createElement('span');
+        segell.className = 'fets-mapa-estrelles';
+        segell.setAttribute('aria-hidden', 'true');
+        segell.textContent = `${'★'.repeat(node.estrelles)}${'☆'.repeat(3 - node.estrelles)}`;
+        boto.appendChild(segell);
+      }
       const su = doc.createElement('span');
       su.className = 'fets-mapa-poble__sub';
       su.textContent = node.subtitol
@@ -352,6 +373,7 @@ const modul = {
     if (node.subtitol) parts.push(node.subtitol);
     if (node.estat === ESTAT_POBLE.GUANYAT) parts.push(this.t('mapa.guanyat'));
     else if (!node.obert) parts.push(this.t('mapa.bloquejat'));
+    if (node.estrelles > 0) parts.push(this.t('mapa.estrelles', { n: node.estrelles }));
     return parts.filter(Boolean).join(' · ');
   },
 
