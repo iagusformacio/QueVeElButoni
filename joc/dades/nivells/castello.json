@@ -219,7 +219,7 @@
   "onades": [
     {
       "num": 1,
-      "hora": "20:15",
+      "hora": "20:10",
       "nom": "onada.castello.1.nom",
       "mentora": "mentora.castello.onada.1",
       "origen": "porta",
@@ -236,7 +236,7 @@
     },
     {
       "num": 2,
-      "hora": "20:39",
+      "hora": "20:25",
       "nom": "onada.castello.2.nom",
       "mentora": "mentora.castello.onada.2",
       "origen": "porta",
@@ -257,7 +257,7 @@
     },
     {
       "num": 3,
-      "hora": "21:03",
+      "hora": "20:45",
       "nom": "onada.castello.3.nom",
       "mentora": "mentora.castello.onada.3",
       "origen": "porta",
@@ -283,7 +283,7 @@
     {
       "hora": "20:00",
       "tipus": "mentora",
-      "clau": "mentora.morella.benvinguda"
+      "clau": "mentora.castello.onada.1"
     },
     {
       "hora": "20:00",
@@ -291,44 +291,44 @@
       "pista": "calma"
     },
     {
-      "hora": "20:13",
+      "hora": "20:08",
       "tipus": "mentora",
-      "clau": "mentora.morella.avis_onada1"
+      "clau": "mentora.castello.onada.1"
     },
     {
-      "hora": "20:26",
+      "hora": "20:18",
       "tipus": "mentora",
-      "clau": "mentora.morella.entre_onades"
+      "clau": "mentora.castello.onada.2"
     },
     {
-      "hora": "20:37",
+      "hora": "20:23",
       "tipus": "mentora",
-      "clau": "mentora.morella.avis_onada2"
+      "clau": "mentora.castello.onada.2"
     },
     {
-      "hora": "20:52",
+      "hora": "20:34",
       "tipus": "revelar",
       "zona": "soterrani"
     },
     {
-      "hora": "20:52",
+      "hora": "20:34",
       "tipus": "mentora",
-      "clau": "mentora.morella.soterrani"
+      "clau": "mentora.castello.onada.2"
     },
     {
-      "hora": "21:01",
+      "hora": "20:43",
       "tipus": "mentora",
-      "clau": "mentora.morella.avis_onada3"
+      "clau": "mentora.castello.onada.3"
     },
     {
-      "hora": "21:03",
+      "hora": "20:45",
       "tipus": "musica",
       "pista": "combat"
     },
     {
-      "hora": "21:12",
+      "hora": "20:54",
       "tipus": "mentora",
-      "clau": "mentora.morella.aguanta"
+      "clau": "mentora.castello.onada.3"
     }
   ],
   "victoria": {

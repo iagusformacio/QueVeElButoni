@@ -14,12 +14,12 @@ function fitxers(directori) {
   });
 }
 
-test('h8: els 230 recursos originals estan sencers, inclosa la Iaia', () => {
+test('h8/B23: els 230 recursos estan sencers, inclosa la Iaia i la nova Bubota pintada', () => {
   const tots = fitxers(RECURSOS);
   const webp = tots.filter((ruta) => ruta.endsWith('.webp'));
   assert.equal(tots.length, 230);
   assert.equal(webp.length, 218);
-  assert.equal(tots.reduce((suma, ruta) => suma + statSync(ruta).size, 0), 36_841_093);
+  assert.equal(tots.reduce((suma, ruta) => suma + statSync(ruta).size, 0), 36_806_377);
   assert.ok(tots.every((ruta) => statSync(ruta).size <= 5 * 1024 * 1024));
   for (const ruta of webp) assert.equal(readFileSync(ruta, { encoding: null }).subarray(0, 4).toString(), 'RIFF');
 

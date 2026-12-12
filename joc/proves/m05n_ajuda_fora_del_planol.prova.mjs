@@ -33,7 +33,9 @@ const paquet = opt('--paquet', path.join(process.cwd(), 'M05n'));
 
 const PANTALLA = path.join(arrel, 'src', 'jugabilitat', 'tutorial', 'pantalla.js');
 const MINIMAPA = path.join(arrel, 'src', 'motor', 'minimapa.js');
+const ARRANJAMENT = path.join(arrel, 'src', 'contingut', 'ui', 'arranjament.css');
 const css = fs.readFileSync(PANTALLA, 'utf8');
+const arranjament = fs.readFileSync(ARRANJAMENT, 'utf8');
 const motor = fs.readFileSync(MINIMAPA, 'utf8');
 
 const bloc = css.match(/#ui \.fets-tut-ajuda\{([^}]*)\}/s)?.[1] ?? '';
@@ -45,10 +47,12 @@ const ALT = 720, AMPLE = 1280, REM = 16;
 const ampleBoto = 108, altBoto = 24;
 
 const boto = (() => {
+  const override = arranjament.match(/@media \(min-width: 621px\)\s*\{\s*#ui \.fets-tut-ajuda\s*\{([^}]*)\}/s)?.[1] ?? '';
+  const leftMatch = override.match(/left:\s*([\d.]+)rem/);
   const right = parseFloat((bloc.match(/right:\s*([\d.]+)rem/) ?? [])[1]) * REM;
-  const campo = (bloc.match(/bottom:\s*(?:calc\()?([\d.]+)rem/) ?? [])[1];
-  const bottom = parseFloat(campo) * REM;
-  return { x0: AMPLE - right - ampleBoto, y0: ALT - bottom - altBoto, ample: ampleBoto, alt: altBoto };
+  const bottom = parseFloat((bloc.match(/bottom:\s*(?:calc\()?([\d.]+)rem/) ?? [])[1]) * REM;
+  const x0 = leftMatch ? parseFloat(leftMatch[1]) * REM : AMPLE - right - ampleBoto;
+  return { x0, y0: ALT - bottom - altBoto, ample: ampleBoto, alt: altBoto };
 })();
 
 const planol = (() => {
@@ -78,6 +82,10 @@ comprova('2 · la caixa del botó NO toca la del plànol (1280×720, xifres del 
 
 comprova('3 · i queda una separació de veritat, no raspant (≥ 4 px)',
   separacioVertical >= 4, `${separacioVertical.toFixed(1)} px buits davall del botó`);
+comprova('3b · en escriptori l’ajuda se situa a l’esquerra, lluny del retrat de la Iaia',
+  /#ui \.fets-tut-ajuda\s*\{\s*left:\s*\.85rem\s*!important;\s*right:\s*auto\s*!important;/.test(arranjament)
+    && boto.x0 + boto.ample < AMPLE - 320,
+  `x=${boto.x0.toFixed(0)} px`);
 
 comprova('4 · el botó no se’n va de la finestra ni puja al HUD',
   boto.y0 >= 120 && boto.y0 + boto.alt <= ALT,

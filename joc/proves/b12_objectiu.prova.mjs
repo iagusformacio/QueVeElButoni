@@ -109,7 +109,7 @@ function munta(ctx) {
 }
 
 const victoriaOnades = (fetes, total = 3) => ({ estat: () => ({ tipus: 'onades', fetes, total, ultima: fetes, netejant: 0, feta: false }) });
-const onadesServei = (minutsRestants) => ({ avisProperaOnada: () => ({ num: 2, hora: '20:39', nom: 'onada.morella.2.nom', minutsRestants, fase: 'normal' }) });
+const onadesServei = (minutsRestants) => ({ avisProperaOnada: () => ({ num: 2, hora: '20:25', nom: 'onada.morella.2.nom', minutsRestants, fase: 'normal' }) });
 
 /* ───────────────────────────── les proves ───────────────────────────── */
 
