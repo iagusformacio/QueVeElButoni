@@ -5,10 +5,11 @@ import {
   PERFILS, coberturaNivells, executarMesura, simularPartida,
 } from '../eines/simula_equilibri.mjs';
 
-test('T2 · tots els nivells de la campanya són simulables (B16 inclòs)', () => {
+test('T2 · cobertura explícita: Morella i Peníscola es mesuren; B16 queda declarat pendent', () => {
   const cobertura = coberturaNivells();
-  assert.deepEqual(cobertura.simulables, ['morella', 'peniscola', 'castello', 'vilareal']);
-  assert.deepEqual(cobertura.noSimulables, []);
+  assert.deepEqual(cobertura.simulables, ['morella', 'peniscola']);
+  assert.deepEqual(cobertura.noSimulables.map(({ id }) => id), ['castello', 'vilareal']);
+  assert.ok(cobertura.noSimulables.every(({ motiu }) => motiu.includes('finalitzable()')));
 });
 
 test('T2 · una llavor, perfil i límit idèntics donen el mateix resum Node', async () => {

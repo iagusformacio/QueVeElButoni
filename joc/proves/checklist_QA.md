@@ -136,7 +136,7 @@ orde que ix verda; `[humà]` = només ho pot dir una persona.
 | # | què s'ha de vore | com es comprova |
 |---|---|---|
 | 5 | Cinc minuts de partida sense errors a la consola | `[auto]` `smoke_partida` (6,5 min, 0 excepcions) · `[humà]` amb la GPU |
-| 6 | El rellotge arriba a les **21:00** i entra l'onada 1 | `[auto]` porter (rellotge) i smoke (nit 22:33 sense falles) · `[humà]` que l'onada arribe quan toca |
+| 6 | El rellotge arriba a les **20:10** (10 min després de començar a les 20:00) i entra l'onada 1 | `[auto]` proves locals del calendari · `[humà]` que l'onada arribe quan toca |
 | 7 | Les criatures caminen, les barres de vida es mouen, els números tenen sentit | `[humà]` · `[auto]` que cap número siga `NaN` (smoke) |
 | 8 | La pausa (**P**) obri el menú i atura el joc | `[auto]` porter (`pausarPerMotiu`) · `[humà]` |
 | 9 | Una targeta o la iaia **aturen el rellotge sense obrir el menú ni enfosquir** | `[humà]` (B07b) `[auto]` la prova de pausa per motiu |
@@ -185,7 +185,7 @@ que Morella «no s'acaba mai»: no és un defecte, és que la nit de Morella no 
 | Nivell | Com es guanya | Qui ho decidix | Com es comprova |
 |---|---|---|---|
 | **Micalet** (nivell 1) | La Fallera Embutida fuig per la porta **i** és mitjanit (00:00); si cau abans, es pot esperar o no segons `jugabilitat.final.esperarMitjanit` | `onades.js` `_comprovarMitjanit()` + `final.victoria('fallera')` | `node eines/smoke_nit.mjs --joc joc --guanyar` → fase `victoria` |
-| **Morella** (nivell 0) | Aguanta les **3 onades** (20:15 · 20:39 · 21:03) amb la Perola dempeus i **cap invasor viu** durant 2 s de joc | `jugabilitat/victoria_onades.js` (B13) → `final.victoria('onades')` | `node eines/smoke_nit.mjs --joc joc --nivell morella --guanyar` → fase `victoria` a les 21:04 |
+| **Morella** (nivell 0) | Aguanta les **3 onades** (20:10 · 20:25 · 20:45) amb la Perola dempeus i **cap invasor viu** durant 2 s de joc | `jugabilitat/victoria_onades.js` (B13) → `final.victoria('onades')` | `node eines/smoke_nit.mjs --joc joc --nivell morella --guanyar` → victòria després de netejar l'onada de les 20:45 |
 
 - [x] `[auto]` Micalet: victòria a la mitjanit amb la Fallera fora — **9/9** (31/10, 460 s de rellotge).
 - [x] `[auto]` Morella: victòria per onades — **8/8**, guanya a les **21:04**, un minut després de l'última onada.
@@ -211,7 +211,7 @@ ara una comprovació que el vigila, perquè no torne a caure sense que ningú ho
 | **La tecla `M` silencia i torna la música** (R18.4) | porter punt **40**: `alternarMusica` + `musicaSilenciada` → `false → true → false` | que no faça «clic» ni perda el compàs |
 | **La Perola ix de coure** (R23.4b/R23.4c) | línia de consola `[art] R23.4c: … desgranats [moble_perola=coure …]` | que el coure es veja roig-rogenc i no daurat |
 | **El Pou ix amb aigua/metall** (R23.4b) | la mateixa línia, `moble_pou=…` | que l'aigua no parega plàstic |
-| **L'avís de la Iaia abans de l'onada** | al Micalet hi ha avís a les **20:55** pel calendari del nivell (5 min abans de les 21:00) | si es vol un avís per a **cada** onada a −8/−4 min, cal el pedaç d'`onades.js` (és d'ELENA) o més esdeveniments al JSON |
+| **L'avís de la Iaia abans de l'onada** | al Micalet hi ha avís de calendari a les **20:05** (5 min abans de la primera, 20:10); les següents reben avís automàtic a −8/−4 min | `node --test proves/r19_4a_avis_onada.prova.mjs` |
 | **La targeta de presentació** | porter: `mostrades=1`, amplària > 0 | que no tape mitja pantalla |
 
 - [x] `[auto]` porter **40/40** amb h6v (el punt 40 és nou: el de 39 punts no mirava la `M`).

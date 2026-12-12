@@ -125,3 +125,13 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
 @media (max-width: 620px) and (max-height: 500px) {
   #ui .fets-tut-ajuda { bottom: 8px !important; }
 }
+
+/* Ajustos menuts B23: ajuda a l’esquerra del retrat i més ample per a la fila de compres. */
+@media (min-width: 621px) {
+  #ui .fets-tut-ajuda { left: .85rem !important; right: auto !important; }
+}
+#ui .fets-panell {
+  width: min(1040px, calc(100vw - 32px)) !important;
+  min-width: 0 !important;
+}
+#ui .fets-contingut { max-width: 100%; box-sizing: border-box; }

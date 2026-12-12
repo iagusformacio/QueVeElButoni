@@ -11,9 +11,9 @@
  *
  * Botó «Entesos!» i casella «No tornes a mostrar-ho». Després, al Bestiari (B).
  *
- * Tots els retrats són **SVG en línia**: no depenen de `recursos/retrats/`, no
- * fan cap petició i no poden donar 404. Si demà hi ha PNG de veritat, es poden
- * canviar els `dibuix` sense tocar la peça.
+ * Els retrats pintats WebP són l'art principal; l'SVG en línia només queda com a
+ * reserva si falla la càrrega d'un recurs. La targeta carrega el retrat pintat
+ * del monstre i `iaia/iaia_explicant.webp` per a la Iaia.
  *
  * Servei: `ui.targeta_presentacio`.
  *   mostrar(entrada) · tancar() · vist(tipus) · oblidar(tipus) · estat()
@@ -22,9 +22,9 @@
  */
 import { VERSIO_CONTRACTE } from '../../nucli/contracte.js';
 
-/* ─────────────── els retrats (SVG en línia, 32 × 32) ─────────────── */
+/* ─────────────── reserves SVG (32 × 32) i metadades dels tipus ───────────── */
 
-/** Retrats per tipus: els monstres i els xiquets, amb el color del model 3D. */
+/** Recanvis SVG per als monstres i els xiquets, amb el color del model 3D. */
 export const RETRATS = Object.freeze({
  "bruixa": {
   "classe": "monstre",
@@ -102,6 +102,10 @@ export const RETRATS = Object.freeze({
   "dibuix": "<path d=\"M8.6 7.2l2.6 4.2-4.6-.6zM23.4 7.2l-2.6 4.2 4.6-.6z\" fill=\"#c9b071\"/><path d=\"M5.4 18.4q0-7.6 10.6-7.6t10.6 7.6q0 6-10.6 6t-10.6-6z\" fill=\"#4c7a46\"/><path d=\"M9.4 18.6q6.6-2.6 13.2 0\" stroke=\"#2f5230\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"12\" cy=\"13.4\" r=\"1.8\" fill=\"#f0d68a\"/><circle cx=\"20\" cy=\"13.4\" r=\"1.8\" fill=\"#f0d68a\"/><circle cx=\"12\" cy=\"13.4\" r=\".7\" fill=\"#1b1622\"/><circle cx=\"20\" cy=\"13.4\" r=\".7\" fill=\"#1b1622\"/><path d=\"M10.6 21.4l2 2 1.8-2 1.8 2 1.8-2 2 2\" stroke=\"#f0ece0\" stroke-width=\"1.3\" fill=\"none\"/><path d=\"M16 10.6V6.4\" stroke=\"#2f5230\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
  }
 });
+
+/** Recursos pintats que s'ensenyen en la targeta d'arribada. */
+export const urlRetratPintat = (tipus, base = 'recursos/') => `${base}retrats/retrat_${tipus}.webp`;
+export const urlIaiaExplicant = (base = 'recursos/') => `${base}iaia/iaia_explicant.webp`;
 
 /** Cara de recanvi per a un tipus que no coneguem. */
 export const RETRAT_GENERIC = Object.freeze({
@@ -221,11 +225,9 @@ export class TargetaPresentacio {
    */
   constructor(ctx, { contenidor = null, pausa = true, recursos = null } = {}) {
     this.ctx = ctx;
-    // Per defecte NO es demana cap fitxer: els retrats són SVG en línia, i així
-    // `recursos/retrats/` pot estar buit sense cap 404 a la consola.
-    // Quan hi haja art de veritat: `new TargetaPresentacio(ctx, { recursos: 'recursos/' })`
-    // i la targeta busca `recursos/retrats/<tipus>.png` i `recursos/iaia/<cara>.png`.
-    this.recursos = recursos === null ? '' : String(recursos);
+    // Els retrats pintats formen part de la targeta; si algun recurs falla,
+    // `_pintaImatge` conserva el dibuix SVG com a reserva.
+    this.recursos = recursos === null ? 'recursos/' : String(recursos);
     this.doc = ctx.doc ?? (typeof document !== 'undefined' ? document : null);
     this.contenidor = contenidor;
     this.pausa = !!pausa;
@@ -439,9 +441,9 @@ export class TargetaPresentacio {
     const tipus = dades.tipus;
     const cls = this.classe(tipus);
     const q = (s) => this.capa.querySelector(s);
-    this._pintaImatge(q('.fets-targeta__iaia'), 'iaia/' + this.expressio(tipus, dades) + '.webp',
-      () => svgIaia(this.expressio(tipus, dades), 150));
-    this._pintaImatge(q('.fets-targeta__retrat'), 'retrats/' + tipus + '.webp',
+    this._pintaImatge(q('.fets-targeta__iaia'), urlIaiaExplicant(''),
+      () => svgIaia('explicant', 150));
+    this._pintaImatge(q('.fets-targeta__retrat'), urlRetratPintat(tipus, ''),
       () => svgRetrat(tipus, 132));
     q('.fets-targeta__etiqueta').textContent = cls === 'monstre' ? TEXT.etiquetaMonstre : TEXT.etiquetaXiquet;
     q('.fets-targeta-nom, .fets-targeta__nom').textContent = dades.nom ?? this.nom(tipus);
@@ -514,9 +516,11 @@ export class TargetaPresentacio {
       cua: this._cua.length,
       vistes: [...this._vistes],
       linies: this.capa ? this.capa.querySelectorAll('.fets-targeta__linia').length : 0,
-      retrat: this.capa?.querySelector?.('.fets-targeta__retrat svg') ? true : false,
+      retrat: !!(this.capa?.querySelector?.('.fets-targeta__retrat img')
+        || this.capa?.querySelector?.('.fets-targeta__retrat svg')),
       imatge: this.capa?.querySelector?.('.fets-targeta__retrat img')?.getAttribute('src') ?? null,
       iaia: this.capa?.querySelector?.('.fets-targeta__iaia svg')?.getAttribute('viewBox') ?? null,
+      iaiaImatge: this.capa?.querySelector?.('.fets-targeta__iaia img')?.getAttribute('src') ?? null,
     };
   }
 
