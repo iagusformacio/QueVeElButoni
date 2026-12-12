@@ -65,11 +65,11 @@ test('B14 · ruta, mapa 32×32, Perola, Pou, porta i tron vàlids', () => {
   assert.equal(ctx.entitats.perTipus('tron_papa').length, 1);
 });
 
-test('B14 · tres onades 4/7/12, només Butoni+Bubota+Bruixa', () => {
+test('B14 · tres onades equilibrades 4/7/9, només Butoni+Bubota+Bruixa', () => {
   const { ctx } = partida();
   assert.deepEqual(ctx.dades.nivell.monstres, ['butoni', 'bubota', 'bruixa']);
   const onades = ctx.serveis.obtenir('joc.onades');
-  assert.deepEqual([1, 2, 3].map((n) => onades.iniciarOnada(n, true)), [4, 7, 12]);
+  assert.deepEqual([1, 2, 3].map((n) => onades.iniciarOnada(n, true)), [4, 7, 9]);
   const pou = ctx.serveis.obtenir('joc.pou');
   assert.equal(pou.arribar('dimoni_xicotet', true), null);
   assert.equal(pou.arribar('moro_mussa', true), null);

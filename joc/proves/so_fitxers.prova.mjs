@@ -39,11 +39,13 @@ test('els cinc MP3 existeixen al paquet i es poden resoldre amb URL relativa', (
 
 test('el service worker precacheja els àudios, els guions i la versió vigent', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /butoni-v1-20261212-g01-h8-b14/);
+  const precache = readFileSync(new URL('../precache.js', import.meta.url), 'utf8');
+  assert.match(sw, /butoni-v1-20261212-t2-t3-t4/);
+  assert.match(sw, /importScripts\('\.\/precache\.js'\)/);
   for (const fitxer of Object.values(PISTES_MP3)) {
-    assert.ok(sw.includes(`./recursos/so/musica/${fitxer}`), `${fitxer} no és a ESSENCIALS`);
+    assert.ok(precache.includes(`./recursos/so/musica/${fitxer}`), `${fitxer} no és al precache`);
   }
   for (const fitxer of ['intro_nivells.json', 'textos_intro.json']) {
-    assert.ok(sw.includes(`./dades/${fitxer}`), `${fitxer} no és a ESSENCIALS`);
+    assert.ok(precache.includes(`./dades/${fitxer}`), `${fitxer} no és al precache`);
   }
 });

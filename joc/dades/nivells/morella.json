@@ -242,7 +242,7 @@
       "herois": [
         {
           "tipus": "xiquet_fantasma",
-          "quantitat": 2
+          "quantitat": 1
         },
         {
           "tipus": "xiquet_carabassa",
@@ -264,11 +264,11 @@
       "herois": [
         {
           "tipus": "xiquet_fantasma",
-          "quantitat": 4
+          "quantitat": 3
         },
         {
           "tipus": "xiquet_carabassa",
-          "quantitat": 3
+          "quantitat": 2
         },
         {
           "tipus": "xiqueta_bruixeta",

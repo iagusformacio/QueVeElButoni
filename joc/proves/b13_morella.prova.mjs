@@ -175,9 +175,9 @@ const minuts = (hora) => {
 };
 const SEGONS_PER_MINUT = 5;   // contracte.js: 1 minut de joc = 5 segons reals
 
-test('B13 · tres onades de 2, 5 i 10 xiquets', () => {
+test('B13 · tres onades equilibrades de 2, 4 i 8 xiquets', () => {
   const totals = nivell.onades.map((o) => o.herois.reduce((n, h) => n + h.quantitat, 0));
-  assert.deepEqual(totals, [2, 5, 10]);
+  assert.deepEqual(totals, [2, 4, 8]);
   assert.deepEqual(nivell.onades.map((o) => o.num), [1, 2, 3]);
   assert.equal(nivell.onades.at(-1).final, true, 'l’última onada ha de ser `final`');
 });
