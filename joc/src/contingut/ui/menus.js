@@ -513,6 +513,7 @@ const modul = {
     this.linia(cos, 'credits.coordinacio');
     this.linia(cos, 'credits.impuls');
     this.linia(cos, 'credits.musica');
+    this.linia(cos, 'credits.il·lustracions');
     this.linia(cos, 'credits.fonts');
     this.linia(cos, 'credits.fonts.text');
     this.linia(cos, 'credits.avis');
