@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { EV, COLOR_BANDOL, CATEGORIA } from '../nucli/contracte.js';
+import { EV, COLOR_BANDOL, CATEGORIA, ITEM } from '../nucli/contracte.js';
 
 const RETRET_ART = 1.5;
 const SUAVITZAT_POSICIO = 16;
@@ -394,7 +394,10 @@ export function crearSincronitzador(ctx, { escenaCtl, obtenirMa = () => null }) 
 
       // Visibilitat: el que decidix la jugabilitat i el que està revelat.
       let visible = ent.visible !== false;
-      if (visible && !ent.enMa && mapa && typeof mapa.revelat === 'function') {
+      // M-04: una pila de caramels robada es veu sempre (encara que hi haja mur).
+      const pilaRobada = ent.tipus === ITEM.CARAMELS && ent.dades?.robada === true
+        && (ent.dades?.quantitat ?? 0) > 0;
+      if (visible && !ent.enMa && !pilaRobada && mapa && typeof mapa.revelat === 'function') {
         visible = !!mapa.revelat(Math.floor(vis.x), Math.floor(vis.z));
       }
 
