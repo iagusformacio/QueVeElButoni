@@ -275,7 +275,9 @@ export class TaulerTasques {
     for (const e of entitats.totes()) {
       if (e.enMa || e.dades?.portatPer) continue;
       const c = { x: Math.floor(e.x), z: Math.floor(e.z) };
-      if (!mapa.revelat(c.x, c.z)) continue;
+      // M-04: una pila robada es marca sempre (encara que la casella no s'haja revelat).
+      const pilaRobada = e.tipus === ITEM.CARAMELS && e.dades?.robada === true;
+      if (!pilaRobada && !mapa.revelat(c.x, c.z)) continue;
       if (e.tipus === ITEM.CARAMELS && (e.dades?.quantitat ?? 0) > 0) {
         // Si el Sac és ple, recollir-la seria un bucle infinit de agafar/deixar.
         if (espai > 0) this._afegir(nou, TASCA.RECOLLIR, c.x, c.z, { dades: { entitatId: e.id } });
