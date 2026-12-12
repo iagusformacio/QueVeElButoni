@@ -62,7 +62,9 @@ export default {
       return null;
     }
 
-    const api = new TargetaPresentacio(ctx, { pausa: false });
+    // Els retrats i la Iaia són WebP pintats de `joc/recursos/` (la ruta es resol des d'aquest fitxer).
+    const recursos = new URL('../../../recursos/', import.meta.url).href;
+    const api = new TargetaPresentacio(ctx, { pausa: false, recursos });
     this.api = api;
 
     // La classe ja s'ha pintat la capa a `muntar()`; si algú l'ha treta, la tornem a muntar.

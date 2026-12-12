@@ -70,6 +70,11 @@ const director = {
     on(EV.MA_DEIXAT, () => this.pas(ctx, 'ma', 'mentora.tutorial.ma'));
     on(EV.MA_BUFETADA, () => this._bufetada(ctx));
     on(EV.MODE_CANVI, () => this.pas(ctx, 'modes', 'mentora.tutorial.modes'));
+    // T3 · la Iaia explica la valentia i el BU la primera vegada que passen (una sola vegada).
+    on(EV.SO, ({ nom } = {}) => {
+      if (nom === 'heroi_fuig') this.pas(ctx, 'valentia', 'mentora.tutorial.valentia');
+      if (nom === 'esglai') this.pas(ctx, 'bu', 'mentora.tutorial.bu');
+    });
     on(EV.RECERCA_PROGRES, () => this.pas(ctx, 'recerca', 'mentora.tutorial.recerca'));
     on(EV.RECERCA_COMPLETA, ({ tipus }) => this._recerca(ctx, tipus));
     on(EV.ENTITAT_ESTABORNIDA, () => this.soroll(ctx, 'estabornit', 'mentora.estabornit', 20));

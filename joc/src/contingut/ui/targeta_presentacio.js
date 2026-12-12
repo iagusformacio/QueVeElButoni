@@ -134,6 +134,9 @@ export const IAIA = Object.freeze({
 });
 
 /** Quin gest fa la Iaia amb cada tipus (es pot forçar des de l'entrada). */
+/** La Iaia de la targeta té sempre la cara explicant (`recursos/iaia/iaia_explicant.webp`). */
+export const IAIA_CARD = 'iaia_explicant';
+
 export const EXPRESSIO = Object.freeze({
   quarantamaula: 'preocupada',
   home_del_sac: 'preocupada',
@@ -439,10 +442,10 @@ export class TargetaPresentacio {
     const tipus = dades.tipus;
     const cls = this.classe(tipus);
     const q = (s) => this.capa.querySelector(s);
-    this._pintaImatge(q('.fets-targeta__iaia'), 'iaia/' + this.expressio(tipus, dades) + '.webp',
-      () => svgIaia(this.expressio(tipus, dades), 150));
-    this._pintaImatge(q('.fets-targeta__retrat'), 'retrats/' + tipus + '.webp',
-      () => svgRetrat(tipus, 132));
+    // Art pintat (WebP de `recursos/`). Sense reserva en SVG: si un fitxer no carrega,
+    // la caixa queda buida i no apareix cap dibuix improvisat.
+    this._pintaImatge(q('.fets-targeta__iaia'), 'iaia/' + IAIA_CARD + '.webp', () => '');
+    this._pintaImatge(q('.fets-targeta__retrat'), 'retrats/retrat_' + tipus + '.webp', () => '');
     q('.fets-targeta__etiqueta').textContent = cls === 'monstre' ? TEXT.etiquetaMonstre : TEXT.etiquetaXiquet;
     q('.fets-targeta-nom, .fets-targeta__nom').textContent = dades.nom ?? this.nom(tipus);
     const cos = q('.fets-targeta__text');
@@ -514,9 +517,9 @@ export class TargetaPresentacio {
       cua: this._cua.length,
       vistes: [...this._vistes],
       linies: this.capa ? this.capa.querySelectorAll('.fets-targeta__linia').length : 0,
-      retrat: this.capa?.querySelector?.('.fets-targeta__retrat svg') ? true : false,
+      retrat: !!this.capa?.querySelector?.('.fets-targeta__retrat img'),
       imatge: this.capa?.querySelector?.('.fets-targeta__retrat img')?.getAttribute('src') ?? null,
-      iaia: this.capa?.querySelector?.('.fets-targeta__iaia svg')?.getAttribute('viewBox') ?? null,
+      iaia: this.capa?.querySelector?.('.fets-targeta__iaia img')?.getAttribute('src') ?? null,
     };
   }
 
@@ -598,6 +601,7 @@ export const CSS = `
   .fets-targeta__linia{font-size:13.5px}
   .fets-targeta__boto{width:100%}
   .fets-targeta__peu{justify-content:center}
+  .fets-targeta__retrat .fets-targeta__img{width:100%;height:auto;aspect-ratio:1/1}
 }
 @media (prefers-reduced-motion:reduce){
   .fets-targeta__caixa,.fets-targeta__vel,.fets-targeta__retrat,.fets-targeta__iaia svg{animation:none}
