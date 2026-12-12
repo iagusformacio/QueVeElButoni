@@ -379,6 +379,8 @@ export class Criatures {
     for (const m of ctx.entitats.perCategoria(CATEGORIA.MONSTRE)) {
       try {
       if (m.tipus === MONSTRE.BUTONI || m.enMa) continue;
+      // B14: ganxo opt-in; els altres nivells no registren este servei.
+      if (ctx.serveis.obtenir('joc.fugida_papa')?.pas(m, dt)) continue;
       this._assegurar(m);
       const d = m.dades;
       if (d.atordit > 0) { d.investigant = false; d.ajudantRecerca = false; d.atordit -= dt; m.anim = ANIM.ATORDIT; continue; }

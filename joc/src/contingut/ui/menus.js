@@ -332,7 +332,9 @@ const modul = {
     if (!el || !this.doc) return;
     this.doc.getElementById?.('ui')?.classList.toggle('fets-menu-obert', nom !== 'joc');
     if (nom === 'joc') {
-      el.classList.remove('oberta');
+      // La classe del menú força `display:block`; cal llevar-la abans de tornar
+      // al joc o una làmina buida intercepta tots els clics de la partida.
+      el.classList.remove('oberta', 'fets-pantalla-menu');
       /* IAGUS 01/11 · PORTER DE PANTALLES · DEFECTE: ací es clavava `display: none` EN
          LÍNIA. Les pantalles que pinta un ALTRE mòdul (el final de `ui/final.js` i el
          bestiari de `ui/bestiari.js`) afigen la classe `.oberta` i prou: l'estil en línia

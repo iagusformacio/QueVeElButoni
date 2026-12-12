@@ -394,8 +394,10 @@ export function crearSincronitzador(ctx, { escenaCtl, obtenirMa = () => null }) 
 
       // Visibilitat: el que decidix la jugabilitat i el que està revelat.
       let visible = ent.visible !== false;
-      // M-04: una pila de caramels robada es veu sempre (encara que hi haja mur).
-      const pilaRobada = ent.tipus === ITEM.CARAMELS && ent.dades?.robada === true
+      // M-04/B14: una pila robada es veu sempre, tant amb la marca booleana
+      // antiga com amb el comptador de proveniència de Peníscola.
+      const pilaRobada = ent.tipus === ITEM.CARAMELS
+        && (ent.dades?.robada === true || Number(ent.dades?.robats) > 0)
         && (ent.dades?.quantitat ?? 0) > 0;
       if (visible && !ent.enMa && !pilaRobada && mapa && typeof mapa.revelat === 'function') {
         visible = !!mapa.revelat(Math.floor(vis.x), Math.floor(vis.z));

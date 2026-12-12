@@ -58,7 +58,7 @@ export class Especials {
   /** Monstres que poden actuar. */
   _monstreActiu(ent) {
     return !!ent && ent.categoria === CATEGORIA.MONSTRE && ent.vida > 0
-      && !ent.dades?.estabornit && !ent.enMa && !ent.dades?.vaga;
+      && !ent.dades?.estabornit && !ent.enMa && !ent.dades?.vaga && !ent.dades?.fugidaPapa;
   }
 
   /** Invasors que poden actuar. */

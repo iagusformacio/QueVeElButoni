@@ -6,8 +6,8 @@
  * a zero. Tornar al tron MAI és derrota.
  *
  * No toca `combat.js`, `herois.js` ni el contracte d'esdeveniments. Els BU que
- * rep es generen ací mateix quan un xiquet actiu el té a l'abast; la càrrega
- * crida `joc.herois.derrotar`, que a h6x significa valentia 0 → fugida amb sac.
+ * rep es generen ací mateix quan un xiquet actiu el té a l'abast. La càrrega
+ * selecciona MONSTRES i activa `joc.fugida_papa` (8 s, sense dany ni perdre càrrega).
  *
  * Servei: `joc.papa_luna` { estat, rebreBu, alcar, tick }.
  * Totes les xifres: `equilibri.ajudants.papa_luna`.
@@ -16,6 +16,7 @@ import {
   EV, FASE, BANDOL, CATEGORIA, DECORAT, HEROI, ANIM, ICONA, SALA,
   VERSIO_CONTRACTE,
 } from '../../nucli/contracte.js';
+import { FugidaPapa } from './fugida_papa.js';
 
 export const TIPUS_PAPA = DECORAT.PAPA_LUNA;
 const n = (v, d = 0) => Number.isFinite(Number(v)) ? Number(v) : d;
@@ -168,6 +169,12 @@ export class PapaLuna {
     this.ctx.bus.emit(EV.MENTORA, { clau: 'papa_luna.tretze', prioritat: 3 });
   }
 
+  _monstresActius() {
+    return this.ctx.entitats.perCategoria(CATEGORIA.MONSTRE).filter((m) =>
+      m.vida > 0 && !m.enMa && !m.dades?.estabornit && !m.dades?.derrotat
+      && !m.dades?.fugint && !m.dades?.portatPer);
+  }
+
   _xiquetsActius() {
     const { ctx } = this;
     const ara = n(ctx.estat.temps.sim);
@@ -203,14 +210,24 @@ export class PapaLuna {
     const { ctx } = this;
     this._recalc -= dt;
     if (!this._cami || this._recalc <= 0) {
+      // null és un bloqueig real: MAI substituïr-lo per un destí directe.
       this._cami = camiLliure(ctx, this.entitat, desti) ?? [];
+      // Ja som a la casella final: centrar-hi és segur, però només ací.
+      // Un null entre caselles diferents continua sent un bloqueig.
       const centre = { x: desti.x + 0.5, z: desti.z + 0.5 };
-      if (!this._cami.length && dist(this.entitat, centre) > 0.01) this._cami = [centre];
+      if (camiLliure(ctx, this.entitat, desti)?.length === 0
+        && Math.floor(this.entitat.x) === Math.floor(desti.x)
+        && Math.floor(this.entitat.z) === Math.floor(desti.z)) this._cami = [centre];
       this._recalc = 0.5;
     }
     let pas = velocitat * dt;
     while (pas > 0 && this._cami.length) {
       const punt = this._cami[0];
+      const portes = ctx.serveis.obtenir('joc.portes');
+      if (!ctx.mapa.esCaminable(Math.floor(punt.x), Math.floor(punt.z))
+        || (portes?.caminable && !portes.caminable(Math.floor(punt.x), Math.floor(punt.z), BANDOL.MONSTRES))) {
+        this._cami = null; this._recalc = 0; return false;
+      }
       const d = dist(this.entitat, punt);
       if (d <= pas) {
         ctx.entitats.moure(this.entitat, punt.x, punt.z);
@@ -229,7 +246,7 @@ export class PapaLuna {
   _carregar(dt) {
     const { ctx } = this;
     this._refredament = Math.max(0, this._refredament - dt);
-    const candidats = this._xiquetsActius()
+    const candidats = this._monstresActius()
       .filter((h) => dist(h, this.entitat) <= this.cfg.radiDeteccio)
       .sort((a, b) => dist(a, this.entitat) - dist(b, this.entitat) || a.id - b.id);
     const objectiu = candidats[0] ?? null;
@@ -241,9 +258,8 @@ export class PapaLuna {
       this.entitat.rot = Math.atan2(objectiu.x - this.entitat.x, objectiu.z - this.entitat.z);
       this.entitat.anim = ANIM.CORRER;
       if (this._refredament <= 0) {
-        const herois = ctx.serveis.obtenir('joc.herois');
-        // Valentia 0 → fugida definitiva, sac a terra. Cap ferida, cap mort.
-        const ok = herois?.derrotar?.(objectiu, this.entitat);
+        // Monstre → fugida temporal al Cau; no ferir ni derrotar xiquets.
+        const ok = ctx.serveis.obtenir('joc.fugida_papa')?.impactar(objectiu);
         if (ok) {
           this._refredament = this.cfg.segonsEntreCarregues;
           ctx.bus.emit(EV.FX, { tipus: 'bu', x: objectiu.x, y: 0.6, z: objectiu.z });
@@ -307,6 +323,18 @@ const papaLuna = {
     if (ctx.dades?.nivell?.id !== 'peniscola') return;
     // La Bruixa ha de poder investigar/atraure des del principi d'este nivell.
     if (!ctx.estat.desbloquejat.sales.includes(SALA.RONDALLES)) ctx.estat.desbloquejat.sales.push(SALA.RONDALLES);
+    // Cau inicial de Peníscola: destí real de la fugida, sense tocar el nucli.
+    const cau = ctx.dades.nivell.cau;
+    if (cau && !ctx.sales.perTipus(SALA.CAU, BANDOL.MONSTRES).length) {
+      const caselles = [];
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const x = cau.x + dx, z = cau.z + dz;
+        if (ctx.mapa.esCaminable(x, z)) caselles.push({ x, z });
+      }
+      if (caselles.length) ctx.sales.crear(SALA.CAU, caselles, BANDOL.MONSTRES, { inicialB14: true });
+    }
+    this.fugida = new FugidaPapa(ctx);
+    ctx.serveis.registrar('joc.fugida_papa', this.fugida);
     this.api = new PapaLuna(ctx);
     ctx.serveis.registrar('joc.papa_luna', this.api);
     ctx.serveis.registrar('joc.objectiu', {
@@ -334,6 +362,7 @@ const papaLuna = {
   destruir() {
     if (this._pou && this._pouOriginal) Object.assign(this._pou, this._pouOriginal);
     this.api?.destruir(); this.api = null;
+    this.fugida?.destruir(); this.fugida = null;
   },
 };
 

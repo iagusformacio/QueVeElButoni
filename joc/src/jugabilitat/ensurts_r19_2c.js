@@ -9,7 +9,7 @@ export const INSTANT_BU = DURADA_ESPANT * .42;
 export class EnsurtsR19 {
   constructor(ctx){this.ctx=ctx;this.accions=new Map();this.refredaments=new Map();}
   present(e){return !!e && this.ctx.entitats.get(e.id)===e;}
-  atacantValid(e){return this.present(e) && e.categoria===CATEGORIA.MONSTRE && e.bandol===BANDOL.MONSTRES && e.vida>0 && !e.enMa && !e.dades?.estabornit && !e.dades?.vaga && !e.dades?.dormint && !(e.dades?.atordit>0) && !(e.dades?.atorditFins>this.ctx.estat.temps.sim) && !(e.dades?.feritFins>this.ctx.estat.temps.sim);}
+  atacantValid(e){return this.present(e) && e.categoria===CATEGORIA.MONSTRE && e.bandol===BANDOL.MONSTRES && e.vida>0 && !e.enMa && !e.dades?.estabornit && !e.dades?.vaga && !e.dades?.fugidaPapa && !e.dades?.dormint && !(e.dades?.atordit>0) && !(e.dades?.atorditFins>this.ctx.estat.temps.sim) && !(e.dades?.feritFins>this.ctx.estat.temps.sim);}
   victimaValida(e){return this.present(e) && e.categoria===CATEGORIA.HEROI && e.bandol===BANDOL.HEROIS && e.vida>0 && !e.enMa && !e.dades?.estabornit && !e.dades?.derrotat && !e.dades?.fugint && !e.dades?.alRaco && !e.dades?.portatPer;}
   enAbast(a,v,r){const dist=Math.hypot(a.x-v.x,a.z-v.z);return Number.isFinite(dist) && dist<=r;}
   iniciar(a,v,potencia,{abast=1.55,refredament=.5,especial=null}={}){

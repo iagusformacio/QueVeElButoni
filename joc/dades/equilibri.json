@@ -879,7 +879,9 @@
         3
       ],
       "alcada": 1.25,
-      "radi": 0.32
+      "radi": 0.32,
+      "segonsFugida": 8,
+      "multiplicadorFugida": 1.5
     }
   }
 }

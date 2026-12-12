@@ -1,0 +1,28 @@
+{
+  "model": "src/art/criatures/papa_luna.js",
+  "versio": "30.2.1",
+  "alcada_m": 1.657,
+  "radi_m": 0.4,
+  "caixa_m": {
+    "x": 0.745,
+    "y": 1.657,
+    "z": 0.631
+  },
+  "triangles": 4066,
+  "postures": [
+    0,
+    0.35,
+    0.7,
+    1
+  ],
+  "paleta": {
+    "ivori": "#f2ede2",
+    "granat": "#8f2b26",
+    "or": "#e2ba55",
+    "pell": "#dcb69a",
+    "barba": "#eae4d5",
+    "pedra": "#9c968c",
+    "ulls": "#271d16"
+  },
+  "panells": 9
+}
