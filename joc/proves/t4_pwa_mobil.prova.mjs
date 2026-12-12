@@ -21,7 +21,7 @@ function valors(nom) {
 function fitxer(url) { return resolve(joc, url.replace(/^\.\//, '')); }
 
 test('T4 · la versió PWA i el precache cobrixen codi, dades, vendor i recursos', () => {
-  assert.match(sw, /const VERSIO = 'butoni-v\d+-\d{8}-t1-playtest-complet';/);
+  assert.match(sw, /const VERSIO = 'butoni-v\d+-\d{8}-[a-z0-9-]+';/);
   assert.match(sw, /importScripts\('\.\/precache\.js'\)/);
   assert.match(sw, /BUTONI_PRECACHE_ESTATIC/);
   assert.match(sw, /BUTONI_PRECACHE_RECURSOS/);
@@ -50,6 +50,16 @@ test('T4 · el manifest generat és estable i no conté el seu propi hash', () =
   // canviar VERSIO no força una cadena de regeneracions i el cache canvia de forma neta.
   assert.ok(!valors('BUTONI_PRECACHE_ESTATIC').includes('./sw.js'));
   assert.equal(hashAbans.length, 64);
+});
+
+test('T4 · la qualitat baixa es decidix abans de construir art en una pantalla tàctil', () => {
+  const principal = llegir('src/main.js');
+  const menus = llegir('src/contingut/ui/menus.js');
+  assert.match(principal, /function esPantallaTactil\(\)/);
+  assert.match(principal, /qualitat: qualitatUrl \|\| \(tactil \? qualitatTactil : 'alta'\)/);
+  assert.match(principal, /tactil,\n  qualitatTactil,/);
+  assert.match(menus, /ctx\?\.config\?\.tactil === true/);
+  assert.match(menus, /this\.opcions\.qualitat = ctx\.config\.qualitat/);
 });
 
 test('T4 · cap control tàctil o de salt d’intro baixa del mínim de 44 px', () => {
