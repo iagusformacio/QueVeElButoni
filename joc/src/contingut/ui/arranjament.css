@@ -50,7 +50,8 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
 #ui .fets-hud > .fets-hud-item { flex: 0 0 auto; }
 #ui #fets-hud-recerca, #ui #fets-hud-barra-recerca { display: none !important; }
 
-#fets-objectiu { top: var(--hud-sota) !important; }
+/* La posició vertical la calcula objectiu.js. El text llarg ha de poder-se llegir sencer. */
+#fets-objectiu { white-space: normal !important; overflow: visible !important; text-align: center; }
 #ui .fets-element .fets-atraccio { font-size: 12px !important; }
 #ui .fets-comptador-sala { font-size: 13px !important; }
 
@@ -115,8 +116,12 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   .fets-recerca-hud[data-lloc="dalt"] { top: calc(var(--hud-sota) + 74px) !important; }
   #ui .fets-minimapa { bottom: calc(var(--tactil-alt) + 8px) !important; left: 8px !important; }
   .fets-onada-cares { top: auto !important; bottom: calc(var(--tactil-alt) + 8px) !important; left: 200px !important; right: 8px !important; max-width: none; }
-  #ui .fets-iaia { bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
+  /* La bafarada va a l'esquerra del tutorial; el retrat menut queda fora del minimapa. */
+  #ui .fets-iaia { left: 8px !important; right: auto !important; width: min(15rem, calc(100vw - 160px)) !important; bottom: calc(var(--tactil-alt) + var(--onada-alt) + 24px) !important; }
+  #ui .fets-iaia-retrats { width: 4.5rem !important; height: 4.75rem !important; }
   .fets-tut-objectiu { top: calc(var(--hud-sota) + 122px) !important; right: 8px !important; }
+  /* El mateix botó «Com es juga?» ja és dins de la targeta del tutorial. */
+  #ui:has(.fets-tut-objectiu.visible) .fets-tut-ajuda { display: none; }
   /* El cartell «gira el mòbil» només ix una volta i tapava el tauler: se'n va del mig. */
   #ui .fets-tut-ajuda { right: auto !important; left: 8px !important; bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
 }
