@@ -73,9 +73,13 @@ const CSS = `
      M-05q: ací hi havia bottom: 4.5rem, i eixa línia desfeia l'arranjament de
      M-05n en QUALSEVOL pantalla de dit (tauleta, portàtil tàctil) més ampla
      de 620 px: tornava a posar el botó dins del plànol (72 px de la vora).
-     El cas estret (≤620 px) ja el mana arranjament.css amb !important
-     (left 8, bottom --peu + 150). Ací només cal la diana. */
+     El cas estret (≤620 px) el mana arranjament.css, excepte en apaisat curt:
+     allí la pila vertical del mòbil no cap i el botó va a la vora inferior.
+     Ací només es canvia la posició d'eixa orientació; la diana tàctil es manté. */
   @media (pointer: coarse){#ui .fets-tut-ajuda{min-width:44px;min-height:44px}}
+  @media (orientation: landscape) and (max-height: 520px){
+    #ui .fets-tut.fets-tut-ajuda{right:auto!important;left:8px!important;bottom:8px!important}
+  }
   /* El plànol F2 ocupa esta cantonada: no interceptar el clic a la porta.
      En tancar-lo l'ajuda reapareix sense alterar ni el plànol ni el tutorial. */
   body:has(#minimapa_motor[aria-hidden="false"]) #ui .fets-tut-ajuda{display:none}

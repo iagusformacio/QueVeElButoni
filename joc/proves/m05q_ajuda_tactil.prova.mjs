@@ -50,6 +50,10 @@ const zAjuda = Number((blocAjuda.match(/z-index:\s*(\d+)/) ?? [])[1]);
 const reglaTactil = css.match(/@media \(pointer: coarse\)\{([^}]*\}[^}]*)\}/)?.[0] ?? '';
 const reglaEstreta = arranjament.match(/@media \(max-width: 620px\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
 const ajudaEstreta = reglaEstreta.match(/#ui \.fets-tut-ajuda\s*\{([^}]*)\}/)?.[1] ?? '';
+const reglaApaisada = css.match(/@media \(orientation: landscape\) and \(max-height: 520px\)\{([\s\S]*?)\n  \}/)?.[1] ?? '';
+const ajudaApaisada = reglaApaisada.match(/#ui \.fets-tut\.fets-tut-ajuda\s*\{([^}]*)\}/)?.[1] ?? '';
+const baixApaisada = parseFloat((ajudaApaisada.match(/bottom:\s*(\d+)px/) ?? [])[1]);
+const esquerraApaisada = parseFloat((ajudaApaisada.match(/left:\s*(\d+)px/) ?? [])[1]);
 
 /** El plànol: 48 caselles × escala + 2 × (padding + border). */
 const escala = parseFloat((motor.match(/const ESCALA_PX = (\d+)/) ?? [])[1]);
@@ -80,10 +84,12 @@ const baixEstreta = Number.isFinite(tactilAlt) && Number.isFinite(onadaAlt)
 function caixaAjuda({ ample, alt, tactil = false, estreta = false, ampleBoto = 108, altBoto = 24 }) {
   if (tactil) { ampleBoto = Math.max(ampleBoto, 44); altBoto = Math.max(altBoto, 44); }
   if (estreta) {
-    // arranjament.css (≤620 px) mana amb !important. El `bottom` s'ha resolt
-    // a `baixEstreta` llegint les variables del mateix bloc.
-    const esquerra = parseFloat(ajudaEstreta.match(/left:\s*(\d+)px/)?.[1] ?? '8');
-    return { x0: esquerra, y0: alt - baixEstreta - altBoto, ample: ampleBoto, alt: altBoto };
+    // En apaisat curt mana el remei local del tutorial; en vertical, la pila
+    // del porter definida en arranjament.css.
+    const apaisada = alt <= 520;
+    const esquerra = apaisada ? esquerraApaisada : parseFloat(ajudaEstreta.match(/left:\s*(\d+)px/)?.[1] ?? '8');
+    const baix = apaisada ? baixApaisada : baixEstreta;
+    return { x0: esquerra, y0: alt - baix - altBoto, ample: ampleBoto, alt: altBoto };
   }
   // Si la regla tàctil declarara un `bottom`, guanyaria ella (va després en la cascada).
   const baixTactil = reglaTactil.match(/bottom:\s*([\d.]+)rem/)?.[1];
@@ -107,9 +113,7 @@ const PANTALLES = [
   { nom: 'S1 · 1280×720 ratolí', ample: 1280, alt: 720 },
   { nom: 'S2 · 1280×720 DIT (tauleta apaisada)', ample: 1280, alt: 720, tactil: true },
   { nom: 'S3 · 1024×768 DIT', ample: 1024, alt: 768, tactil: true },
-  // S4 (620×480 **apaisat**) eixix del bucle a posta: la pila vertical del porter
-  // està mesurada per a 412×915 i en apaisat deixa el botó per damunt de la vora.
-  // Ho diu Q10, que és `todo` (limitació coneguda, no meua).
+  { nom: 'S4 · 620×480 apaisat curt', ample: 620, alt: 480, tactil: true, estreta: true },
   { nom: 'S5 · 390×844 mòbil', ample: 390, alt: 844, tactil: true, estreta: true },
   { nom: 'S6 · 1920×1080', ample: 1920, alt: 1080 },
 ];
@@ -203,10 +207,14 @@ test('Q9 · a la pantalla que el porter va mesurar (412×915), el botó no toca 
   assert.ok(boto.y0 >= 0, 'el botó s ix per dalt: ' + descriu(boto));
 });
 
-test('Q10 · (limitació coneguda) en apaisat de 620×480 la pila del porter el trau per dalt',
-  { todo: 'porter ≠ CAIXA: la pila vertical de ≤620px està mesurada per a 412×915' }, () => {
-    const boto = caixaAjuda({ ample: 620, alt: 480, tactil: true, estreta: true });
-    assert.ok(boto.y0 >= 0,
-      'en apaisat el botó queda a y=' + boto.y0.toFixed(0)
-      + ' (bottom resolt ' + baixEstreta + 'px sobre 480px d alt)');
-  });
+test('Q10 · en apaisat de 620×480 el botó queda dins de pantalla i fora del plànol', () => {
+  assert.ok(ajudaApaisada, 'falta la regla específica per a apaisat curt');
+  assert.match(ajudaApaisada, /left:\s*8px\s*!important/);
+  assert.match(ajudaApaisada, /bottom:\s*8px\s*!important/);
+  const boto = caixaAjuda({ ample: 620, alt: 480, tactil: true, estreta: true });
+  const planol = caixaPlanol(620, 480);
+  assert.ok(boto.y0 >= 0 && boto.y0 + boto.alt <= 480,
+    'en apaisat el botó queda a y=' + boto.y0.toFixed(0));
+  assert.equal(toca(boto, planol), false,
+    `botó ${descriu(boto)} · plànol ${descriu(planol)}`);
+});
