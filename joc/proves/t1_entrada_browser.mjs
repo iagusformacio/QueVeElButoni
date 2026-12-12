@@ -27,8 +27,37 @@ try {
       try {
         await page.goto(`${base}/joc/index.html?debug&qualitat=baixa&nivell=${nivell}&jugar&repetir=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
         await page.waitForFunction(() => window.joc?.estat?.nivell?.fase === 'joc', null, { timeout: 90000 });
-        resultat.id = await page.evaluate(() => joc.dades.nivell.id);
-        await page.screenshot({ path: path.join(directori, `${nivell}-${width}x${height}.png`) });
+        // Deixem que els panells tardans apareguen abans de mesurar-los.
+        await page.waitForTimeout(1500);
+        resultat.solapaments = await page.evaluate(({ nivell, width }) => {
+          const rect = (selector) => {
+            const el = document.querySelector(selector);
+            if (!el || getComputedStyle(el).display === 'none') return null;
+            return el.getBoundingClientRect();
+          };
+          const toca = (a, b) => a && b && a.left < b.right && a.right > b.left
+            && a.top < b.bottom && a.bottom > b.top;
+          const trobats = [];
+          const comprovar = (a, b) => { if (toca(rect(a), rect(b))) trobats.push(`${a} / ${b}`); };
+          if (nivell === 'castello' && width === 1280) {
+            comprovar('#fets-objectiu', '#iagus-onada');
+            comprovar('#fets-objectiu', '.fets-onada-cares');
+            comprovar('#fets-objectiu', '.fets-recerca-hud');
+          }
+          if (nivell === 'morella' && width === 412) {
+            comprovar('.fets-tut-objectiu', '.fets-iaia-bafarada');
+            comprovar('.fets-tut-ajuda', '.fets-minimapa');
+          }
+          return trobats;
+        }, { nivell, width });
+        for (const parella of resultat.solapaments) errors.push(`solapament: ${parella}`);
+        resultat.id = await page.evaluate(() => {
+          // La captura és de l'entrada, no una simulació de la partida. Aturar
+          // el render evita saturar SwiftShader en les quinze captures seguides.
+          joc.bucle.aturar();
+          return joc.dades.nivell.id;
+        });
+        await page.screenshot({ path: path.join(directori, `${nivell}-${width}x${height}.png`), timeout: 60000, animations: 'disabled' });
       } catch (e) { errors.push(`entrada: ${e.message}`); }
       resultats.push(resultat);
       console.log(JSON.stringify(resultat));
