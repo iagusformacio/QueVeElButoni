@@ -287,7 +287,8 @@ export class CuaTargetes {
 
   /** Tanca sense marcar res de nou (fi de partida). */
   _tancarForçat() {
-    if (!this._oberta) return;
+    // També es buida una cua encara no oberta: JOC_FI pot arribar entre
+    // `demanar()` i el tick que obri la targeta.
     this._oberta = null;
     this._cua = [];
     this._planificat = false;
