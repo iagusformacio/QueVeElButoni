@@ -1,5 +1,5 @@
 {
-  "_comentari": "B14 · Peníscola, l’Ermitana. Patró B13: 32×32, Perola i Pou 3×3, porta al sud, tres onades 4/7/9 (T2, calibrades amb 200 llavors × 3 perfils). Castell fictici inspirat en la vila; cap afirmació històrica sobre el Papa Luna.",
+  "_comentari": "B14 · Peníscola, l’Ermitana. Patró B13: 32×32, Perola i Pou 3×3, porta al sud, tres onades 4/7/19 (T2, fugida als 90 s de l’última onada). Castell fictici inspirat en la vila; cap afirmació històrica sobre el Papa Luna.",
   "id": "peniscola",
   "num": 1,
   "nom": "nivell.peniscola.nom",
@@ -180,8 +180,8 @@
     }
   ],
   "inici": {
-    "caramels": 2400,
-    "caramelsInicials": 3000,
+    "caramels": 2450,
+    "caramelsInicials": 3050,
     "por": 240,
     "butonis": 5
   },
@@ -276,7 +276,7 @@
       "herois": [
         {
           "tipus": "xiquet_fantasma",
-          "quantitat": 4
+          "quantitat": 14
         },
         {
           "tipus": "xiquet_carabassa",

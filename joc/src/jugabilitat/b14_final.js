@@ -78,6 +78,7 @@ export class B14Final {
     this._combat = ctx.serveis.obtenir('joc.combat');
     this._originalDerrotaPerola = this._combat?._derrotaPerola;
     this._onadesVistes = new Set();
+    this._iniciUltimaOnada = null;
     this._neteja = 0;
     this._pendent = false;
     this._tocPerola = false;
@@ -134,6 +135,8 @@ export class B14Final {
     ctx.acabar = this._acabarWrapper;
     this._offs.push(ctx.bus.on(EV.ONADA_INICI, ({ num }) => {
       this._onadesVistes.add(n(num)); this._neteja = 0;
+      if (n(num) === n(ctx.dades.nivell?.victoria?.onades, 3))
+        this._iniciUltimaOnada = n(ctx.estat.temps.sim);
     }));
     this._offs.push(ctx.bus.on(EV.ALERTA, (d) => {
       if (d?.tipus === 'perola') this._tocPerola = true;
@@ -143,7 +146,7 @@ export class B14Final {
   }
 
   _reiniciar() {
-    this._onadesVistes.clear(); this._neteja = 0; this._pendent = false;
+    this._onadesVistes.clear(); this._iniciUltimaOnada = null; this._neteja = 0; this._pendent = false;
     this._tocPerola = false; this._caramelsEixits = 0; this._acabat = false;
     this._zeroPerRobatori = false; this._potVictoriaCalculada = false;
     this._inicial = this._caramelsInicials();
@@ -204,7 +207,8 @@ export class B14Final {
     const { ctx } = this;
     if (ctx.estat.nivell.fase !== FASE.JOC || this._acabat) return false;
     if (resultat === 'derrota') {
-      if (this.saldo > 0 || this.potRecuperar() || !this._zeroPerRobatori) {
+      if (this.saldo > 0 || (info.motiu !== 'saldo_retirada'
+        && (this.potRecuperar() || !this._zeroPerRobatori))) {
         this._pendent = this.saldo <= 0 && this.potRecuperar(); return false;
       }
     } else if (resultat === 'victoria') {
@@ -239,13 +243,39 @@ export class B14Final {
     return this._originalAcabar(resultat, dades);
   }
 
+  /** Als 90 s de l'inici de l'última onada, retirada sense premi de combat.
+   * Inclou els entrants tardans de la cua. Un termini de 30 s evita que una
+   * ruta impossible, un Racó o un transport bloquegen el final indefinidament.
+   */
+  _retirarInvasors() {
+    const { ctx } = this;
+    if (this._iniciUltimaOnada === null
+      || n(ctx.estat.temps.sim) - this._iniciUltimaOnada < 90 - 1e-8) return;
+    const herois = ctx.serveis.obtenir('joc.herois');
+    for (const h of ctx.entitats.perCategoria(CATEGORIA.HEROI)) {
+      if (h.vida > 0 && !h.dades?.fugidaPeniscola) herois?.retirarAlCau(h);
+      if (h.dades?.fugidaPeniscola && n(ctx.estat.temps.sim) >= n(h.dades.fugintFins, Infinity)) {
+        ctx.bus.emit(EV.FX, { tipus: 'fum', x: h.x, y: 0.3, z: h.z });
+        ctx.entitats.eliminar(h.id);
+      }
+    }
+  }
+
   /** Es crida després de tots els mòduls de jugabilitat (ordre de la llista). */
   tick(dt) {
     const { ctx } = this;
-    if (this._acabat || ctx.estat.nivell.fase !== FASE.JOC) return;
+    if (this._acabat || ctx.estat.nivell.fase !== FASE.JOC || ctx.estat.temps.pausat) return;
+    this._retirarInvasors();
     // Marques de toc de Perola que el combat deixa en els xiquets.
     if (ctx.entitats.perCategoria(CATEGORIA.HEROI).some((h) => h.dades?.atacantPerola)) this._tocPerola = true;
     if (this.saldo <= 0) {
+      // Si ja no hi ha invasors, donar 30 s addicionals per recuperar càrregues;
+      // altrament una despesa a zero o una càrrega encallada no tindria final.
+      if (this._iniciUltimaOnada !== null && this._totesOnadesNetes()
+        && n(ctx.estat.temps.sim) - this._iniciUltimaOnada >= 150 - 1e-8) {
+        this._acabar('derrota', { motiu: 'saldo_retirada' });
+        return;
+      }
       if (this.potRecuperar()) { this._pendent = true; this._neteja = 0; return; }
       this._pendent = false;
       // Gastar fins a zero no activa derrota. Es pot recuperar cavant/recollint;

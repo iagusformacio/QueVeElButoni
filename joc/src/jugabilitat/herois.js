@@ -248,7 +248,7 @@ export class Herois {
     // Si una casella es tanca després de calcular la fugida, el xiquet no
     // intenta cavar-la ni un tick: abandona la ruta i busca una alternativa.
     const seguent = c.nodes[c.i];
-    if (ent.dades.fugidaPerValentia && !ctx.mapa.esCaminable(seguent.x, seguent.z)) {
+    if ((ent.dades.fugidaPerValentia || ent.dades.fugidaPeniscola) && !ctx.mapa.esCaminable(seguent.x, seguent.z)) {
       ctx.serveis.obtenir('joc.camins')?.cancelar(ent);
       ent.dades.reintentFugida = 0;
       return 'bloquejat';
@@ -298,7 +298,7 @@ export class Herois {
       if (nova <= n(this.cfg.distanciaCasella, 0.7)) return 'arribat';
       d.ultimaPeticio = -Infinity; // camí parcial: torna a demanar de seguida
     }
-    if (fugint && d.fugidaPerValentia) {
+    if (fugint && (d.fugidaPerValentia || d.fugidaPeniscola)) {
       // Una ruta estricta permet allunyar-se temporalment de la porta per
       // envoltar parets. El greedy anterior només acceptava passos més propers.
       // El reintent usa dt, no el rellotge nocturn que el tutorial pot congelar.
@@ -455,6 +455,23 @@ export class Herois {
     return !!d.fugint;
   }
 
+  /** Retirada de final d'onada B14: no és una derrota per valentia ni dona Por. */
+  retirarAlCau(ent) {
+    if (!ent || this.ctx.entitats.get(ent.id) !== ent || ent.vida <= 0
+      || ent.dades?.fugidaPeniscola) return false;
+    const d = ent.dades;
+    // També redirigim qui ja fugia: no perdre la càrrega robada.
+    this._deixarCarrega(ent);
+    if (!d.fugint) this._fugir(ent);
+    this.ctx.serveis.obtenir('joc.camins')?.cancelar(ent);
+    d.fugint = true;
+    d.fugidaPerValentia = false;
+    d.fugidaPeniscola = true;
+    d.reintentFugida = 0;
+    d.fugintFins = n(this.ctx.estat.temps.sim) + 30;
+    return true;
+  }
+
   /** Espantar un invasor (esglai de la Bubota, bufada…). */
   espantar(ent, segons, generarPor = true) {
     if (!this.esActiu(ent)) return false;
@@ -502,13 +519,13 @@ export class Herois {
       if (d.estabornit || d.alRaco || d.portatPer) { ent.anim = ANIM.ESTABORNIT; continue; }
       // La fugida definitiva per valentia no pot quedar immobilitzada per
       // efectes antics o tardans; la resta conserva la prioritat anterior.
-      if (!(d.fugint && d.fugidaPerValentia)) {
+      if (!(d.fugint && (d.fugidaPerValentia || d.fugidaPeniscola))) {
         if (n(d.feritFins) > ara) { ent.anim = ANIM.FERIT; continue; }
         if (n(d.atorditFins) > ara) { ent.anim = ANIM.ATORDIT; continue; }
       }
       d.atacantPerola = false;
       if (d.fugint) {
-        const porta = this.porta();
+        const porta = d.fugidaPeniscola ? (ctx.dades.nivell.cau ?? this.porta()) : this.porta();
         const res = this._moure(ent, porta, dt);
         ent.anim = XIQUETS.includes(ent.tipus) ? ANIM.PLORAR : ANIM.FUGIR;
         const prop = Math.hypot(n(ent.x) - n(porta.x) - 0.5, n(ent.z) - n(porta.z) - 0.5);
@@ -522,8 +539,9 @@ export class Herois {
         const aPorta = d.fugidaPerValentia
           ? ctx.mapa.esCaminable(porta.x, porta.z) && propPorta
           : propPorta;
-        const fugidaAntigaEsgotada = !d.fugidaPerValentia
-          && (ara > n(d.fugintFins, Infinity) || n(d.fugintEncallat) > 4);
+        const fugidaAntigaEsgotada = !d.fugidaPerValentia && (d.fugidaPeniscola
+          ? n(ctx.estat.temps.sim) >= n(d.fugintFins, Infinity)
+          : ara > n(d.fugintFins, Infinity) || n(d.fugintEncallat) > 4);
         if (aPorta || fugidaAntigaEsgotada) {
           // Compatibilitat amb els finals existents; només al pas real per la porta.
           if (d.fugidaPerValentia && ent.tipus === HEROI.FALLERA && aPorta)
