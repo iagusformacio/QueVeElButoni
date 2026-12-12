@@ -166,3 +166,42 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   min-width: 0 !important;
 }
 #ui .fets-contingut { max-width: 100%; box-sizing: border-box; }
+/* R23: l'ajuda no ha de passar per damunt del retrat de la Iaia.
+   A l'escriptori queda a l'esquerra, per damunt del minimapa; el mòbil
+   conserva la seua posició pròpia i les vores segures. */
+@media (min-width: 621px) {
+  #ui .fets-tut-ajuda {
+    left: max(8px, var(--marge-segur-esq, 0px)) !important;
+    right: auto !important;
+    bottom: 16rem !important;
+  }
+}
+
+/* La compra no es talla al costat dret: embolica els elements i, si no
+   caben en pantalles menudes, permet desplaçar-los verticalment. */
+#ui .fets-panell { min-width: 0 !important; }
+#ui .fets-contingut {
+  min-width: 0 !important;
+  flex-wrap: wrap !important;
+  max-height: min(30vh, 160px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+#ui .fets-contingut .fets-element {
+  max-width: 100%;
+  height: auto;
+  min-height: 31px;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+#ui .fets-contingut .fets-atraccio { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 620px) and (min-height: 501px) {
+  /* També deixem lliure el minimapa, situat a l'esquerra en mòbil. */
+  #ui .fets-tut-ajuda { bottom: min(calc(var(--tactil-alt) + 158px), calc(100vh - 52px)) !important; }
+}
+
+@media (pointer: coarse) {
+  #ui .fets-contingut .fets-element { min-height: 44px; }
+}

@@ -89,7 +89,7 @@ prova('els set passos diuen el que ha de dir la Iaia', () => {
   cert(/Cava/.test(DIU.cavar), 'el pas 1 ha de dir «cava»');
   cert(/Forn de Bunyols/.test(DIU.forn), 'el pas 3 ha de nomenar el Forn de Bunyols');
   cert(/caramels/i.test(DIU.diners) && /Por/.test(DIU.diners), 'el pas 5 ha de dir caramels i Por');
-  cert(/21:00/.test(DIU.defensa), 'el pas 7 ha de dir l\'hora');
+  cert(/20:10/.test(DIU.defensa), 'el pas 7 ha de dir l\'hora');
 });
 
 /* ── 2. el rellotge ─────────────────────────────────────────────────── */
