@@ -50,7 +50,8 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
 #ui .fets-hud > .fets-hud-item { flex: 0 0 auto; }
 #ui #fets-hud-recerca, #ui #fets-hud-barra-recerca { display: none !important; }
 
-#fets-objectiu { top: var(--hud-sota) !important; }
+/* La posició vertical la calcula objectiu.js. El text llarg ha de poder-se llegir sencer. */
+#fets-objectiu { white-space: normal !important; overflow: visible !important; text-align: center; }
 #ui .fets-element .fets-atraccio { font-size: 12px !important; }
 #ui .fets-comptador-sala { font-size: 13px !important; }
 
