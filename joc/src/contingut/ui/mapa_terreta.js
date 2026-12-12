@@ -63,6 +63,39 @@ export const ESTAT_POBLE = Object.freeze({
 
 const ES_OBERT = new Set([ESTAT_POBLE.OBERT, ESTAT_POBLE.GUANYAT]);
 
+/**
+ * L’índex de campanya és la font de veritat de l’orde, el fitxer i els
+ * desbloquejos, però no repetix les coordenades de la il·lustració. Sense esta
+ * capa, tots els nivells de `dades/nivells/index.json` cauen al 50 %, 50 % i
+ * l’últim botó bloquejat tapa el primer que sí que es pot triar.
+ */
+const REFERENCIA_VISUAL = new Map(POBLES.map((p) => [p.id, p]));
+
+/**
+ * Completa només la presentació que l’índex no necessita guardar: posició i
+ * subtítol. Un punt central continua sent el recurs segur per a un poble nou
+ * que encara no tinga il·lustració registrada.
+ * @param {object} poble
+ * @returns {{x:number,y:number,nom:string,subtitol:string,monstre:string|null}}
+ */
+function presentacioPoble(poble = {}) {
+  const referencia = REFERENCIA_VISUAL.get(poble.id) ?? null;
+  const brut = typeof poble.nom === 'string' && poble.nom.trim()
+    ? poble.nom.trim()
+    : (referencia?.nom ?? String(poble.id ?? ''));
+  const subtitolExplicit = typeof poble.subtitol === 'string' ? poble.subtitol.trim() : '';
+  // L’índex actual escriu «Morella · el Sexenni» en una sola propietat; el
+  // mapa el separa perquè el nom i el subtítol conserven jerarquia visual.
+  const tall = !subtitolExplicit ? brut.match(/^(.+?)\s+·\s+(.+)$/) : null;
+  return {
+    x: Number.isFinite(poble.x) ? poble.x : (referencia?.x ?? 50),
+    y: Number.isFinite(poble.y) ? poble.y : (referencia?.y ?? 50),
+    nom: tall?.[1] ?? brut,
+    subtitol: subtitolExplicit || tall?.[2] || referencia?.subtitol || '',
+    monstre: poble.monstre ?? referencia?.monstre ?? null,
+  };
+}
+
 /* ─────────────────────────── dades, sense DOM ─────────────────────────── */
 
 /** Llista de textos de reserva: si `textos_va.json` encara no té la clau, mai no ix una clau crua. */
@@ -132,14 +165,15 @@ export function nodesMapa({ pobles = POBLES, progres } = {}) {
     else if (n.ocult && !obert) estat = ESTAT_POBLE.OCULT;
     else if (obert) estat = ESTAT_POBLE.OBERT;
     else estat = ESTAT_POBLE.BLOQUEJAT;
+    const visual = presentacioPoble(n);
     return {
       id: n.id,
       num: Number.isInteger(n.num) ? n.num : i,
-      nom: estat === ESTAT_POBLE.OCULT ? '?' : (n.nom ?? n.id),
-      subtitol: estat === ESTAT_POBLE.OCULT ? '' : (n.subtitol ?? ''),
-      x: Number.isFinite(n.x) ? n.x : 50,
-      y: Number.isFinite(n.y) ? n.y : 50,
-      monstre: n.monstre ?? null,
+      nom: estat === ESTAT_POBLE.OCULT ? '?' : visual.nom,
+      subtitol: estat === ESTAT_POBLE.OCULT ? '' : visual.subtitol,
+      x: visual.x,
+      y: visual.y,
+      monstre: visual.monstre,
       ajudant: n.ajudant ?? null,
       estrelles: guanyat ? (p.estrelles[n.id] ?? 0) : 0,
       ocult: n.ocult === true,

@@ -129,6 +129,26 @@ test('B11 · partida nova: Morella oberta, la resta tancada i el «?» amagat', 
   assert.equal(pobleActual(nodes).id, 'morella');
 });
 
+test('B11 · l’índex real de campanya conserva punts separats i subtítols al mapa', () => {
+  // `dades/nivells/index.json` descriu la progressió, no la làmina. No pot
+  // fer que quatre botons caiguen tots a 50 %, 50 % i el bloquejat tape Morella.
+  const index = [
+    { id: 'morella', nom: 'Morella · el Sexenni', ordre: 0 },
+    { id: 'peniscola', nom: "Peníscola · l'Ermitana", ordre: 1 },
+    { id: 'castello', nom: 'Castelló · la Magdalena', ordre: 2 },
+    { id: 'vilareal', nom: 'Vila-real · nit de Reis', ordre: 3 },
+  ];
+  const nodes = nodesMapa({ pobles: index, progres: null });
+  assert.equal(nodes.find((n) => n.id === 'morella').nom, 'Morella');
+  assert.equal(nodes.find((n) => n.id === 'morella').subtitol, 'el Sexenni');
+  assert.deepEqual(
+    nodes.map(({ x, y }) => [x, y]),
+    POBLES.slice(0, 4).map(({ x, y }) => [x, y]),
+    'cada poble del catàleg ha de conservar la seua posició pintada',
+  );
+  assert.equal(new Set(nodes.map((n) => `${n.x},${n.y}`)).size, 4, 'els punts no se solapen');
+});
+
 test('B11 · guanyar Morella obri Peníscola i només Peníscola', () => {
   const nodes = nodesMapa({ progres: { guanyats: ['morella'] } });
   assert.equal(estatDe(nodes, 'morella'), ESTAT_POBLE.GUANYAT);
