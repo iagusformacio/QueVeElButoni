@@ -853,6 +853,7 @@
     },
     "b14": {
       "segonsNeteja": 2,
+      "segonsFugidaUltimaOnada": 90,
       "estrelles": {
         "guanyar": 1,
         "fraccioDues": 0.5,

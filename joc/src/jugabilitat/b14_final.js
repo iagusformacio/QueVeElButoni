@@ -28,6 +28,9 @@ export function configuracioB14(ctx) {
     ? minimNivell : n(c.caramelsMinimVictoria, 1);
   return {
     segonsNeteja: Math.max(0, n(c.segonsNeteja, 2)),
+    // Després de l'última onada la plaça no pot quedar bloquejada per sempre:
+    // els invasors que encara són al mapa es retiren cap al Cau sense dany.
+    segonsFugidaUltimaOnada: Math.max(0, n(c.segonsFugidaUltimaOnada, 90)),
     caramelsMinim: Math.max(1, Math.ceil(caramelsMinim)),
 
     fraccioDues: n(c.estrelles?.fraccioDues, 0.5),
@@ -79,6 +82,9 @@ export class B14Final {
     this._originalDerrotaPerola = this._combat?._derrotaPerola;
     this._onadesVistes = new Set();
     this._neteja = 0;
+    this._segonsDespresUltimaOnada = null;
+    this._fugidaUltimaOnada = false;
+    this._invasorsFugitsCapAlCau = 0;
     this._pendent = false;
     this._tocPerola = false;
     this._caramelsEixits = 0;
@@ -133,7 +139,13 @@ export class B14Final {
     this._acabarWrapper = (resultat, info = {}) => this._acabar(resultat, info);
     ctx.acabar = this._acabarWrapper;
     this._offs.push(ctx.bus.on(EV.ONADA_INICI, ({ num }) => {
-      this._onadesVistes.add(n(num)); this._neteja = 0;
+      const onada = n(num);
+      this._onadesVistes.add(onada); this._neteja = 0;
+      if (onada >= this._totalOnades()) {
+        this._segonsDespresUltimaOnada = 0;
+        this._fugidaUltimaOnada = false;
+        this._invasorsFugitsCapAlCau = 0;
+      }
     }));
     this._offs.push(ctx.bus.on(EV.ALERTA, (d) => {
       if (d?.tipus === 'perola') this._tocPerola = true;
@@ -144,6 +156,8 @@ export class B14Final {
 
   _reiniciar() {
     this._onadesVistes.clear(); this._neteja = 0; this._pendent = false;
+    this._segonsDespresUltimaOnada = null;
+    this._fugidaUltimaOnada = false; this._invasorsFugitsCapAlCau = 0;
     this._tocPerola = false; this._caramelsEixits = 0; this._acabat = false;
     this._zeroPerRobatori = false; this._potVictoriaCalculada = false;
     this._inicial = this._caramelsInicials();
@@ -168,8 +182,30 @@ export class B14Final {
       || pilesAccessibles(this.ctx).length > 0;
   }
 
+  _totalOnades() { return n(this.ctx.dades.nivell?.victoria?.onades, 3); }
+
+  /**
+   * Al cap de 90 s de l'última onada, qui encara siga al mapa torna al Cau.
+   * La retirada no toca vida ni Por i es resol amb el mateix camí que usa un
+   * invasor normal; quan arriba, ix de la llista i la victòria la compta com
+   * una onada neta ordinària.
+   */
+  _actualitzarFugidaUltimaOnada(dt) {
+    if (this._fugidaUltimaOnada || this._segonsDespresUltimaOnada === null) return;
+    this._segonsDespresUltimaOnada += Math.max(0, n(dt));
+    if (this._segonsDespresUltimaOnada + 1e-8 < this.cfg.segonsFugidaUltimaOnada) return;
+    this._fugidaUltimaOnada = true;
+    const herois = this.ctx.serveis.obtenir('joc.herois');
+    let retirats = 0;
+    for (const ent of this.ctx.entitats.perCategoria(CATEGORIA.HEROI)) {
+      if (herois?.fugirCapAlCau?.(ent)) retirats++;
+    }
+    this._invasorsFugitsCapAlCau = retirats;
+    this.ctx.log?.('b14_final', 'retirada última onada', retirats);
+  }
+
   _totesOnadesNetes() {
-    const total = n(this.ctx.dades.nivell?.victoria?.onades, 3);
+    const total = this._totalOnades();
     if (this._onadesVistes.size < total) return false;
     const onades = this.ctx.serveis.obtenir('joc.onades');
     if (n(onades?.estat?.().pendents) > 0) return false;
@@ -245,6 +281,7 @@ export class B14Final {
     if (this._acabat || ctx.estat.nivell.fase !== FASE.JOC) return;
     // Marques de toc de Perola que el combat deixa en els xiquets.
     if (ctx.entitats.perCategoria(CATEGORIA.HEROI).some((h) => h.dades?.atacantPerola)) this._tocPerola = true;
+    this._actualitzarFugidaUltimaOnada(dt);
     if (this.saldo <= 0) {
       if (this.potRecuperar()) { this._pendent = true; this._neteja = 0; return; }
       this._pendent = false;
@@ -271,6 +308,9 @@ export class B14Final {
       pilesAccessibles: pilesAccessibles(this.ctx).length,
       pendent: this._pendent, tocPerola: this._tocPerola,
       caramelsEixits: this._caramelsEixits, neteja: this._neteja,
+      segonsDespresUltimaOnada: this._segonsDespresUltimaOnada,
+      fugidaUltimaOnada: this._fugidaUltimaOnada,
+      invasorsFugitsCapAlCau: this._invasorsFugitsCapAlCau,
       estrelles: this.ctx.estat.flags?.['b14.estrelles'] ?? 0,
     };
   }
