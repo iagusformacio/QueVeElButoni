@@ -94,6 +94,12 @@ async function arrencar() {
     }
   } catch { /* sense índex: el joc antic continua jugable */ }
   const ctx = crearContext(dades, config);
+  // crearContext només copia equilibri/nivell/textos/bestiari: sense açò el menú
+  // no veu la campanya i el botó «Tria un poble» no apareix mai.
+  if (dades.campanya) {
+    ctx.dades.campanya = dades.campanya;
+    ctx.dades.progresCampanya = dades.progresCampanya;
+  }
 
   if (config.debug && params.has('caramels')) {
     ctx.estat.recursos.caramelsMax = Math.max(ctx.estat.recursos.caramelsMax, Number(params.get('caramels')));
