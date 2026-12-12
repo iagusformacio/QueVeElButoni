@@ -118,3 +118,11 @@ abans de tindre xifres oficials per als quatre pobles.
 Opcions (el punt mort afecta el 40 % de les partides passives) per a ELENA (`jugabilitat/`) i Claude (contracte):
 (a) temps màxim de persecució abans d'anar a la Perola; (b) què passa si la Perola arriba a 0
 amb invasors vius (a Peníscola no és derrota); (c) velocitat de fugida dels butonis.
+
+## Ronda 23:40 · Targeta «Ha arribat pel Pou» i retocs de CSS
+
+- **Retrats i Iaia pintats.** La targeta pinta els WebP de `recursos/` (`retrat_<tipus>.webp`, `iaia_explicant.webp`). Abans sempre mostrava SVG perquè el mòdul no passava la ruta. Es van retirar els SVG de reserva: si un fitxer no carrega, la caixa queda buida.
+- **Iaia sempre explicant** a la targeta, com ha demanat la persona. La taula `EXPRESSIO` (sorpresa/preocupada per tipus) queda sense ús; es reactiva canviant `IAIA_CARD`.
+- **Art:** cap imatge generada. Tots els WebP de retrat i de Iaia són de `main` i pesen menys de 500 KB (el més gran, 340 KB).
+- **CSS (`arranjament.css`, regles petites):** en mòbil, la pastilla «Vendre» va sota el contingut i no tapa «Criatures». En apaisat i escriptori, el botó «? com es juga» es mou a l'esquerra del retrat de la Iaia. Mesurat amb Chromium a 9 mides de pantalla.
+- **Pendent, no tocat:** la línia d'informació del panell de compra («… atrau una Bubota · 1 casella») encara es talla a 360 px.
