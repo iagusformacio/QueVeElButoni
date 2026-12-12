@@ -68,6 +68,7 @@ const CSS = `
   color:#f3ead9;background:rgba(12,16,22,.62);border:1px solid rgba(243,234,217,.28);
   backdrop-filter:blur(3px)}
 #intro_b17 .ib_salta:hover{background:rgba(28,34,44,.85)}
+@media (pointer:coarse){#intro_b17 .ib_salta{min-width:44px;min-height:44px}}
 #intro_b17 .ib_veu{position:absolute;right:clamp(14px,3vw,32px);bottom:14px;font-size:12px;opacity:.5}
 `;
 

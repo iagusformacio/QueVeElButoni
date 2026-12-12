@@ -169,6 +169,7 @@ export function crearIntro(ctx, { escenaCtl = null, cameraCtl = null } = {}) {
     border-radius:999px;padding:9px 16px;font:600 13px/1 'Trebuchet MS',system-ui,sans-serif;
     letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(3px)}
   #intro_v13 .iv-saltar:hover{background:rgba(58,32,80,.9);border-color:#ffb060;color:#fff}
+  @media (pointer:coarse){#intro_v13 .iv-saltar{min-width:44px;min-height:44px}}
   #intro_v13 .iv-barrabuida{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.08)}
   #intro_v13 .iv-progres{height:100%;width:0;background:linear-gradient(90deg,#ffb060,#ff7a45);box-shadow:0 0 10px #ff9a55}
   /* Damunt de tot (la barra del joc és a 100 i les pantalles del contingut a 80):
