@@ -97,6 +97,29 @@ export class Pou {
     return millor;
   }
 
+  /** B16: un cabdill declarat pel nivell entra pel portal, però mai és candidat del Pou. */
+  arribarCabdill(tipus) {
+    const { ctx } = this;
+    if (ctx.dades.nivell?.cabdill_pendent !== tipus || this._cabdillArribat) return null;
+    const st = ctx.dades.equilibri.monstres?.[tipus];
+    if (!st) return null;
+    const pou = ctx.sales.perTipus(SALA.POU, BANDOL.MONSTRES)[0] ?? ctx.sales.perTipus(SALA.POU)[0];
+    const lloc = pou ? this._llocEixida(pou) : null;
+    const p = lloc ?? ctx.dades.nivell?.perola ?? { x: 16, z: 17 };
+    const ent = ctx.entitats.crear(tipus, {
+      x: p.x + 0.5, z: p.z + 0.5, vida: st.vida, vidaMax: st.vida,
+      nivell: 1, anim: ANIM.REPOS, variant: ctx.atzar.enter(0, 2), escala: 1,
+    });
+    if (!ent) return null;
+    this._cabdillArribat = true;
+    ctx.serveis.obtenir('joc.necessitats')?.inicialitzar(ent);
+    this._eixirFxSo(ent, p.x, p.z);
+    ctx.bus.emit(EV.CRIATURA_ARRIBA, { id: ent.id, tipus, primera: true });
+    ctx.bus.emit(EV.MUSICA, { pista: 'entrada_mora' });
+    ctx.bus.emit(EV.FX, { tipus: 'notes_musica', x: ent.x, y: 1, z: ent.z });
+    return ent;
+  }
+
   /** Fa eixir un monstre del Pou. Torna l'entitat o null. */
   arribar(tipus, forcar = false) {
     const { ctx } = this;

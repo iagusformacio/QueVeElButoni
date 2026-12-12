@@ -7,10 +7,16 @@ import {DURADA_ESPANT} from '../art/criatures/espant.js';
 import {reduirValentia} from './valentia.js';
 export const INSTANT_BU = DURADA_ESPANT * .42;
 export class EnsurtsR19 {
-  constructor(ctx){this.ctx=ctx;this.accions=new Map();this.refredaments=new Map();}
+  constructor(ctx){this.ctx=ctx;this.accions=new Map();this.refredaments=new Map();this._idBU=0;}
   present(e){return !!e && this.ctx.entitats.get(e.id)===e;}
   atacantValid(e){return this.present(e) && e.categoria===CATEGORIA.MONSTRE && e.bandol===BANDOL.MONSTRES && e.vida>0 && !e.enMa && !e.dades?.estabornit && !e.dades?.vaga && !e.dades?.dormint && !(e.dades?.atordit>0) && !(e.dades?.atorditFins>this.ctx.estat.temps.sim) && !(e.dades?.feritFins>this.ctx.estat.temps.sim);}
-  victimaValida(e){return this.present(e) && e.categoria===CATEGORIA.HEROI && e.bandol===BANDOL.HEROIS && e.vida>0 && !e.enMa && !e.dades?.estabornit && !e.dades?.derrotat && !e.dades?.fugint && !e.dades?.alRaco && !e.dades?.portatPer;}
+  victimaValida(e){
+    if (!this.present(e) || e.vida<=0 || e.enMa || e.dades?.estabornit || e.dades?.derrotat || e.dades?.fugint || e.dades?.alRaco || e.dades?.portatPer) return false;
+    if (e.categoria===CATEGORIA.HEROI && e.bandol===BANDOL.HEROIS) return true;
+    const b16=this.ctx.serveis.obtenir('joc.b16');
+    return !!b16?.actiu && e.tipus==='tombatossals' && b16.potImpactar(e)
+      && b16.actorsNivell.includes(e) && e.dades?.estat==='dret';
+  }
   enAbast(a,v,r){const dist=Math.hypot(a.x-v.x,a.z-v.z);return Number.isFinite(dist) && dist<=r;}
   iniciar(a,v,potencia,{abast=1.55,refredament=.5,especial=null}={}){
     const {ctx}=this;
@@ -20,7 +26,8 @@ export class EnsurtsR19 {
       || typeof ctx.serveis.obtenir('joc.herois')?.fugirPerPor !== 'function')return false;
     // El Butoni només espanta la Bruixeta sense parar la faena ni canviar animació.
     if(a.tipus===MONSTRE.BUTONI){
-      if(v.tipus!==HEROI.BRUIXETA || abast>1.55)return false;
+      const gegantBU = v.tipus==='tombatossals' && this.ctx.serveis.obtenir('joc.b16')?.actiu;
+      if((v.tipus!==HEROI.BRUIXETA && !gegantBU) || abast>1.55)return false;
       const r=this.aplicar(a,v,potencia);
       if(!r)return false;
       this.refredaments.set(a.id,Math.max(.1,refredament));
@@ -34,6 +41,12 @@ export class EnsurtsR19 {
   aplicar(a,v,potencia,{emetre=true}={}){
     const {ctx}=this;
     if(!this.atacantValid(a)||!this.victimaValida(v))return null;
+    if(v.tipus==='tombatossals' && v.categoria===CATEGORIA.DECORAT){
+      const id=`bu:${a.id}:${v.id}:${++this._idBU}`;
+      const r=ctx.serveis.obtenir('joc.tombatossals')?.aplicarImpacte(v,{id,potencia,deCriatura:true}) ?? null;
+      if(r?.aplicat && emetre){ctx.bus.emit(EV.SO,{nom:'esglai',x:a.x,z:a.z});ctx.bus.emit(EV.FX,{tipus:'esglai',x:v.x,y:.7,z:v.z});}
+      return r;
+    }
     const r=reduirValentia(v,ctx.dades.equilibri,potencia,a.tipus);
     if(!r||r.quantitat<=0)return null;
     // El progrés de l'atacant es conserva, sense que cap invasor perda vida.

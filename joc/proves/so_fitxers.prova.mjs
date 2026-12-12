@@ -37,13 +37,17 @@ test('els cinc MP3 existeixen al paquet i es poden resoldre amb URL relativa', (
   }
 });
 
-test('el service worker precacheja els àudios, els guions i la versió h7b', () => {
+test('el service worker precacheja els àudios, els guions B16 i la versió actual', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /butoni-v1-20261102-h7b/);
+  assert.match(sw, /butoni-v1-20261212-b16/);
   for (const fitxer of Object.values(PISTES_MP3)) {
     assert.ok(sw.includes(`./recursos/so/musica/${fitxer}`), `${fitxer} no és a ESSENCIALS`);
   }
-  for (const fitxer of ['intro_nivells.json', 'textos_intro.json']) {
+  for (const fitxer of ['intro_nivells.json', 'textos_intro.json', 'nivells/index.json',
+    'nivells/castello.json', 'nivells/vilareal.json']) {
     assert.ok(sw.includes(`./dades/${fitxer}`), `${fitxer} no és a ESSENCIALS`);
+  }
+  for (const m of ['b16.js', 'campanya.js', 'campanya_connexio.js']) {
+    assert.ok(sw.includes(`./src/jugabilitat/${m}`), `${m} no és a ESSENCIALS`);
   }
 });

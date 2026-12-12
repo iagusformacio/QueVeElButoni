@@ -157,9 +157,9 @@ test('muntada i desmuntada del mòdul: el mapa torna a quedar-se com estava', as
   assert.equal(mapa.default.opcions.enTriar, abans);
 });
 
-test('al navegar no es mengen els paràmetres de depuració (?debug, ?caramels)', async () => {
+test('al navegar es conserven debug/caramels, però s’ix del mode mapa', async () => {
   const { rutaAmbNivell } = await import('../src/contingut/ui/mapa_porta.js');
-  const loc = { pathname: '/index.html', search: '?debug&caramels=5&nivell=morella&jugar' };
+  const loc = { pathname: '/index.html', search: '?debug&caramels=5&mapa=1&nivell=morella&jugar' };
   assert.equal(rutaAmbNivell('morella', loc), '/index.html?debug&caramels=5&nivell=morella&jugar');
   assert.equal(rutaAmbNivell('morella', { pathname: '/index.html', search: '' }), '/index.html?nivell=morella&jugar');
   assert.equal(rutaAmbNivell('morella', { pathname: '/joc/', search: '?debug' }), '/joc/?debug&nivell=morella&jugar');

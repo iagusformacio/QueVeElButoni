@@ -25,7 +25,7 @@
  * tan sols reinstal·la el service worker (compara els bytes del fitxer) i la
  * persona es queda amb el joc vell per sempre més. Porta la data del dia.
  */
-const VERSIO = 'butoni-v1-20261102-h7b';
+const VERSIO = 'butoni-v1-20261212-b16';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 
@@ -91,6 +91,14 @@ const ESSENCIALS = [
   // arriba a tindre mai el mapa. Eren els tres fitxers que faltaven.
   './dades/nivell1.json',
   './dades/nivells/morella.json',
+  './dades/nivells/index.json',
+  './dades/nivells/peniscola.json',
+  './dades/nivells/castello.json',
+  './dades/nivells/vilareal.json',
+  './dades/textos_intro.json',
+  './src/jugabilitat/b16.js',
+  './src/jugabilitat/campanya.js',
+  './src/jugabilitat/campanya_connexio.js',
   './dades/bestiari.json',
 ];
 
