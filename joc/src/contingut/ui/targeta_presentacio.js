@@ -11,9 +11,8 @@
  *
  * Botó «Entesos!» i casella «No tornes a mostrar-ho». Després, al Bestiari (B).
  *
- * Tots els retrats són **SVG en línia**: no depenen de `recursos/retrats/`, no
- * fan cap petició i no poden donar 404. Si demà hi ha PNG de veritat, es poden
- * canviar els `dibuix` sense tocar la peça.
+ * Els retrats pintats del paquet són la primera opció; els SVG en línia
+ * només es mostren si un fitxer falta o no es pot carregar.
  *
  * Servei: `ui.targeta_presentacio`.
  *   mostrar(entrada) · tancar() · vist(tipus) · oblidar(tipus) · estat()
@@ -21,6 +20,14 @@
  * Propietari: CAIXA. Contracte 1.1.0. No toca `nucli/` ni `contracte.js`.
  */
 import { VERSIO_CONTRACTE } from '../../nucli/contracte.js';
+
+/** Fitxers reals del paquet: llista tancada, no una ruta construïda amb entrada externa. */
+export const RETRATS_PINTATS = Object.freeze(Object.fromEntries([
+  'butoni', 'bubota', 'quarantamaula', 'home_del_sac', 'bruixa',
+  'dimoni_xicotet', 'moro_mussa', 'home_dels_nassos', 'drac_patriarca',
+  'xiquet_fantasma', 'xiquet_carabassa', 'xiqueta_bruixeta', 'monitora_esplai',
+  'guiri_paella', 'president_falla', 'fallera_embutida', 'llauro_tractor',
+].map(tipus => [tipus, `retrats/retrat_${tipus}.webp`])));
 
 /* ─────────────── els retrats (SVG en línia, 32 × 32) ─────────────── */
 
@@ -221,11 +228,8 @@ export class TargetaPresentacio {
    */
   constructor(ctx, { contenidor = null, pausa = true, recursos = null } = {}) {
     this.ctx = ctx;
-    // Per defecte NO es demana cap fitxer: els retrats són SVG en línia, i així
-    // `recursos/retrats/` pot estar buit sense cap 404 a la consola.
-    // Quan hi haja art de veritat: `new TargetaPresentacio(ctx, { recursos: 'recursos/' })`
-    // i la targeta busca `recursos/retrats/<tipus>.png` i `recursos/iaia/<cara>.png`.
-    this.recursos = recursos === null ? '' : String(recursos);
+    // Buit explícit = SVG de reserva; per defecte es servix l'art del joc.
+    this.recursos = recursos === null ? './recursos/' : String(recursos);
     this.doc = ctx.doc ?? (typeof document !== 'undefined' ? document : null);
     this.contenidor = contenidor;
     this.pausa = !!pausa;
@@ -439,9 +443,9 @@ export class TargetaPresentacio {
     const tipus = dades.tipus;
     const cls = this.classe(tipus);
     const q = (s) => this.capa.querySelector(s);
-    this._pintaImatge(q('.fets-targeta__iaia'), 'iaia/' + this.expressio(tipus, dades) + '.webp',
+    this._pintaImatge(q('.fets-targeta__iaia'), 'iaia/iaia_explicant.webp',
       () => svgIaia(this.expressio(tipus, dades), 150));
-    this._pintaImatge(q('.fets-targeta__retrat'), 'retrats/' + tipus + '.webp',
+    this._pintaImatge(q('.fets-targeta__retrat'), RETRATS_PINTATS[tipus],
       () => svgRetrat(tipus, 132));
     q('.fets-targeta__etiqueta').textContent = cls === 'monstre' ? TEXT.etiquetaMonstre : TEXT.etiquetaXiquet;
     q('.fets-targeta-nom, .fets-targeta__nom').textContent = dades.nom ?? this.nom(tipus);
@@ -467,7 +471,7 @@ export class TargetaPresentacio {
    */
   _pintaImatge(caixa, cami, dibuix) {
     if (!caixa) return;
-    if (!this.recursos) { caixa.innerHTML = dibuix(); return; }
+    if (!this.recursos || !cami) { caixa.innerHTML = dibuix(); return; }
     caixa.innerHTML = '<img class="fets-targeta__img" alt="" src="' + esc(this.recursos + cami) + '">';
     const img = caixa.querySelector('img');
     if (!img) { caixa.innerHTML = dibuix(); return; }
@@ -557,7 +561,7 @@ export const CSS = `
   animation:fets-llisca .28s cubic-bezier(.2,.9,.25,1)}
 .fets-targeta__retrat svg{display:block;width:100%;max-width:132px;height:auto;
   filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
-.fets-targeta__img{display:block;width:132px;height:132px;object-fit:cover;border-radius:50%;
+.fets-targeta__img{display:block;width:min(132px, 100%);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;
   border:2px solid #4b3760;background:#1a1322;
   filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
 .fets-targeta__col--iaia .fets-targeta__img{width:100%;height:auto;border-radius:10px;border-width:1px}
