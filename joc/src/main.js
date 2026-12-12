@@ -19,11 +19,45 @@ import { Campanya } from './jugabilitat/campanya.js';
 import { connectarCampanya } from './jugabilitat/campanya_connexio.js';
 
 const params = new URLSearchParams(location.search);
+
+/**
+ * Detecta el tacte abans de crear cap paquet: art i motor es construeixen abans
+ * de la barra tàctil, així que no poden esperar que esta els abaixe la qualitat.
+ * `?tactil=1` i `?tactil=0` són útils tant per a les proves com per a forçar
+ * l'experiència correcta en aparells híbrids.
+ * @returns {boolean}
+ */
+function esPantallaTactil() {
+  const forcat = params.get('tactil');
+  if (forcat === '1') return true;
+  if (forcat === '0') return false;
+  if (typeof window === 'undefined') return false;
+  if (Number(navigator?.maxTouchPoints ?? 0) > 0) return true;
+  if ('ontouchstart' in window) return true;
+  try { return !!window.matchMedia?.('(any-pointer: coarse)').matches; } catch { return false; }
+}
+
+/** La persona pot haver pujat expressament la qualitat des de la barra mòbil. */
+function qualitatTactilDesada() {
+  try {
+    return window.localStorage?.getItem('butoni.tactil.qualitat') === 'alta' ? 'alta' : 'baixa';
+  } catch {
+    return 'baixa';
+  }
+}
+
+const tactil = esPantallaTactil();
+const qualitatTactil = qualitatTactilDesada();
+const qualitatUrl = params.get('qualitat');
 const config = {
   debug: params.has('debug'),
   prova: params.has('prova'),
   llavor: params.has('llavor') ? Number(params.get('llavor')) : undefined,
-  qualitat: params.get('qualitat') || 'alta',
+  // En mòbil la qualitat baixa entra ABANS de construir art, ombres i renderer.
+  // Una URL explícita sempre mana; la preferència alta de la barra també es manté.
+  qualitat: qualitatUrl || (tactil ? qualitatTactil : 'alta'),
+  tactil,
+  qualitatTactil,
 };
 
 /** L'ordre importa: init, tick i frame es criden en aquest ordre. */
