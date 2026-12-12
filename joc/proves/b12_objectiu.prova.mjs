@@ -59,6 +59,9 @@ function documentFals({ ample = 1280 } = {}) {
       if (id === 'ui') return this._ui;
       return this._tots.find((n) => n.attrs.id === id) ?? null;
     },
+    querySelector(selector) {
+      return this._tots.find((n) => n.attrs.class === selector.slice(1)) ?? null;
+    },
   };
   doc.body.appendChild(doc._ui);
   doc._ui.attrs.id = 'ui';
@@ -233,6 +236,23 @@ test('B12 · si les xips estan als cantons, es queda dalt al centre', () => {
   m.node._rect = { top: 52, left: 470, width: 340, height: 28 };
   m.frame();
   assert.equal(m.estat().top, 52, 'no toca ningú: no s’ha de moure');
+});
+
+test('B12 · es recol·loca si apareixen la faixa i la recerca sense canviar el text', () => {
+  documentFals();
+  const m = munta(context());
+  m.node._rect = { top: 52, left: 430, width: 420, height: 28 };
+  m.frame();
+  assert.equal(m.estat().top, 52);
+  const cares = nodeAmbRect('cares', { top: 54, left: 800, width: 200, height: 60 });
+  cares.setAttribute('class', 'fets-onada-cares');
+  const recerca = nodeAmbRect('recerca', { top: 130, left: 450, width: 300, height: 35 });
+  recerca.setAttribute('class', 'fets-recerca-hud');
+  m.frame();
+  assert.equal(m.estat().top, 173);
+  cares._rect = { top: 54, left: 1000, width: 200, height: 60 };
+  m.frame();
+  assert.equal(m.estat().top, 52, 'torna a pujar quan la faixa ja no toca');
 });
 
 test('B12 · només toca el DOM quan canvia el text', () => {
