@@ -473,6 +473,12 @@ const modul = {
       this.so()?.desbloquejar?.();
       this.ctx.iniciarPartida();
     });
+    if (Array.isArray(this.ctx?.dades?.campanya?.nivells)) {
+      this.boto(g, 'mapa.entrar', () => this.servei.mostrar('mapa', {
+        pobles: this.ctx.dades.campanya.nivells,
+        progres: this.ctx.serveis.obtenir('joc.campanya')?.progres?.() ?? this.ctx.dades.progresCampanya,
+      }));
+    }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);

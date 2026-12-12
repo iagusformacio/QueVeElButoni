@@ -70,6 +70,7 @@ import victoriaOnades from './victoria_onades.js';
 import papaLuna from './ajudants/papa_luna.js';
 import b14Final from './b14_final.js';
 import tombatossals from './tombatossals.js';
+import b16 from './b16.js';
 
 /**
  * Emet un efecte sonor del contracte des de la jugabilitat sense acoblar-la al
@@ -195,5 +196,6 @@ export default [
   victoriaOnades,
   b14Final,
   tombatossals,
+  b16,
   tutorialPantalla,
 ];

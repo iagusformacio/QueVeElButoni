@@ -45,7 +45,10 @@ test('el service worker precacheja els àudios, els guions i la versió vigent',
   for (const fitxer of Object.values(PISTES_MP3)) {
     assert.ok(precache.includes(`./recursos/so/musica/${fitxer}`), `${fitxer} no és al precache`);
   }
-  for (const fitxer of ['intro_nivells.json', 'textos_intro.json']) {
+  for (const fitxer of ['intro_nivells.json', 'textos_intro.json', 'nivells/index.json', 'nivells/castello.json', 'nivells/vilareal.json']) {
     assert.ok(precache.includes(`./dades/${fitxer}`), `${fitxer} no és al precache`);
+  }
+  for (const m of ['b16.js', 'campanya.js', 'campanya_connexio.js']) {
+    assert.ok(precache.includes(`./src/jugabilitat/${m}`), `${m} no és al precache`);
   }
 });

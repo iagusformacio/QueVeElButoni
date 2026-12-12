@@ -77,6 +77,7 @@ export function rutaAmbNivell(id, actual = null) {
   // Una entrada nova des del mapa torna a mostrar la B17 i no relança la V-13.
   params.delete('repetir');
   params.delete('intro');
+  params.delete('mapa');
   params.set('nivell', id);
   params.set('jugar', '');
   // `?debug` sense valor ha de quedar `debug`, no `debug=` (el joc mira
