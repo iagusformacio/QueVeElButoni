@@ -36,3 +36,11 @@ test('T2 · la taula conserva victòries, caramels sobrants i durada per perfil'
   assert.equal(resum.duradaMitjanaSimuladaS, 120);
   assert.equal(mesura.motor.navegador, false);
 });
+
+test('T2 · Castelló i Vila-real es mesuren desbloquejats amb el gegant requerit', async () => {
+  for (const id of ['castello', 'vilareal']) {
+    const r = await simularPartida({ id, llavor: 1, perfil: PERFILS[0], maxSegons: 1 });
+    assert.equal(r.nivell, id);
+    assert.equal(r.resultat, 'cap');
+  }
+});

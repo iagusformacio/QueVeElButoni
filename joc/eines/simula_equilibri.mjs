@@ -67,9 +67,13 @@ export const PERFILS = Object.freeze([
   }),
 ]);
 
-/** Magatzem local efímer: Peníscola es mesura com a nivell ja desbloquejat. */
+/** Cada nivell es mesura desbloquejat, sense alterar el progrés real. */
 function magatzemCampanya(id) {
-  let valor = JSON.stringify({ versio: 1, guanyats: id === 'peniscola' ? ['morella'] : [] });
+  const nivells = llegirJson('nivells/index.json').nivells;
+  const pos = nivells.findIndex(n => n.id === id);
+  const previs = nivells.slice(0, Math.max(0, pos));
+  let valor = JSON.stringify({ versio: 1, guanyats: previs.map(n => n.id),
+    reclutats: previs.map(n => n.recluta).filter(Boolean) });
   return {
     getItem: () => valor,
     setItem: (_clau, nouValor) => { valor = String(nouValor); },

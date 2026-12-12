@@ -60,7 +60,7 @@ export const DIU = Object.freeze({
     'Prova un encanteri: tria «Crida un Butoni» i clica en terra. ' +
     'Ix un butoni nou de trinca. Gasta un poc de Por, així que no abusis.',
   defensa:
-    '¡Que ve el Butoni! A les 21:00 vindran els xiquets a per la Perola. Defén-la ' +
+    '¡Que ve el Butoni! A les 20:10 vindran els xiquets a per la Perola. Defén-la ' +
     'i no els deixes ni un caramel. Ara sí: que córrega el rellotge!',
 });
 
