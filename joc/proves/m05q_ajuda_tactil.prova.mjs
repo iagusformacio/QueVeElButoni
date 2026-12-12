@@ -70,6 +70,9 @@ const sobreEstreta = parseFloat(
 const baixEstreta = Number.isFinite(tactilAlt) && Number.isFinite(onadaAlt)
   ? tactilAlt + onadaAlt + sobreEstreta            // porter nou: calc(var + var + N)
   : peu + sobreEstreta;                             // h6z:      calc(var(--peu) + N)
+/** Q10: la regla d'apaisat (alçària ≤ 500 px) fixa el `bottom` a la vora de baix. */
+const reglaApaisat = arranjament.match(/@media \(max-width: 620px\) and \(max-height: 500px\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
+const baixApaisat = parseFloat((reglaApaisat.match(/bottom:\s*(\d+)px/) ?? [])[1]);
 
 /* ── la calculadora ─────────────────────────────────────────────────────── */
 
@@ -83,7 +86,9 @@ function caixaAjuda({ ample, alt, tactil = false, estreta = false, ampleBoto = 1
     // arranjament.css (≤620 px) mana amb !important. El `bottom` s'ha resolt
     // a `baixEstreta` llegint les variables del mateix bloc.
     const esquerra = parseFloat(ajudaEstreta.match(/left:\s*(\d+)px/)?.[1] ?? '8');
-    return { x0: esquerra, y0: alt - baixEstreta - altBoto, ample: ampleBoto, alt: altBoto };
+    // Q10: en apaisat (alçària ≤ 500 px) guanya la regla de vora de baix.
+    const baix = alt <= 500 && Number.isFinite(baixApaisat) ? baixApaisat : baixEstreta;
+    return { x0: esquerra, y0: alt - baix - altBoto, ample: ampleBoto, alt: altBoto };
   }
   // Si la regla tàctil declarara un `bottom`, guanyaria ella (va després en la cascada).
   const baixTactil = reglaTactil.match(/bottom:\s*([\d.]+)rem/)?.[1];
@@ -107,9 +112,8 @@ const PANTALLES = [
   { nom: 'S1 · 1280×720 ratolí', ample: 1280, alt: 720 },
   { nom: 'S2 · 1280×720 DIT (tauleta apaisada)', ample: 1280, alt: 720, tactil: true },
   { nom: 'S3 · 1024×768 DIT', ample: 1024, alt: 768, tactil: true },
-  // S4 (620×480 **apaisat**) eixix del bucle a posta: la pila vertical del porter
-  // està mesurada per a 412×915 i en apaisat deixa el botó per damunt de la vora.
-  // Ho diu Q10, que és `todo` (limitació coneguda, no meua).
+  // S4 (620×480 **apaisat**): Q10 · la regla d'apaisat fixa el botó a la vora de baix.
+  { nom: 'S4 · 620×480 apaisat DIT', ample: 620, alt: 480, tactil: true, estreta: true },
   { nom: 'S5 · 390×844 mòbil', ample: 390, alt: 844, tactil: true, estreta: true },
   { nom: 'S6 · 1920×1080', ample: 1920, alt: 1080 },
 ];
@@ -203,8 +207,8 @@ test('Q9 · a la pantalla que el porter va mesurar (412×915), el botó no toca 
   assert.ok(boto.y0 >= 0, 'el botó s ix per dalt: ' + descriu(boto));
 });
 
-test('Q10 · (limitació coneguda) en apaisat de 620×480 la pila del porter el trau per dalt',
-  { todo: 'porter ≠ CAIXA: la pila vertical de ≤620px està mesurada per a 412×915' }, () => {
+test('Q10 · en apaisat de 620×480 el botó no ix de la pantalla',
+  () => {
     const boto = caixaAjuda({ ample: 620, alt: 480, tactil: true, estreta: true });
     assert.ok(boto.y0 >= 0,
       'en apaisat el botó queda a y=' + boto.y0.toFixed(0)

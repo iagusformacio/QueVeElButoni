@@ -120,3 +120,8 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   /* El cartell «gira el mòbil» només ix una volta i tapava el tauler: se'n va del mig. */
   #ui .fets-tut-ajuda { right: auto !important; left: 8px !important; bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
 }
+/* Q10 · M-05q/Q10 · en apaisat (620×480 i similars) la pila vertical de dalt ixia de
+   la pantalla: el botó quedava a y<0. Amb poca alçària es fixa a la vora de baix. */
+@media (max-width: 620px) and (max-height: 500px) {
+  #ui .fets-tut-ajuda { bottom: 8px !important; }
+}
