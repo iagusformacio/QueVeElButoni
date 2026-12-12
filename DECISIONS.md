@@ -31,10 +31,25 @@ sense navegador, amb tres estratègies del jugador (`passiva`, `cava`, `cava_sal
 **Objectiu d'equilibri (issue):** Morella ≈ 90 %, Peníscola ≈ 75 %, Castelló ≈ 60 %, Vila-real ≈ 50 %.
 
 **Què cal per tancar l'issue (no fet):**
-1. **Peníscola no acaba mai la partida en el simulador.** Les tres onades es llancen abans
-   dels 315 s, però dos invasors es queden vius fins als 1800 s i la victòria exigix zero
-   herois. Cal saber si és un límit del simulador (el Papa Luna no els arriba) o un problema
-   de disseny real. És la primera cosa a mirar.
+1. **Peníscola no acaba mai la partida: és un problema de disseny del joc, no del simulador.**
+   Diagnòstic (`node eines/diagnostic_peniscola.mjs`, llavor 1):
+   - Les tres onades surten abans de 315 s. Després, els 5 butonis (obrers) no moren mai.
+   - Els carabassa (objectiu `monstres`, vida 140, velocitat 1,4) persegueixen els butonis.
+     Un butoni que fuig va a `velocitatFugint` 1,2 × velocitat base, és a dir més ràpid
+     que el carabassa. Resultat: **punt mort**. Durant tota la partida els carabassa estan a
+     menys de 5 caselles d'un butoni, els butonis fugen i no es retroben mai.
+   - La victòria per onades (`victoria_onades.js`) exigix que no quede cap invasor viu. Per
+     tant mai no arriba, i la partida acaba per temps (1800 s).
+   - Com que `objectiu: monstres` no ataca la Perola, la Perola no es perd per cap via.
+   - **Experiment (fora del repo, monkeypatch):** si un heroi «monstres» persegueix més de 45 s,
+     passa a `perola`. Resultat: `cava_sales` perd a 213 s (abans 0 %), però `passiva` i `cava`
+     segueixen a 1800 s. La Perola arriba a 0 però **no és derrota a Peníscola**
+     (`derrota`: `saldoZero`, `carregaRecuperable`), i els herois que queden vius bloquegen la
+     victòria. És un segon punt mort, de disseny.
+   - Decisions per a ELENA (`jugabilitat/`, `equilibri.json`) i Claude (contracte): (a) un
+     temps màxim de persecució abans d'anar a la Perola; (b) què passa quan la Perola és a 0 i
+     queden invasors vius (derrota immediata o retirada); (c) si els butonis han de fugir a
+     la mateixa velocitat que els herois. Cal triar abans de tornar a mesurar.
 2. Afinar onades, costos i valentia amb la taula de dalt com a referència, i repetir amb 200
    llavors.
 3. Castelló i Vila-real, quan #2 entre a `main`.
