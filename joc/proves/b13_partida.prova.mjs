@@ -4,7 +4,7 @@
  * Carrega el nivell al context de debò (el mateix `crearContext` del joc), munta la
  * jugabilitat sencera i fa córrer el rellotge:
  *
- *   1. a 20:15 de joc (75 s reals) ha d'eixir la primera onada amb dos xiquets;
+ *   1. a 20:10 de joc (50 s reals) ha d'eixir la primera onada amb dos xiquets;
  *   2. quan arribe la tercera i la plaça es queda buida, la nit s'ha d'acabar en
  *      victòria (ho fa `victoria_onades.js`, no `final.js`);
  *   3. si la Perola es buida, no es guanya gens.
@@ -63,13 +63,13 @@ function avancar(ctx, segons, bucle) {
   }
 }
 
-test('B13 · a 20:15 ix la primera onada amb dos xiquets per la porta', () => {
+test('B13 · a 20:10 ix la primera onada amb dos xiquets per la porta', () => {
   const { ctx, fets, bucle } = partida();
   ctx.iniciarPartida();
-  avancar(ctx, 74, bucle);
-  assert.equal(fets.onades.length, 0, 'abans de 75 s no ha d’eixir ningú');
-  avancar(ctx, 3, bucle);
-  assert.equal(fets.onades.length, 1, 'a 20:15 ha d’eixir la primera onada');
+  avancar(ctx, 49, bucle);
+  assert.equal(fets.onades.length, 0, 'abans de 50 s no ha d’eixir ningú');
+  avancar(ctx, 2, bucle);
+  assert.equal(fets.onades.length, 1, 'a 20:10 ha d’eixir la primera onada');
   assert.equal(fets.onades[0].num, 1);
   assert.equal(fets.onades[0].nom, 'onada.morella.1.nom');
   // onades.js encara gasta `mentora.onada.<num>`; amb la pedaç de la .md gasta `onada.mentora`.

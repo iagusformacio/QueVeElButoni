@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Proves | 528 · 528 pass · 0 fail · 0 todo |
+| Proves | 535 · 535 pass · 0 fail · 0 todo |
 | Nivells jugables | Micalet (clàssic), Morella, Peníscola |
 | Música | 5 pistes de la cançó «Que ve el Butoni!» a `joc/recursos/so/musica/` |
 | Recursos | WebP a `joc/recursos/` (PR #16, issue #1 tancada). |

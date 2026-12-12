@@ -74,3 +74,34 @@ Cap canvi d'equilibri s'ha fet en esta fase: sense Peníscola resolta no hi ha o
   els de `tactil.js` en tenen 48. No hi ha res a canviar.
 - Pendent: fps amb CPU 4× i la prova amb la xarxa tallada. No es poden fer sense navegador
   (Chromium no es pot descarregar des d'este entorn).
+
+## Temps de preparació de les onades (decisió de la persona) — estat: **fet**
+
+Regla, aplicada a tots els nivells (`dades/nivell1.json`, `dades/nivells/*.json`): la partida
+comença a les 20:00. Preparació = minuts entre l'inici (o l'onada anterior) i l'onada.
+- Abans de la 1a: **10 min** → 20:10.
+- Abans de la 2a: **15 min** → 20:25.
+- Abans de la 3a i següents: **20 min** → 20:45, 21:05, 21:25 (Micalet, 5 onades).
+- Mai més de 25 min. La prova `proves/preparacio_onades.prova.mjs` falla si es trenca.
+
+Els esdeveniments lligats a una onada (avisos «d'ací X minuts», revelacions, música) es mouen
+amb la seua onada, perquè la narrativa no quede desfasada. La mitjanit (24:00) no es toca.
+Definició d'interpretació: la mesura és entre hores d'inici consecutives (no entre el final
+d'una onada i l'inici de la següent). Si la persona vol l'altra, cal reobrir aquesta entrada.
+
+**Equilibri (`eines/simulador_campanya.mjs`, 60 llavors):**
+- Morella `cava_sales`: 96,7 % de victòria (abans 100 %), caramels sobrants 105, victòria a 365 s.
+  Dins de l'objectiu (~90 %). **Caramels: sense canvi.**
+- Peníscola: 0 % a les tres estratègies, igual que abans. El bloqueig és el punt mort de
+  disseny (vegeu l'entrada T2), no el temps. **Caramels: sense canvi**, perquè ajustar-los
+  no tindria efecte mentre hi haja el punt mort.
+- Micalet: el simulador no el cobrix (només llig `nivells/` i la victòria del Micalet és la
+  Fallera, no les onades). Mesurat a mà: un Micalet passiu perd a **20:54 (~272 s)**; abans
+  arribava a 21:00+. **Risc a vigilar** si el jugador no construïx res a la primera onada.
+  No s'ha canviat cap caramel del Micalet: cal una partida amb jugador (navegador, IAGUS).
+
+**Proves ajustades al calendari nou** (cap prova relaxada; cada una recalcula els seus minuts):
+`onades_r19_avis`, `r19_4a_avis_onada`, `b13_partida`, `b13_morella`. Una prova d'ELENA
+(`t01_tutorial_rellotges_elena`, «primera hora de nit als 300 s») no pot esperar 300 s reals
+perquè la partida passiva acaba als 272 s: ara salta el rellotge a 299 s i comprova el mateix
+(l'hora 21 es dispara una sola vegada).

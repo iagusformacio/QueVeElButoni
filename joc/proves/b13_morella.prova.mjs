@@ -182,9 +182,9 @@ test('B13 · tres onades de 2, 5 i 10 xiquets', () => {
   assert.equal(nivell.onades.at(-1).final, true, 'l’última onada ha de ser `final`');
 });
 
-test('B13 · la primera onada a ~75 s reals i mai més de 2 minuts sense res', () => {
+test('B13 · la primera onada a ~50 s reals (20:10) i mai més de 2 minuts sense res', () => {
   const primera = minuts(nivell.onades[0].hora) * SEGONS_PER_MINUT;
-  assert.ok(primera >= 60 && primera <= 90, `la primera onada ix als ${primera} s reals (hauria de ser ~75)`);
+  assert.ok(primera >= 40 && primera <= 60, `la primera onada ix als ${primera} s reals (hauria de ser ~50)`);
   for (let i = 1; i < nivell.onades.length; i++) {
     const gap = (minuts(nivell.onades[i].hora) - minuts(nivell.onades[i - 1].hora)) * SEGONS_PER_MINUT;
     assert.ok(gap <= 120, `entre l’onada ${i} i la ${i + 1} passen ${gap} s reals (més de 2 minuts)`);
