@@ -111,7 +111,26 @@ const modul = {
     // gest que desbloquege WebAudio; una URL ?jugar entra directament al nivell.
     const cerca = typeof location !== 'undefined' ? location.search : '';
     const params = new URLSearchParams(cerca);
-    if (!params.has('jugar') && !params.has('intro')) this.posar('menu');
+    // #8 · La música no arranca fins que la persona toca alguna cosa (navegadors).
+    if (!params.has('jugar') && !params.has('intro')) this._esperarGest();
+  },
+
+  /** #8 · Les pistes demanades abans del primer gest es guarden i s'arrenquen en ell. */
+  _esperarGest() {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+      this.posar('menu');
+      return;
+    }
+    this._esperantGest = true;
+    this._pistaPendent = 'menu';
+    const gest = () => {
+      window.removeEventListener('pointerdown', gest, true);
+      window.removeEventListener('keydown', gest, true);
+      this._esperantGest = false;
+      this.posar(this._pistaPendent ?? 'menu');
+    };
+    window.addEventListener('pointerdown', gest, { capture: true, passive: true });
+    window.addEventListener('keydown', gest, { capture: true, passive: true });
   },
 
   /** Silencia o torna la música (tecla M), sense perdre el compàs. */
@@ -133,6 +152,7 @@ const modul = {
   /** Canvia de pista; null/undefined o un nom desconegut fon cap a silenci. */
   posar(nom) {
     const pista = (typeof nom === 'string' && Object.hasOwn(PISTES, nom)) ? nom : null;
+    if (this._esperantGest) { this._pistaPendent = pista; return; }
     if (pista === this.pista) return;
     this.pista = pista;
     this._canvi += 1;

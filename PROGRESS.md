@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Proves | 520 · 519 pass · 0 fail · 1 todo (Q10, apaisat 620×480) |
+| Proves | 522 · 522 pass · 0 fail · 0 todo (Q10 resolt: apaisat 620×480; música espera el gest) |
 | Nivells jugables | Micalet (clàssic), Morella, Peníscola |
 | Música | 5 pistes de la cançó «Que ve el Butoni!» a `joc/recursos/so/musica/` |
 | Recursos | **pendents de pujar** (230 fitxers WebP, 36,8 MB): ara mateix les imatges fan 404 i el joc usa el dibuix per codi |
