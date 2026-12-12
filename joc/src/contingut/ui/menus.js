@@ -97,6 +97,14 @@ const modul = {
     this.flags = ctx?.estat?.flags ?? {};
     const desats = this.flags[CLAU_FLAG] ?? {};
     this.opcions = Object.assign({}, PER_DEFECTE, desats);
+    // T4: en una pantalla tàctil `main.js` ja ha triat baixa abans de construir
+    // l'art. No la podem tornar a pujar ací amb el valor d'escriptori del menú.
+    // Una opció guardada continua manant, igual que `?qualitat=` o la preferència
+    // alta que la persona haja desat des de la barra tàctil.
+    const qualitatDesada = Object.prototype.hasOwnProperty.call(desats, 'qualitat');
+    if (!qualitatDesada && ctx?.config?.tactil === true && QUALITATS.includes(ctx.config.qualitat)) {
+      this.opcions.qualitat = ctx.config.qualitat;
+    }
     if (!QUALITATS.includes(this.opcions.qualitat)) this.opcions.qualitat = PER_DEFECTE.qualitat;
     this._tornFonsMenu = 0;
     this._estatImatges = new Map();

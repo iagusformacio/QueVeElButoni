@@ -287,7 +287,7 @@
     {
       "hora": "20:00",
       "tipus": "mentora",
-      "clau": "mentora.morella.benvinguda"
+      "clau": "mentora.vilareal.onada.1"
     },
     {
       "hora": "20:00",
@@ -297,32 +297,32 @@
     {
       "hora": "20:08",
       "tipus": "mentora",
-      "clau": "mentora.morella.avis_onada1"
+      "clau": "mentora.vilareal.onada.1"
     },
     {
-      "hora": "20:17",
+      "hora": "20:18",
       "tipus": "mentora",
-      "clau": "mentora.morella.entre_onades"
+      "clau": "mentora.vilareal.onada.2"
     },
     {
       "hora": "20:23",
       "tipus": "mentora",
-      "clau": "mentora.morella.avis_onada2"
+      "clau": "mentora.vilareal.onada.2"
     },
     {
-      "hora": "20:35",
+      "hora": "20:34",
       "tipus": "revelar",
       "zona": "soterrani"
     },
     {
-      "hora": "20:35",
+      "hora": "20:34",
       "tipus": "mentora",
-      "clau": "mentora.morella.soterrani"
+      "clau": "mentora.vilareal.onada.2"
     },
     {
       "hora": "20:43",
       "tipus": "mentora",
-      "clau": "mentora.morella.avis_onada3"
+      "clau": "mentora.vilareal.onada.3"
     },
     {
       "hora": "20:45",
@@ -332,7 +332,7 @@
     {
       "hora": "20:54",
       "tipus": "mentora",
-      "clau": "mentora.morella.aguanta"
+      "clau": "mentora.vilareal.onada.3"
     }
   ],
   "victoria": {

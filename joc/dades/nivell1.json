@@ -371,7 +371,7 @@
   ],
   "excavadors": [
     {
-      "hora": "20:35",
+      "hora": "22:15",
       "tipus": "llauro_tractor",
       "origen": {
         "x": 46,
@@ -387,22 +387,22 @@
       "clau": "mentora.tutorial.benvinguda"
     },
     {
-      "hora": "20:05",
+      "hora": "20:02",
       "tipus": "mentora",
       "clau": "mentora.tutorial.cau_forn"
     },
     {
-      "hora": "20:08",
+      "hora": "20:05",
       "tipus": "revelar",
       "zona": "apostols"
     },
     {
-      "hora": "20:08",
+      "hora": "20:05",
       "tipus": "mentora",
       "clau": "mentora.onada.s_acosten"
     },
     {
-      "hora": "20:30",
+      "hora": "22:00",
       "tipus": "arribada",
       "monstre": "home_dels_nassos",
       "_nota": "extra; només si es complixen les condicions d'atraccio"

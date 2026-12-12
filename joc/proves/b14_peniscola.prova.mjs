@@ -65,11 +65,11 @@ test('B14 · ruta, mapa 32×32, Perola, Pou, porta i tron vàlids', () => {
   assert.equal(ctx.entitats.perTipus('tron_papa').length, 1);
 });
 
-test('B14 · tres onades equilibrades 4/7/19, només Butoni+Bubota+Bruixa', () => {
+test('B14 · tres onades equilibrades 4/7/9, només Butoni+Bubota+Bruixa', () => {
   const { ctx } = partida();
   assert.deepEqual(ctx.dades.nivell.monstres, ['butoni', 'bubota', 'bruixa']);
   const onades = ctx.serveis.obtenir('joc.onades');
-  assert.deepEqual([1, 2, 3].map((n) => onades.iniciarOnada(n, true)), [4, 7, 19]);
+  assert.deepEqual([1, 2, 3].map((n) => onades.iniciarOnada(n, true)), [4, 7, 9]);
   const pou = ctx.serveis.obtenir('joc.pou');
   assert.equal(pou.arribar('dimoni_xicotet', true), null);
   assert.equal(pou.arribar('moro_mussa', true), null);
@@ -163,7 +163,7 @@ test('B14 · pila amb camí ajorna la derrota; pila sense camí no compta', () =
 });
 
 test('B14 · victòria exigeix 3 onades netes i >=1 caramel; estreles 50% i Perola', () => {
-  for (const [saldo, toc, esperat] of [[1525, false, 3], [1525, true, 2], [1524, false, 1], [1, false, 1]]) {
+  for (const [saldo, toc, esperat] of [[1500, false, 3], [1500, true, 2], [1499, false, 1], [1, false, 1]]) {
     const { ctx, fets } = partida();
     tresOnades(ctx);
     ctx.estat.recursos.caramels = saldo;

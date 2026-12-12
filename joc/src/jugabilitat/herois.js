@@ -153,6 +153,21 @@ export class Herois {
     return logica?.puntA(SALA.FORN, ent) ?? this._destiPerola(ent);
   }
 
+  /** Casella caminable més pròxima d'un Cau, per a retirades pactades. */
+  _destiCau(ent) {
+    const caus = this.ctx.sales.perTipus(SALA.CAU);
+    let millor = null;
+    let distancia = Infinity;
+    for (const cau of caus) {
+      for (const c of cau.caselles ?? []) {
+        if (!this.ctx.mapa.esCaminable(c.x, c.z)) continue;
+        const d = Math.hypot(c.x + 0.5 - ent.x, c.z + 0.5 - ent.z);
+        if (d < distancia) { distancia = d; millor = { x: c.x, z: c.z }; }
+      }
+    }
+    return millor;
+  }
+
   /** Monstre enemic més pròxim (per a `objectiu: 'monstres'`). */
   _enemicProper(ent) {
     return this.ctx.entitats.mesProxima(ent.x, ent.z, Infinity, (e) => e.bandol === BANDOL.MONSTRES
@@ -169,6 +184,7 @@ export class Herois {
       case 'sac': return d.carrega > 0 ? porta : this._destiSac(ent);
       case 'perola': return this._destiPerola(ent);
       case 'forn': return this._destiForn(ent);
+      case 'cau': return this._destiCau(ent);
       case 'suport': {
         const lider = ctx.entitats.get(d.leaderId) ?? null;
         if (!lider) return this._destiPerola(ent);
@@ -248,7 +264,7 @@ export class Herois {
     // Si una casella es tanca després de calcular la fugida, el xiquet no
     // intenta cavar-la ni un tick: abandona la ruta i busca una alternativa.
     const seguent = c.nodes[c.i];
-    if ((ent.dades.fugidaPerValentia || ent.dades.fugidaPeniscola) && !ctx.mapa.esCaminable(seguent.x, seguent.z)) {
+    if (ent.dades.fugidaPerValentia && !ctx.mapa.esCaminable(seguent.x, seguent.z)) {
       ctx.serveis.obtenir('joc.camins')?.cancelar(ent);
       ent.dades.reintentFugida = 0;
       return 'bloquejat';
@@ -298,9 +314,8 @@ export class Herois {
       if (nova <= n(this.cfg.distanciaCasella, 0.7)) return 'arribat';
       d.ultimaPeticio = -Infinity; // camí parcial: torna a demanar de seguida
     }
-    if (fugint && (d.fugidaPerValentia || d.fugidaPeniscola)) {
-      // Una ruta estricta permet allunyar-se temporalment de la porta per
-      // envoltar parets. El greedy anterior només acceptava passos més propers.
+    if (fugint && (d.fugidaPerValentia || d.fugidaCapACau)) {
+      // Una ruta estricta permet envoltar parets cap a la porta o cap al Cau.
       // El reintent usa dt, no el rellotge nocturn que el tutorial pot congelar.
       d.reintentFugida = Math.max(0, n(d.reintentFugida) - Math.max(0, n(dt)));
       if (d.reintentFugida > 0) return 'esperant';
@@ -455,20 +470,29 @@ export class Herois {
     return !!d.fugint;
   }
 
-  /** Retirada de final d'onada B14: no és una derrota per valentia ni dona Por. */
-  retirarAlCau(ent) {
-    if (!ent || this.ctx.entitats.get(ent.id) !== ent || ent.vida <= 0
-      || ent.dades?.fugidaPeniscola) return false;
+  /**
+   * Retirada amable cap al Cau. És distinta de la fugida per valentia: no baixa
+   * vida, no dona Por i no passa per la porta dels herois. La fa servir el
+   * final de Peníscola quan l'última colla ja ha tingut temps de jugar.
+   */
+  fugirCapAlCau(ent) {
+    if (!this.esActiu(ent) || this.ctx.entitats.get(ent.id) !== ent) return false;
+    const desti = this._destiCau(ent);
+    if (!desti) return false;
     const d = ent.dades;
-    // També redirigim qui ja fugia: no perdre la càrrega robada.
     this._deixarCarrega(ent);
-    if (!d.fugint) this._fugir(ent);
-    this.ctx.serveis.obtenir('joc.camins')?.cancelar(ent);
-    d.fugint = true;
-    d.fugidaPerValentia = false;
-    d.fugidaPeniscola = true;
-    d.reintentFugida = 0;
-    d.fugintFins = n(this.ctx.estat.temps.sim) + 30;
+    Object.assign(d, {
+      fugint: true,
+      fugidaCapACau: true,
+      fugidaCauArribada: false,
+      fugintEncallat: 0,
+      fugintFins: Infinity,
+      tornant: false,
+    });
+    this.ctx.serveis.obtenir('joc.camins')?.cancelar?.(ent);
+    ent.anim = XIQUETS.includes(ent.tipus) ? ANIM.PLORAR : ANIM.FUGIR;
+    ent.icones = [...new Set([...(ent.icones ?? []), ICONA.ESPANTAT])];
+    this.ctx.bus.emit(EV.SO, { nom: XIQUETS.includes(ent.tipus) ? 'plor' : 'heroi_fuig', x: ent.x, z: ent.z });
     return true;
   }
 
@@ -517,35 +541,34 @@ export class Herois {
       this._assegurar(ent);
       const d = ent.dades;
       if (d.estabornit || d.alRaco || d.portatPer) { ent.anim = ANIM.ESTABORNIT; continue; }
-      // La fugida definitiva per valentia no pot quedar immobilitzada per
-      // efectes antics o tardans; la resta conserva la prioritat anterior.
-      if (!(d.fugint && (d.fugidaPerValentia || d.fugidaPeniscola))) {
+      // Les retirades definitives i les pactades no poden quedar immobilitzades
+      // per efectes antics o tardans; la resta conserva la prioritat anterior.
+      if (!(d.fugint && (d.fugidaPerValentia || d.fugidaCapACau))) {
         if (n(d.feritFins) > ara) { ent.anim = ANIM.FERIT; continue; }
         if (n(d.atorditFins) > ara) { ent.anim = ANIM.ATORDIT; continue; }
       }
       d.atacantPerola = false;
       if (d.fugint) {
-        const porta = d.fugidaPeniscola ? (ctx.dades.nivell.cau ?? this.porta()) : this.porta();
-        const res = this._moure(ent, porta, dt);
+        const capACau = d.fugidaCapACau === true;
+        const desti = capACau ? this._destiCau(ent) : this.porta();
+        const res = desti ? this._moure(ent, desti, dt) : 'bloquejat';
         ent.anim = XIQUETS.includes(ent.tipus) ? ANIM.PLORAR : ANIM.FUGIR;
-        const prop = Math.hypot(n(ent.x) - n(porta.x) - 0.5, n(ent.z) - n(porta.z) - 0.5);
+        const prop = desti ? Math.hypot(n(ent.x) - n(desti.x) - 0.5, n(ent.z) - n(desti.z) - 0.5) : Infinity;
         if (res === 'bloquejat' || res === 'esperant' || res === 'cavant') {
           d.fugintEncallat = n(d.fugintEncallat) + Math.max(0, n(dt));
         } else d.fugintEncallat = 0;
-        // No donar l'eixida a través d'una porta tapada. Conserve el radi
-        // anterior: el camí arriba a una casella adjacent si la porta encara
-        // és dins de la boira i el cercador no pot entrar en la seua casella.
-        const propPorta = res === 'arribat' || prop <= n(this.cfg.radiPorta, 1.2);
-        const aPorta = d.fugidaPerValentia
-          ? ctx.mapa.esCaminable(porta.x, porta.z) && propPorta
-          : propPorta;
-        const fugidaAntigaEsgotada = !d.fugidaPerValentia && (d.fugidaPeniscola
-          ? n(ctx.estat.temps.sim) >= n(d.fugintFins, Infinity)
-          : ara > n(d.fugintFins, Infinity) || n(d.fugintEncallat) > 4);
-        if (aPorta || fugidaAntigaEsgotada) {
+        // No donar l'eixida a través d'una porta tapada. La retirada pactada
+        // sí que exigix arribar a una casella real del Cau.
+        const propDesti = res === 'arribat' || prop <= n(this.cfg.radiPorta, 1.2);
+        const aDesti = capACau ? propDesti
+          : (d.fugidaPerValentia ? ctx.mapa.esCaminable(desti.x, desti.z) && propDesti : propDesti);
+        const fugidaAntigaEsgotada = !capACau && !d.fugidaPerValentia
+          && (ara > n(d.fugintFins, Infinity) || n(d.fugintEncallat) > 4);
+        if (aDesti || fugidaAntigaEsgotada) {
           // Compatibilitat amb els finals existents; només al pas real per la porta.
-          if (d.fugidaPerValentia && ent.tipus === HEROI.FALLERA && aPorta)
+          if (d.fugidaPerValentia && ent.tipus === HEROI.FALLERA && aDesti)
             ctx.estat.flags['jugabilitat.falleraDerrotada'] = true;
+          if (capACau && aDesti) d.fugidaCauArribada = true;
           ctx.bus.emit(EV.FX, { tipus: 'fum', x: n(ent.x), y: 0.3, z: n(ent.z) });
           ctx.entitats.eliminar(ent.id);
         }

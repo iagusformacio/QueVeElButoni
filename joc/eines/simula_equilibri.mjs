@@ -4,7 +4,7 @@
  *
  * Exemple oficial (12-12-2026):
  *   node joc/eines/simula_equilibri.mjs --partides 200 \
- *     --sortida joc/mesures/equilibri_20261212.json
+ *     --sortida joc/mesures/equilibri_b23_20261212.json
  *
  * Cada partida usa el bucle, les onades, la Valentia i l'economia reals. Les
  * ordres de l'estratègia criden els mateixos serveis que la UI; no s'escriuen
@@ -26,8 +26,12 @@ const joc = resolve(aci, '..');
 const arrel = resolve(joc, '..');
 const DIA_MESURA = '2026-12-12';
 const SEGONS_MAXIMS = 1200;
-const OBJECTIUS = Object.freeze({ morella: 90, peniscola: 75, castello: 60, vilareal: 50 });
-const NIVELLS_DECLARATS = Object.freeze(['morella', 'peniscola', 'castello', 'vilareal']);
+const OBJECTIUS = Object.freeze({ morella: 90, peniscola: 75 });
+const NIVELLS_DECLARATS = Object.freeze(['morella', 'peniscola']);
+const NIVELLS_PENDENTS = Object.freeze({
+  castello: 'B16 no es pot avaluar amb els perfils actuals: la victòria depén de finalitzable().',
+  vilareal: 'B16 no es pot avaluar amb els perfils actuals: la victòria depén de finalitzable().',
+});
 
 const llegirJson = (relatiu) => JSON.parse(readFileSync(resolve(joc, 'dades', relatiu), 'utf8'));
 const clonar = (valor) => structuredClone(valor);
@@ -220,16 +224,19 @@ function firma(registre) {
     caramelsSobrants, porFinal, onada, invasorsRestants, estadistiques, motiu });
 }
 
-/** Torna els nivells presents i declara els anunciats que encara no tenen JSON. */
+/** Torna els nivells mesurables i explica per què els altres encara no tenen perfil vàlid. */
 export function coberturaNivells() {
   const simulables = NIVELLS_DECLARATS.filter((id) => existsSync(resolve(joc, 'dades/nivells', `${id}.json`)));
   return {
     simulables,
-    noSimulables: NIVELLS_DECLARATS.filter((id) => !simulables.includes(id)).map((id) => ({
-      id,
-      motiu: `falta joc/dades/nivells/${id}.json`,
-      objectiuVictoriaPct: OBJECTIUS[id],
-    })),
+    noSimulables: [
+      ...NIVELLS_DECLARATS.filter((id) => !simulables.includes(id)).map((id) => ({
+        id,
+        motiu: `falta joc/dades/nivells/${id}.json`,
+        objectiuVictoriaPct: OBJECTIUS[id],
+      })),
+      ...Object.entries(NIVELLS_PENDENTS).map(([id, motiu]) => ({ id, motiu })),
+    ],
   };
 }
 
@@ -307,7 +314,7 @@ function argsCli(args) {
   return {
     partides: Number(valor('partides', 200)),
     maxSegons: Number(valor('segons', SEGONS_MAXIMS)),
-    sortida: valor('sortida', resolve(joc, 'mesures', 'equilibri_20261212.json')),
+    sortida: valor('sortida', resolve(joc, 'mesures', 'equilibri_b23_20261212.json')),
   };
 }
 

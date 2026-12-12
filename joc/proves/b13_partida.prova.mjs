@@ -4,7 +4,7 @@
  * Carrega el nivell al context de debò (el mateix `crearContext` del joc), munta la
  * jugabilitat sencera i fa córrer el rellotge:
  *
- *   1. a 20:15 de joc (75 s reals) ha d'eixir la primera onada amb dos xiquets;
+ *   1. a 20:10 de joc (50 s reals) ha d'eixir la primera onada amb dos xiquets;
  *   2. quan arribe la tercera i la plaça es queda buida, la nit s'ha d'acabar en
  *      victòria (ho fa `victoria_onades.js`, no `final.js`);
  *   3. si la Perola es buida, no es guanya gens.
@@ -68,8 +68,8 @@ test('B13 · a 20:10 ix la primera onada amb dos xiquets per la porta', () => {
   ctx.iniciarPartida();
   avancar(ctx, 49, bucle);
   assert.equal(fets.onades.length, 0, 'abans de 50 s no ha d’eixir ningú');
-  avancar(ctx, 3, bucle);
-  assert.equal(fets.onades.length, 1, 'a 20:10 ha d’eixir la primera onada');
+  avancar(ctx, 2, bucle);
+  assert.equal(fets.onades.length, 1, 'en arribar a 20:10 ha d’eixir la primera onada');
   assert.equal(fets.onades[0].num, 1);
   assert.equal(fets.onades[0].nom, 'onada.morella.1.nom');
   // onades.js encara gasta `mentora.onada.<num>`; amb la pedaç de la .md gasta `onada.mentora`.
@@ -88,9 +88,11 @@ test('B13 · a 20:10 ix la primera onada amb dos xiquets per la porta', () => {
 test('B13 · les tres onades ixen a 20:10, 20:25 i 20:45', () => {
   const { ctx, fets, bucle } = partida();
   ctx.iniciarPartida();
-  avancar(ctx, 200, bucle);   // 40 minuts de joc → 20:40
+  avancar(ctx, 80, bucle);    // 80 s reals = 16 minuts de joc → 20:16
+  assert.deepEqual(fets.onades.map((o) => o.num), [1]);
+  avancar(ctx, 46, bucle);    // fins passats els 20:25
   assert.deepEqual(fets.onades.map((o) => o.num), [1, 2]);
-  avancar(ctx, 130, bucle);   // fins passats els 20:45
+  avancar(ctx, 101, bucle);   // fins passats els 20:45
   assert.deepEqual(fets.onades.map((o) => o.num), [1, 2, 3]);
   assert.ok(fets.mentora.some((k) => k === 'mentora.morella.onada.3' || k === 'mentora.onada.3'));
 });

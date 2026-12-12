@@ -123,6 +123,14 @@ export default {
       dibuixar(id, dades ?? {});
     }) ?? null;
 
+    // Una targeta d'entrada no pot quedar per damunt del resultat final. La cua
+    // tanca el seu estat en JOC_FI, però la capa visual és nostra i també s'ha
+    // d'amagar; si no, una targeta pendent (p. ex. el Moro Mussa) tapa la derrota.
+    this._offFi = ctx.bus?.on?.(EV.JOC_FI, () => {
+      // Usa el tancament visual original: el següent oient neteja la cua sencera.
+      try { tancarApi(); } catch { /* el final no depén de la capa d'ajuda */ }
+    }) ?? null;
+
     if (ctx.config?.debug) console.log('[targeta] R22.1 muntada (pausa apagada)');
     return api;
   },
@@ -130,8 +138,10 @@ export default {
   dispose() {
     try { this._off?.(); } catch { /* ja desubscrit */ }
     try { this._offCua?.(); } catch { /* ja desubscrit */ }
+    try { this._offFi?.(); } catch { /* ja desubscrit */ }
     this._off = null;
     this._offCua = null;
+    this._offFi = null;
     try { this.api?.tancar?.(); } catch { /* res */ }
     this.api = null;
   },

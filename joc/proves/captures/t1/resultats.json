@@ -1,0 +1,321 @@
+{
+  "data": "2026-12-12T22:41:33.837Z",
+  "baseUrl": "http://127.0.0.1:8769/joc/index.html",
+  "resolucionsVictoria": [
+    "1880x864",
+    "1280x720",
+    "412x915"
+  ],
+  "casos": [
+    {
+      "nivell": "micalet",
+      "resultat": "victoria",
+      "titol": "La Cremà!",
+      "construccio": {
+        "sala": "cau",
+        "x": 21,
+        "z": 21
+      },
+      "onades": [
+        {
+          "onada": 1,
+          "esperats": 6,
+          "creats": 6
+        },
+        {
+          "onada": 2,
+          "esperats": 9,
+          "creats": 9
+        },
+        {
+          "onada": 3,
+          "esperats": 9,
+          "creats": 9
+        },
+        {
+          "onada": 4,
+          "esperats": 15,
+          "creats": 15
+        },
+        {
+          "onada": 5,
+          "esperats": 8,
+          "creats": 8
+        }
+      ],
+      "b16": {
+        "actiu": false
+      },
+      "captures": [
+        {
+          "fitxer": "joc/proves/captures/t1/micalet-victoria-1880x864.jpg",
+          "resolucio": "1880x864",
+          "bytes": 183518
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/micalet-victoria-1280x720.jpg",
+          "resolucio": "1280x720",
+          "bytes": 121777
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/micalet-victoria-412x915.jpg",
+          "resolucio": "412x915",
+          "bytes": 67918
+        }
+      ]
+    },
+    {
+      "nivell": "micalet",
+      "resultat": "derrota",
+      "titol": "S'han endut la Perola",
+      "construccio": {
+        "sala": "cau",
+        "x": 21,
+        "z": 21
+      },
+      "captura": "joc/proves/captures/t1/micalet-derrota-1880x864.jpg",
+      "bytes": 148831
+    },
+    {
+      "nivell": "morella",
+      "resultat": "victoria",
+      "titol": "La festa del Sexenni!",
+      "construccio": {
+        "sala": "cau",
+        "x": 14,
+        "z": 14
+      },
+      "onades": [
+        {
+          "onada": 1,
+          "esperats": 2,
+          "creats": 2
+        },
+        {
+          "onada": 2,
+          "esperats": 4,
+          "creats": 4
+        },
+        {
+          "onada": 3,
+          "esperats": 8,
+          "creats": 8
+        }
+      ],
+      "b16": {
+        "actiu": false
+      },
+      "captures": [
+        {
+          "fitxer": "joc/proves/captures/t1/morella-victoria-1880x864.jpg",
+          "resolucio": "1880x864",
+          "bytes": 158963
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/morella-victoria-1280x720.jpg",
+          "resolucio": "1280x720",
+          "bytes": 107628
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/morella-victoria-412x915.jpg",
+          "resolucio": "412x915",
+          "bytes": 50933
+        }
+      ]
+    },
+    {
+      "nivell": "morella",
+      "resultat": "derrota",
+      "titol": "La Perola s'ha buidat",
+      "construccio": {
+        "sala": "cau",
+        "x": 14,
+        "z": 14
+      },
+      "captura": "joc/proves/captures/t1/morella-derrota-1880x864.jpg",
+      "bytes": 145868
+    },
+    {
+      "nivell": "peniscola",
+      "resultat": "victoria",
+      "titol": "El Papa Luna torna al tron!",
+      "construccio": {
+        "sala": "cau",
+        "x": 13,
+        "z": 14
+      },
+      "onades": [
+        {
+          "onada": 1,
+          "esperats": 4,
+          "creats": 4
+        },
+        {
+          "onada": 2,
+          "esperats": 7,
+          "creats": 7
+        },
+        {
+          "onada": 3,
+          "esperats": 9,
+          "creats": 9
+        }
+      ],
+      "b16": {
+        "actiu": false
+      },
+      "captures": [
+        {
+          "fitxer": "joc/proves/captures/t1/peniscola-victoria-1880x864.jpg",
+          "resolucio": "1880x864",
+          "bytes": 58451
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/peniscola-victoria-1280x720.jpg",
+          "resolucio": "1280x720",
+          "bytes": 44622
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/peniscola-victoria-412x915.jpg",
+          "resolucio": "412x915",
+          "bytes": 26600
+        }
+      ]
+    },
+    {
+      "nivell": "peniscola",
+      "resultat": "derrota",
+      "titol": "S'han endut la Perola",
+      "construccio": {
+        "sala": "cau",
+        "x": 13,
+        "z": 14
+      },
+      "captura": "joc/proves/captures/t1/peniscola-derrota-1880x864.jpg",
+      "bytes": 58604
+    },
+    {
+      "nivell": "castello",
+      "resultat": "victoria",
+      "titol": "Tombatossals s’unix a la colla!",
+      "construccio": {
+        "sala": "cau",
+        "x": 14,
+        "z": 14
+      },
+      "onades": [
+        {
+          "onada": 1,
+          "esperats": 2,
+          "creats": 2
+        },
+        {
+          "onada": 2,
+          "esperats": 5,
+          "creats": 5
+        },
+        {
+          "onada": 3,
+          "esperats": 6,
+          "creats": 6
+        }
+      ],
+      "b16": {
+        "actiu": true,
+        "objectius": 1,
+        "finalitzable": true
+      },
+      "captures": [
+        {
+          "fitxer": "joc/proves/captures/t1/castello-victoria-1880x864.jpg",
+          "resolucio": "1880x864",
+          "bytes": 134005
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/castello-victoria-1280x720.jpg",
+          "resolucio": "1280x720",
+          "bytes": 93801
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/castello-victoria-412x915.jpg",
+          "resolucio": "412x915",
+          "bytes": 47809
+        }
+      ]
+    },
+    {
+      "nivell": "castello",
+      "resultat": "derrota",
+      "titol": "La Magdalena espera un altre dia",
+      "construccio": {
+        "sala": "cau",
+        "x": 14,
+        "z": 14
+      },
+      "captura": "joc/proves/captures/t1/castello-derrota-1880x864.jpg",
+      "bytes": 150546
+    },
+    {
+      "nivell": "vilareal",
+      "resultat": "victoria",
+      "titol": "Tirorí! La nit de Reis és nostra!",
+      "construccio": {
+        "sala": "cau",
+        "x": 14,
+        "z": 14
+      },
+      "onades": [
+        {
+          "onada": 1,
+          "esperats": 2,
+          "creats": 2
+        },
+        {
+          "onada": 2,
+          "esperats": 6,
+          "creats": 6
+        },
+        {
+          "onada": 3,
+          "esperats": 6,
+          "creats": 6
+        }
+      ],
+      "b16": {
+        "actiu": true,
+        "objectius": 1,
+        "finalitzable": true
+      },
+      "captures": [
+        {
+          "fitxer": "joc/proves/captures/t1/vilareal-victoria-1880x864.jpg",
+          "resolucio": "1880x864",
+          "bytes": 144221
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/vilareal-victoria-1280x720.jpg",
+          "resolucio": "1280x720",
+          "bytes": 99501
+        },
+        {
+          "fitxer": "joc/proves/captures/t1/vilareal-victoria-412x915.jpg",
+          "resolucio": "412x915",
+          "bytes": 50257
+        }
+      ]
+    },
+    {
+      "nivell": "vilareal",
+      "resultat": "derrota",
+      "titol": "Els caramels tornen a casa",
+      "construccio": {
+        "sala": "cau",
+        "x": 14,
+        "z": 14
+      },
+      "captura": "joc/proves/captures/t1/vilareal-derrota-1880x864.jpg",
+      "bytes": 149382
+    }
+  ],
+  "errors": []
+}

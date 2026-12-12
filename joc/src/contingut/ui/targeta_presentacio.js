@@ -11,8 +11,9 @@
  *
  * Botó «Entesos!» i casella «No tornes a mostrar-ho». Després, al Bestiari (B).
  *
- * Els retrats pintats del paquet són la primera opció; els SVG en línia
- * només es mostren si un fitxer falta o no es pot carregar.
+ * Els retrats pintats WebP són l'art principal; l'SVG en línia només queda com a
+ * reserva si falla la càrrega d'un recurs. La targeta carrega el retrat pintat
+ * del monstre i `iaia/iaia_explicant.webp` per a la Iaia.
  *
  * Servei: `ui.targeta_presentacio`.
  *   mostrar(entrada) · tancar() · vist(tipus) · oblidar(tipus) · estat()
@@ -21,17 +22,9 @@
  */
 import { VERSIO_CONTRACTE } from '../../nucli/contracte.js';
 
-/** Fitxers reals del paquet: llista tancada, no una ruta construïda amb entrada externa. */
-export const RETRATS_PINTATS = Object.freeze(Object.fromEntries([
-  'butoni', 'bubota', 'quarantamaula', 'home_del_sac', 'bruixa',
-  'dimoni_xicotet', 'moro_mussa', 'home_dels_nassos', 'drac_patriarca',
-  'xiquet_fantasma', 'xiquet_carabassa', 'xiqueta_bruixeta', 'monitora_esplai',
-  'guiri_paella', 'president_falla', 'fallera_embutida', 'llauro_tractor',
-].map(tipus => [tipus, `retrats/retrat_${tipus}.webp`])));
+/* ─────────────── reserves SVG (32 × 32) i metadades dels tipus ───────────── */
 
-/* ─────────────── els retrats (SVG en línia, 32 × 32) ─────────────── */
-
-/** Retrats per tipus: els monstres i els xiquets, amb el color del model 3D. */
+/** Recanvis SVG per als monstres i els xiquets, amb el color del model 3D. */
 export const RETRATS = Object.freeze({
  "bruixa": {
   "classe": "monstre",
@@ -109,6 +102,10 @@ export const RETRATS = Object.freeze({
   "dibuix": "<path d=\"M8.6 7.2l2.6 4.2-4.6-.6zM23.4 7.2l-2.6 4.2 4.6-.6z\" fill=\"#c9b071\"/><path d=\"M5.4 18.4q0-7.6 10.6-7.6t10.6 7.6q0 6-10.6 6t-10.6-6z\" fill=\"#4c7a46\"/><path d=\"M9.4 18.6q6.6-2.6 13.2 0\" stroke=\"#2f5230\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"12\" cy=\"13.4\" r=\"1.8\" fill=\"#f0d68a\"/><circle cx=\"20\" cy=\"13.4\" r=\"1.8\" fill=\"#f0d68a\"/><circle cx=\"12\" cy=\"13.4\" r=\".7\" fill=\"#1b1622\"/><circle cx=\"20\" cy=\"13.4\" r=\".7\" fill=\"#1b1622\"/><path d=\"M10.6 21.4l2 2 1.8-2 1.8 2 1.8-2 2 2\" stroke=\"#f0ece0\" stroke-width=\"1.3\" fill=\"none\"/><path d=\"M16 10.6V6.4\" stroke=\"#2f5230\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
  }
 });
+
+/** Recursos pintats que s'ensenyen en la targeta d'arribada. */
+export const urlRetratPintat = (tipus, base = 'recursos/') => `${base}retrats/retrat_${tipus}.webp`;
+export const urlIaiaExplicant = (base = 'recursos/') => `${base}iaia/iaia_explicant.webp`;
 
 /** Cara de recanvi per a un tipus que no coneguem. */
 export const RETRAT_GENERIC = Object.freeze({
@@ -228,8 +225,9 @@ export class TargetaPresentacio {
    */
   constructor(ctx, { contenidor = null, pausa = true, recursos = null } = {}) {
     this.ctx = ctx;
-    // Buit explícit = SVG de reserva; per defecte es servix l'art del joc.
-    this.recursos = recursos === null ? './recursos/' : String(recursos);
+    // Els retrats pintats formen part de la targeta; si algun recurs falla,
+    // `_pintaImatge` conserva el dibuix SVG com a reserva.
+    this.recursos = recursos === null ? 'recursos/' : String(recursos);
     this.doc = ctx.doc ?? (typeof document !== 'undefined' ? document : null);
     this.contenidor = contenidor;
     this.pausa = !!pausa;
@@ -443,9 +441,9 @@ export class TargetaPresentacio {
     const tipus = dades.tipus;
     const cls = this.classe(tipus);
     const q = (s) => this.capa.querySelector(s);
-    this._pintaImatge(q('.fets-targeta__iaia'), 'iaia/iaia_explicant.webp',
-      () => svgIaia(this.expressio(tipus, dades), 150));
-    this._pintaImatge(q('.fets-targeta__retrat'), RETRATS_PINTATS[tipus],
+    this._pintaImatge(q('.fets-targeta__iaia'), urlIaiaExplicant(''),
+      () => svgIaia('explicant', 150));
+    this._pintaImatge(q('.fets-targeta__retrat'), urlRetratPintat(tipus, ''),
       () => svgRetrat(tipus, 132));
     q('.fets-targeta__etiqueta').textContent = cls === 'monstre' ? TEXT.etiquetaMonstre : TEXT.etiquetaXiquet;
     q('.fets-targeta-nom, .fets-targeta__nom').textContent = dades.nom ?? this.nom(tipus);
@@ -471,7 +469,7 @@ export class TargetaPresentacio {
    */
   _pintaImatge(caixa, cami, dibuix) {
     if (!caixa) return;
-    if (!this.recursos || !cami) { caixa.innerHTML = dibuix(); return; }
+    if (!this.recursos) { caixa.innerHTML = dibuix(); return; }
     caixa.innerHTML = '<img class="fets-targeta__img" alt="" src="' + esc(this.recursos + cami) + '">';
     const img = caixa.querySelector('img');
     if (!img) { caixa.innerHTML = dibuix(); return; }
@@ -518,9 +516,11 @@ export class TargetaPresentacio {
       cua: this._cua.length,
       vistes: [...this._vistes],
       linies: this.capa ? this.capa.querySelectorAll('.fets-targeta__linia').length : 0,
-      retrat: this.capa?.querySelector?.('.fets-targeta__retrat svg') ? true : false,
+      retrat: !!(this.capa?.querySelector?.('.fets-targeta__retrat img')
+        || this.capa?.querySelector?.('.fets-targeta__retrat svg')),
       imatge: this.capa?.querySelector?.('.fets-targeta__retrat img')?.getAttribute('src') ?? null,
       iaia: this.capa?.querySelector?.('.fets-targeta__iaia svg')?.getAttribute('viewBox') ?? null,
+      iaiaImatge: this.capa?.querySelector?.('.fets-targeta__iaia img')?.getAttribute('src') ?? null,
     };
   }
 
@@ -561,7 +561,7 @@ export const CSS = `
   animation:fets-llisca .28s cubic-bezier(.2,.9,.25,1)}
 .fets-targeta__retrat svg{display:block;width:100%;max-width:132px;height:auto;
   filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
-.fets-targeta__img{display:block;width:min(132px, 100%);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;
+.fets-targeta__img{display:block;width:132px;height:132px;object-fit:cover;border-radius:50%;
   border:2px solid #4b3760;background:#1a1322;
   filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
 .fets-targeta__col--iaia .fets-targeta__img{width:100%;height:auto;border-radius:10px;border-width:1px}
