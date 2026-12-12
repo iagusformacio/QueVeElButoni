@@ -21,7 +21,7 @@ function valors(nom) {
 function fitxer(url) { return resolve(joc, url.replace(/^\.\//, '')); }
 
 test('T4 · la versió PWA i el precache cobrixen codi, dades, vendor i recursos', () => {
-  assert.match(sw, /const VERSIO = 'butoni-v\d+-\d{8}-b23-ones-retrats';/);
+  assert.match(sw, /const VERSIO = 'butoni-v\d+-\d{8}-t1-playtest-b23-ones-retrats';/);
   assert.match(sw, /importScripts\('\.\/precache\.js'\)/);
   assert.match(sw, /BUTONI_PRECACHE_ESTATIC/);
   assert.match(sw, /BUTONI_PRECACHE_RECURSOS/);

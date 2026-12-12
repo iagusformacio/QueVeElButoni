@@ -50,7 +50,8 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
 #ui .fets-hud > .fets-hud-item { flex: 0 0 auto; }
 #ui #fets-hud-recerca, #ui #fets-hud-barra-recerca { display: none !important; }
 
-#fets-objectiu { top: var(--hud-sota) !important; }
+/* La posició vertical la calcula objectiu.js. El text llarg ha de poder-se llegir sencer. */
+#fets-objectiu { white-space: normal !important; overflow: visible !important; text-align: center; }
 #ui .fets-element .fets-atraccio { font-size: 12px !important; }
 #ui .fets-comptador-sala { font-size: 13px !important; }
 
@@ -115,13 +116,43 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   .fets-recerca-hud[data-lloc="dalt"] { top: calc(var(--hud-sota) + 74px) !important; }
   #ui .fets-minimapa { bottom: calc(var(--tactil-alt) + 8px) !important; left: 8px !important; }
   .fets-onada-cares { top: auto !important; bottom: calc(var(--tactil-alt) + 8px) !important; left: 200px !important; right: 8px !important; max-width: none; }
-  #ui .fets-iaia { bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
+  /* La bafarada va a l'esquerra del tutorial; el retrat menut queda fora del minimapa. */
+  #ui .fets-iaia { left: 8px !important; right: auto !important; width: min(15rem, calc(100vw - 160px)) !important; bottom: calc(var(--tactil-alt) + var(--onada-alt) + 24px) !important; }
+  #ui .fets-iaia-retrats { width: 4.5rem !important; height: 4.75rem !important; }
   .fets-tut-objectiu { top: calc(var(--hud-sota) + 122px) !important; right: 8px !important; }
+  /* El mateix botó «Com es juga?» ja és dins de la targeta del tutorial. */
+  #ui:has(.fets-tut-objectiu.visible) .fets-tut-ajuda { display: none; }
   /* El cartell «gira el mòbil» només ix una volta i tapava el tauler: se'n va del mig. */
   #ui .fets-tut-ajuda { right: auto !important; left: 8px !important; bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important; }
 }
 /* Q10 · M-05q/Q10 · en apaisat (620×480 i similars) la pila vertical de dalt ixia de
    la pantalla: el botó quedava a y<0. Amb poca alçària es fixa a la vora de baix. */
+/* Ronda 23:00 · Castelló a 1280×720: la faixa de la pròxima onada viu a la
+   dreta i podia cobrir la cua de l'objectiu central. En pantalles de tauleta
+   apaisada la barra té el seu carril, encara davall del HUD i fora de la faixa. */
+@media (min-width: 1100px) and (max-width: 1366px) and (max-height: 800px) {
+  #fets-objectiu {
+    left: 33% !important;
+    max-width: calc(100vw - 600px) !important;
+  }
+}
+
+/* Ronda 23:00 · Morella a 412×915: mentre el tutorial és visible, l'objectiu
+   normal i la recerca no han de competir-li el primer rengle. Així el requadre
+   puja davall del HUD i deixa sencera la bafarada de la Iaia. El botó d'ajuda
+   conserva l'esquerra però puja damunt del minimapa, no damunt del seu marc. */
+@media (max-width: 620px) {
+  #ui:has(.fets-tut-objectiu.visible) #fets-objectiu,
+  #ui:has(.fets-tut-objectiu.visible) ~ .fets-recerca-hud { display: none !important; }
+  #ui .fets-tut-objectiu {
+    top: calc(var(--hud-sota) + 2px) !important;
+    width: min(17rem, calc(100vw - 16px)) !important;
+  }
+  #ui .fets-tut-ajuda {
+    bottom: calc(var(--tactil-alt) + var(--onada-alt) + 72px) !important;
+  }
+}
+
 @media (max-width: 620px) and (max-height: 500px) {
   #ui .fets-tut-ajuda { bottom: 8px !important; }
 }

@@ -24,12 +24,12 @@ node joc/eines/simula_equilibri.mjs --partides 200 \
 
 Són 200 llavors × 3 perfils per nivell. El resultat és determinista; inclou registres individuals i els hashes de les dades. El simulador executa Morella i Peníscola, que són els nivells amb victòria per onades coberta pels perfils actuals. Micalet és un nivell antic fora de la campanya; Castelló i Vila-real depenen de `joc.b16.finalitzable()` i encara no tenen un perfil T2 que satisfaça eixe contracte. Per això no s’han presentat com si estigueren calibrats.
 
-| Nivell | Victòries | Derrotes | Sense fi al límit | Victòria | Objectiu | Caramels sobrants mitjans |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Morella | 183 / 600 | 48 | 369 | **30,50 %** | ≈90 % | 1.090,63 |
-| Peníscola | 431 / 600 | 0 | 169 | **71,83 %** | ≈75 % | 1.271,14 |
+| Nivell | Victòries | Derrotes | Sense fi al límit | Victòria | Objectiu | Caramels sobrants mitjans | Durada mitjana fins al fi |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Morella | 183 / 600 | 48 | 369 | **30,50 %** | ≈90 % | 1.090,63 | 561,75 s |
+| Peníscola | 600 / 600 | 0 | 0 | **100 %** | ≈75 % | 1.261,70 | 317,95 s |
 
-Els valors baixos —sobretot a Morella— són una regressió clara respecte de la mesura històrica amb els horaris anteriors; no es maquillen com un equilibri aconseguit. La majoria dels registres sense final encara conserven caramels (mínim 905 a Morella i 955 a Peníscola), mentre que els monstres s’han perdut i queden invasors vius o el límit s’esgota. Una prova exploratòria amb el doble de caramels inicials en les 10 primeres llavors no va millorar Morella (12/30 victòries amb les dades actuals contra 11/30 amb el doble) i només va canviar Peníscola de 23/30 a 24/30. Per tant **no s’han augmentat els caramels**: la mesura no assenyala falta de saldo com a causa, i inflar-lo no resol els casos sense final. Les xifres actuals queden registrades perquè una ronda posterior d’equilibri puga tractar el comportament de combat amb dades, sense alterar la pauta d’horaris acordada.
+El resultat de Morella continua sent una regressió clara respecte de la mesura històrica amb els horaris anteriors; no es maquilla com un equilibri aconseguit. En els seus registres sense final, el saldo restant és com a mínim 905 caramels, i els casos sense fi tenen invasors vius o el límit esgotat. Una prova exploratòria amb el doble de caramels inicials en les 10 primeres llavors tampoc va millorar Morella (12/30 victòries amb les dades actuals contra 11/30 amb el doble). Per tant **no s’han augmentat els caramels**: la mesura no assenyala falta de saldo com a causa, i inflar-lo no resol els casos sense final. Peníscola queda en 100 % amb els valors inicials vigents. Les xifres actuals queden registrades perquè una ronda posterior d’equilibri puga tractar el comportament de combat a Morella amb dades, sense alterar la pauta d’horaris acordada.
 
 ## Cobertura i històric
 
