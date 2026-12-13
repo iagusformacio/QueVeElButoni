@@ -151,6 +151,21 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   #ui .fets-tut-ajuda {
     bottom: calc(var(--tactil-alt) + var(--onada-alt) + 72px) !important;
   }
+  /* El primer pas del tutor i la salutació coincideixen en mòbil vertical.
+     Situem la Iaia entre el requadre superior i els panells de baix; el retrat
+     estret queda al marge del minimapa i de la targeta de pròxima onada. */
+  #ui:has(.fets-tut-objectiu.visible) .fets-iaia {
+    bottom: calc(var(--tactil-alt) + var(--onada-alt) + 16px) !important;
+    width: min(11.5rem, calc(100vw - 160px)) !important;
+  }
+  #ui:has(.fets-tut-objectiu.visible) .fets-iaia-nom { display: none; }
+  /* En vertical, deixa que es llija una bafarada cada vegada; el pas del
+     tutorial reapareix quan la Iaia acaba de parlar. */
+  #ui:has(.fets-iaia-bafarada.visible) .fets-tut-objectiu { visibility: hidden; }
+  #ui:has(.fets-tut-objectiu.visible) .fets-iaia-retrats {
+    width: 3rem !important;
+    height: 3.2rem !important;
+  }
 }
 
 @media (max-width: 620px) and (max-height: 500px) {

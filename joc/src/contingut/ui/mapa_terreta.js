@@ -124,6 +124,9 @@ export function nodesMapa({ pobles = POBLES, progres } = {}) {
   const p = progresNormalitzat(progres);
   const llista = (pobles ?? POBLES).filter((n) => n && typeof n.id === 'string');
   return llista.map((n, i) => {
+    // L'índex de campanya només porta dades de progrés (id, nom, fitxer) i no
+    // coordenades; conserva la posició visual canònica del poble en eixe cas.
+    const referent = POBLES.find((poble) => poble.id === n.id);
     const anterior = i > 0 ? llista[i - 1].id : null;
     const guanyat = p.guanyats.has(n.id);
     const obert = n.obertInicial === true || i === 0 || (anterior && p.guanyats.has(anterior)) || p.desbloquejats.has(n.id);
@@ -137,8 +140,8 @@ export function nodesMapa({ pobles = POBLES, progres } = {}) {
       num: Number.isInteger(n.num) ? n.num : i,
       nom: estat === ESTAT_POBLE.OCULT ? '?' : (n.nom ?? n.id),
       subtitol: estat === ESTAT_POBLE.OCULT ? '' : (n.subtitol ?? ''),
-      x: Number.isFinite(n.x) ? n.x : 50,
-      y: Number.isFinite(n.y) ? n.y : 50,
+      x: Number.isFinite(n.x) ? n.x : (referent?.x ?? 50),
+      y: Number.isFinite(n.y) ? n.y : (referent?.y ?? 50),
       monstre: n.monstre ?? null,
       ajudant: n.ajudant ?? null,
       estrelles: guanyat ? (p.estrelles[n.id] ?? 0) : 0,

@@ -14,6 +14,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import modul, {
   POBLES, ESTAT_POBLE, VERSIO_MAPA_TERRETA, COSTA,
@@ -127,6 +128,21 @@ test('B11 · partida nova: Morella oberta, la resta tancada i el «?» amagat', 
   assert.equal(estatDe(nodes, 'barraca'), ESTAT_POBLE.OCULT);
   assert.equal(nodes.find((n) => n.id === 'barraca').nom, '?', 'el poble ocult no ensenya el nom');
   assert.equal(pobleActual(nodes).id, 'morella');
+});
+
+test('T3 · l’índex real de campanya conserva les coordenades dels pobles al mapa', () => {
+  const nivells = JSON.parse(readFileSync(
+    new URL('../dades/nivells/index.json', import.meta.url), 'utf8',
+  )).nivells;
+  const nodes = nodesMapa({ pobles: nivells, progres: null });
+  for (const nivell of nivells) {
+    const posicio = POBLES.find((poble) => poble.id === nivell.id);
+    const node = nodes.find((poble) => poble.id === nivell.id);
+    assert.equal(node.x, posicio.x, `${nivell.id} x`);
+    assert.equal(node.y, posicio.y, `${nivell.id} y`);
+  }
+  assert.equal(new Set(nodes.map(({ x, y }) => `${x},${y}`)).size, nivells.length,
+    'cada poble té una posició pròpia, no s’apilen al centre');
 });
 
 test('B11 · guanyar Morella obri Peníscola i només Peníscola', () => {
