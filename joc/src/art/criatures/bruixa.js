@@ -11,6 +11,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -19,7 +23,7 @@ import { crearAnimEspantar } from './espant.js';
 const ALCADA_CANONICA = 0.6;
 
 const VARIANTS_BRUIXA = [
-  { mocador: 0x1e1926, falda: 0x26202e, davantal: 0x6e3b62, mitjaA: 0xc84b31, mitjaB: 0xebe0c8 },
+  { mocador: 0xbc7745, falda: 0x492552, davantal: 0x6e3b62, mitjaA: 0xc84b31, mitjaB: 0xebe0c8 },
   { mocador: 0x1a1e24, falda: 0x222630, davantal: 0x4b6340, mitjaA: 0x7b3fa0, mitjaB: 0xe6dec8 },
   { mocador: 0x241a1d, falda: 0x2b2024, davantal: 0x8c5a32, mitjaA: 0x3b6e5c, mitjaB: 0xf0e4cc },
 ];
@@ -53,7 +57,7 @@ function construirPlantillaBruixa(variantIdx) {
     new THREE.Vector2(0.04, 0.035),
   ];
   afegir('maluc', prepararPeca(
-    new THREE.LatheGeometry(perfilFalda, 9),
+    new THREE.LatheGeometry(perfilFalda, 16),
     pal.falda,
     CELDA_ATLES.TELA,
     { soroll: 0.004, llavor: 17 + variantIdx, ombraBaix: 0.26 }
@@ -75,7 +79,7 @@ function construirPlantillaBruixa(variantIdx) {
     new THREE.Vector2(0.035, 0.225),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilCos, 8),
+    new THREE.LatheGeometry(perfilCos, 12),
     pal.falda,
     CELDA_ATLES.TELA,
     { escala: [1.02, 1, 0.92], ombraBaix: 0.2 }
@@ -107,9 +111,9 @@ function construirPlantillaBruixa(variantIdx) {
 
   // Mocador negre de cap lligat sota la barbeta i caient en triangle per l'esquena (arriba a y ≈ 0,60 m)
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.084, 8, 7),
+    new THREE.SphereGeometry(0.084, 14, 10),
     pal.mocador,
-    CELDA_ATLES.TELA,
+    CELDA_ATLES.BATA_FLORS,
     {
       escala: [1.04, 1.06, 1.08],
       pos: [0, 0.076, -0.008],
@@ -126,13 +130,13 @@ function construirPlantillaBruixa(variantIdx) {
   afegir('cap', prepararPeca(
     new THREE.IcosahedronGeometry(0.026, 0),
     pal.mocador,
-    CELDA_ATLES.TELA,
+    CELDA_ATLES.BATA_FLORS,
     { escala: [1.3, 0.75, 0.9], pos: [0, -0.006, 0.042] }
   ));
   afegir('cap', prepararPeca(
     new THREE.ConeGeometry(0.056, 0.13, 5),
     pal.mocador,
-    CELDA_ATLES.TELA,
+    CELDA_ATLES.BATA_FLORS,
     { escala: [1.1, 1, 0.45], rot: [2.65, 0, 0], pos: [0, 0.025, -0.085] }
   ));
 
@@ -177,25 +181,30 @@ function construirPlantillaBruixa(variantIdx) {
     { pos: [-0.028, 0.085, 0.076], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
   ));
 
+  // Celles de plata i mig somriure sota el nas.
+  for (const costat of [-1, 1]) {
+    const arc = tubCorbat([[costat * 0.009, 0.106, 0.078], [costat * 0.03, 0.113, 0.069],
+      [costat * 0.052, 0.105, 0.055]], [0.004, 0.007, 0.002], 5, 4);
+    afegir('cap', prepararPeca(arc, 0xefdfc8, CELDA_ATLES.PEL));
+  }
+  afegir('cap', prepararPeca(tubCorbat([[-0.029, 0.046, 0.073], [0, 0.034, 0.093],
+    [0.026, 0.041, 0.075]], [0.002, 0.005, 0.002], 6, 4), 0x512527, CELDA_ATLES.PELL));
+
   // 3. BRAÇOS I GRANERA D'ESPART VALENCIANA
   for (const [osSup, osInf, s] of [
     ['bracEsq', 'avantbracEsq', -1],
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.025, 0.105, 5),
-      pal.falda,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.006, -0.05, 0] }
+      membre(0.028, [s * 0.015, -0.1, 0.02], 'muscle'),
+      pal.falda, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.023, 0.02, 0.095, 5),
-      0xdab092,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.046, 0.01] }
+      membre(0.023, [0, -0.095, 0.016], 'puny'),
+      0xdab092, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.024, 0),
+      maTancada(0.024, s),
       0xdab092,
       CELDA_ATLES.PELL,
       { escala: [0.9, 0.85, 1.2], pos: [0, -0.095, 0.02] }
@@ -246,13 +255,42 @@ function construirPlantillaBruixa(variantIdx) {
       ));
     }
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.052, 0.032, 0.096),
+      calcer(0.052, 0.032, 0.096),
       0x241d26,
       CELDA_ATLES.TELA,
       { pos: [0, -0.144, 0.018], ombraBaix: 0.25 }
     ));
   }
 
+  // Manteleta amb galó de coure i agulles de malaquita.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.012, 0.126, 0.012), 0xd89855, CELDA_ATLES.METALL,
+      { pos: [costat * 0.042, 0.166, 0.102], ombraBaix: 0.13, rot: [0, 0, -costat * 0.7] }));
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.012), 0x51d5ab, CELDA_ATLES.METALL,
+      { pos: [costat * 0.069, 0.042, 0.055], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  // Manolls d'espart que s'obrin a la punta de la granera.
+  for (let i = -3; i <= 3; i++) {
+    traç('granera', [[-0.049, -0.07, 0.042], [-0.062 + i * 0.009, -0.149, 0.079],
+      [-0.084 + i * 0.02, -0.215 - i * 0.005, 0.09 - i * i * 0.003]],
+      [0.005, 0.009, 0.007], i % 2 ? 0xb47b38 : 0xe9bb61, CELDA_ATLES.PALLA);
+  }
+  relleu('cap', [-0.028, 0.085, 0.095], [0.006, 0.011, 0.004], 0x142522);
+  relleu('cap', [0.024, 0.089, 0.089], [0.004, 0.004, 0.003], 0xffebbe);
+  for (const s of [-1, 1]) {
+    traç('cap', [[s * 0.01, 0.057, 0.088], [s * 0.03, 0.056, 0.078],
+      [s * 0.052, 0.069, 0.061]], [0.001, 0.004, 0.001], 0xa2654b);
+    traç('cos', [[s * 0.09, 0.206, 0.044], [s * 0.078, 0.155, 0.081],
+      [0, 0.098, 0.11]], [0.015, 0.012, 0.006], 0x714773);
+  }
+  relleu('cos', [0, 0.098, 0.112], [0.016, 0.021, 0.009], 0xe7ab46, CELDA_ATLES.METALL);
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

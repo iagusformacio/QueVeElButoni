@@ -145,41 +145,38 @@ let matTranslucent = null;
 const cacheFlash = new Map();
 const cacheParticula = new Map();
 
-/**
- * Material principal compartit per a criatures opaques i la Mà de la Iaia.
- * Amb `{ suau: true }` activa l'ombrejat suau d'alta qualitat (estil DK2 remasteritzat)
- * per als protagonistes (Butoni, Fallera Embutida, Moro Mussa).
- * @param {object} [opcions]
- * @returns {THREE.Material}
- */
-export function obtenirMaterialCriatura({ suau = false } = {}) {
-  const atles = obtenirAtlesCriatures();
-  if (suau) {
-    if (matCriaturaSuau) return matCriaturaSuau;
-    matCriaturaSuau = new THREE.MeshStandardMaterial({
-      color: NEUTRE,
-      vertexColors: true,
-      flatShading: false,
-      roughness: 0.62,
-      metalness: 0.08,
-      map: atles.difus,
-      emissive: colorDePaleta(PALETA.llum),
-      emissiveMap: atles.emissiu,
-      emissiveIntensity: INTENSITAT.ullCriatura,
-    });
-    return matCriaturaSuau;
+// Una mostra per cel·la de l’atles. Verd per a rugositat i blau per a metal·licitat.
+// L’ordre és el de les UV de Three, de baix cap amunt.
+let propietats = null;
+function acabatAtles() {
+  if (!propietats) {
+    const dades = new Uint8Array([
+      0, 218, 0, 255, 0, 225, 0, 255, 0, 120, 0, 255, 0, 85, 0, 255,
+      0, 70, 0, 255, 0, 85, 0, 255, 0, 112, 90, 255, 0, 86, 0, 255,
+      0, 178, 0, 255, 0, 105, 154, 255, 0, 143, 0, 255, 0, 165, 0, 255,
+      0, 235, 0, 255, 0, 171, 0, 255, 0, 211, 0, 255, 0, 224, 0, 255,
+    ]);
+    propietats = new THREE.DataTexture(dades, 4, 4);
+    propietats.needsUpdate = true;
   }
-  if (matCriatura) return matCriatura;
-  matCriatura = new THREE.MeshLambertMaterial({
-    color: NEUTRE,
-    vertexColors: true,
-    flatShading: true,
-    map: atles.difus,
+  return { roughness: 1, metalness: 1, roughnessMap: propietats, metalnessMap: propietats };
+}
+
+/** Els dos acabats comparteixen atles, incloses les zones lluminoses. */
+export function obtenirMaterialCriatura({ suau = false } = {}) {
+  const existent = suau ? matCriaturaSuau : matCriatura;
+  if (existent) return existent;
+  const atles = obtenirAtlesCriatures();
+  const mat = new THREE.MeshStandardMaterial({
+    color: NEUTRE, vertexColors: true, flatShading: false,
+    ...acabatAtles(), map: atles.difus,
     emissive: colorDePaleta(PALETA.llum),
     emissiveMap: atles.emissiu,
     emissiveIntensity: INTENSITAT.ullCriatura,
   });
-  return matCriatura;
+  if (suau) matCriaturaSuau = mat;
+  else matCriatura = mat;
+  return mat;
 }
 
 /**
@@ -215,8 +212,7 @@ export function obtenirMaterialMoble() {
     color: NEUTRE,
     vertexColors: true,
     flatShading: false,
-    roughness: 0.56,
-    metalness: 0.14,
+    ...acabatAtles(),
     map: atles.difus,
     emissive: colorDePaleta(PALETA.llum),
     emissiveMap: atles.emissiu,
@@ -276,6 +272,8 @@ export function obtenirMaterialParticula(colorHex = PALETA.llum) {
 
 /** Allibera els materials compartits si es reinicialitza el mòdul. */
 export function alliberarMaterials() {
+  propietats?.dispose();
+  propietats = null;
   matCriatura?.dispose();
   matCriaturaSuau?.dispose();
   matMoble?.dispose();

@@ -11,6 +11,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -82,22 +86,6 @@ function construirPlantillaBruixeta(variantIdx) {
     0xe8be9e,
     CELDA_ATLES.PELL,
     { escala: [1.02, 0.98, 0.98], pos: [0, 0.055, 0.008] }
-  ));
-
-  // Ulls vius i somriure entremaliat
-  for (const s of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.013, 5, 4),
-      0x1e1526,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.028, 0.062, 0.068] }
-    ));
-  }
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.028, 0.008, 0.012),
-    0xd4526e,
-    CELDA_ATLES.PELL,
-    { pos: [0, 0.034, 0.07] }
   ));
 
   // Dues trenes amb llaç taronja als costats
@@ -173,19 +161,15 @@ function construirPlantillaBruixeta(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.021, 0.019, 0.072, 5),
-      pal.barret,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.005, -0.034, 0] }
+      membre(0.021, [s * 0.01, -0.068, 0.015], 'muscle'),
+      pal.barret, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.018, 0.016, 0.068, 5),
-      0xe8be9e,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.032, 0.008] }
+      membre(0.018, [0, -0.068, 0.016], 'puny'),
+      0xe8be9e, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.02, 0),
+      maTancada(0.02, s),
       0xe8be9e,
       CELDA_ATLES.PELL,
       { pos: [0, -0.068, 0.016] }
@@ -223,19 +207,37 @@ function construirPlantillaBruixeta(variantIdx) {
   // 4. MITGES DE RATLLES TARONGES I BOTINS ARRAN DE TERRA (y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.022, 0.019, 0.095, 5),
-      pal.cinta,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.06, 0] }
+      membre(0.022, [0, -0.1075, 0], 'cama'),
+      pal.cinta, CELDA_ATLES.TELA, { ombraBaix: 0.25 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.048, 0.03, 0.088),
+      calcer(0.048, 0.03, 0.088),
       0x261d2e,
       CELDA_ATLES.TELA,
       { pos: [0, -0.115, 0.015], ombraBaix: 0.2 }
     ));
   }
 
+  // Estreles d’or suspeses de l’ala del barret.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.015), 0xffcf70, CELDA_ATLES.METALL,
+      { pos: [costat * 0.115, 0.081, 0.048], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  // Ulls vius i somriure entremaliat
+  const { traç, faccions } = taller(afegir);
+  faccions(0.028, 0.062, 0.07, 0.012, 0xf39b84, pal.cabell, 0.32);
+  traç('cap', [[-0.022, 0.037, 0.069], [0, 0.031, 0.076],
+    [0.021, 0.039, 0.07]], [0.001, 0.005, 0.001], 0x942d47);
+  for (const s of [-1, 1]) {
+    traç('cap', [[0, 0.121, 0.043], [s * 0.045, 0.102, 0.059], [s * 0.064, 0.046, 0.035]],
+      [0.016, 0.019, 0.002], pal.cabell, CELDA_ATLES.PEL);
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

@@ -252,7 +252,37 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
         // el maquinari no el pot, la cadena seguix sense ell: mai peta.
         try {
           const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');
-          gtao = new GTAOPass(escena, camera, ample, alt);
+          // El material de normals ignora l'alfa dels plans de fum. Si entren al
+          // mapa de profunditat, projecten rectangles foscos damunt de la Perola.
+          class OclusioCau extends GTAOPass {
+            ocults = [];
+
+            overrideVisibility() {
+              escena.traverseVisible((obj) => {
+                if (obj.isPoints || obj.isLine || obj.isSprite ||
+                    (obj.material?.transparent && !obj.material.depthWrite)) {
+                  this.ocults.push(obj);
+                  obj.visible = false;
+                }
+              });
+            }
+
+            restoreVisibility() {
+              for (const obj of this.ocults) obj.visible = true;
+              this.ocults.length = 0;
+            }
+
+            renderOverride(...args) {
+              const anterior = escena.overrideMaterial;
+              try {
+                super.renderOverride(...args);
+              } finally {
+                escena.overrideMaterial = anterior;
+                this.restoreVisibility();
+              }
+            }
+          }
+          gtao = new OclusioCau(escena, camera, ample, alt);
           gtao.output = GTAOPass.OUTPUT.Default;
           gtao.blendIntensity = 0.85;
           gtao.updateGtaoMaterial({
@@ -285,11 +315,7 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
           ctx.log('motor', `postprocessament muntat (MSAA + ${gtao ? 'GTAO + ' : ''}bloom suau + vinyeta + to morat/càlid)`);
         }
       } catch (err) {
-        muntat = false;
-        composer = null;
-        bloom = null;
-        tramat = null;
-        gtao = null;
+        destruir();
         if (!avisat && typeof ctx.log === 'function') {
           avisat = true;
           ctx.log('motor', `postprocessament no disponible (${err?.message ?? err}); es dibuixa directe`);
@@ -309,10 +335,9 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
     const alt = Math.max(1, Math.round((escenaCtl.alcada || 360) * (escenaCtl.escala || 1)));
     sincronitzarUniforms(ample, alt);
     if (ample === midaAnterior.x && alt === midaAnterior.y) return;
-    midaAnterior = { x: ample, y: alt };
+    // El compositor ja redimensiona totes les passades, incloses GTAO i floració.
     composer.setSize(ample, alt);
-    bloom?.setSize?.(ample, alt);
-    gtao?.setSize?.(ample, alt);
+    midaAnterior = { x: ample, y: alt };
   }
 
   function esQualitatBaixa() {
@@ -327,7 +352,6 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
    */
   function render(dt) {
     if (!muntat || !volgut || esQualitatBaixa()) return false;
-    ajustarMida();
     const info = renderer?.info ?? null;
     const autoPrev = info ? info.autoReset : undefined;
     if (info) {
@@ -335,7 +359,14 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
       info.reset?.();
     }
     try {
+      ajustarMida();
       composer.render(Math.min(0.1, Math.max(0, dt || 0.016)));
+    } catch (error) {
+      // Si falla la reserva de memòria, el motor dibuixa directament este fotograma.
+      volgut = false;
+      renderer.setRenderTarget(null);
+      ctx.log?.('motor', `Postprocessament desactivat: ${error.message}`);
+      return false;
     } finally {
       if (info && autoPrev !== undefined) info.autoReset = autoPrev;
     }
@@ -399,10 +430,9 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
 
   /** Allibera els buffers. */
   function destruir() {
+    // El compositor allibera els seus dos buffers. Cada passada té recursos propis.
+    for (const passada of composer?.passes ?? []) passada.dispose?.();
     composer?.dispose?.();
-    bloom?.dispose?.();
-    tramat?.dispose?.();
-    gtao?.dispose?.();
     gtao = null;
     composer = null;
     bloom = null;

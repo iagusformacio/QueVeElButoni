@@ -11,6 +11,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -113,10 +117,10 @@ function construirPlantillaHomeSac(variantIdx) {
   // Celles espesses grises i ulls profunds que brillen tènuement
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.016, 5, 4),
+      new THREE.SphereGeometry(0.019, 8, 6),
       0xffffff,
       CELDA_ATLES.ULL_GROC,
-      { pos: [s * 0.034, 0.098, 0.078], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
+      { pos: [s * 0.034, 0.098, 0.089], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
     ));
     afegir('cap', prepararPeca(
       new THREE.BoxGeometry(0.038, 0.015, 0.026),
@@ -140,9 +144,16 @@ function construirPlantillaHomeSac(variantIdx) {
     }
   ));
 
+  for (let i = -3; i <= 3; i++) {
+    const x = 0.019 * i;
+    const barba = tubCorbat([[x, 0.048, 0.084], [x, 0.003, 0.122 - Math.abs(x) * 0.41],
+      [x * 0.76, -0.095 + Math.abs(x), 0.114]], [0.009, 0.018, 0.001], 5, 5);
+    afegir('cap', prepararPeca(barba, i % 2 ? pal.barba : 0xd5c4a8, CELDA_ATLES.PEL));
+  }
+
   // Barret d'ala ampla vell, tort i amb un forat oscat a l'ala i la copa (arriba a y ≈ 0,85 m)
   afegir('cap', prepararPeca(
-    new THREE.CylinderGeometry(0.185, 0.195, 0.016, 10),
+    new THREE.CylinderGeometry(0.146, 0.156, 0.016, 16),
     pal.barret,
     CELDA_ATLES.TELA,
     {
@@ -151,7 +162,7 @@ function construirPlantillaHomeSac(variantIdx) {
         // Osca d'ala trencada al costat dret i ondulació gastada
         const osca = (x > 0.08 && z > 0.04) ? 0.68 : 1;
         const ona = Math.sin(Math.atan2(z, x) * 3) * 0.014;
-        return [x * osca, y + ona, z * osca];
+        return [x * osca, y + ona + Math.max(0, z) * 0.27, z * osca];
       },
     }
   ));
@@ -234,19 +245,15 @@ function construirPlantillaHomeSac(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.048, 0.044, 0.17, 6),
-      pal.abric,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.01, -0.08, 0] }
+      membre(0.048, [s * 0.02, -0.15, 0.03], 'muscle'),
+      pal.abric, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.044, 0.052, 0.16, 6),
-      pal.abric,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.075, 0.01] }
+      membre(0.044, [0, -0.16, 0.016], 'puny'),
+      pal.abric, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.042, 0),
+      maTancada(0.042, s),
       0xd6a583,
       CELDA_ATLES.PELL,
       { escala: [0.95, 0.85, 1.15], pos: [0, -0.165, 0.022] }
@@ -256,19 +263,39 @@ function construirPlantillaHomeSac(variantIdx) {
   // 5. BOTES DE PELL GASTADES (soles exactament a y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.046, 0.042, 0.17, 6),
-      0x2f2622,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.095, 0] }
+      membre(0.046, [0, -0.18, 0], 'cama'),
+      0x2f2622, CELDA_ATLES.TELA, { ombraBaix: 0.25 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.082, 0.062, 0.145),
+      calcer(0.082, 0.062, 0.145),
       0x3d271c,
       CELDA_ATLES.PELL,
       { pos: [0, -0.199, 0.028], soroll: 0.002, llavor: 97, ombraBaix: 0.25 }
     ));
   }
 
+  // Cabells blancs als costats de la barba i sivelles dels tirants.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.029, 0.113, 6), 0xb9ad9c, CELDA_ATLES.PEL,
+      { pos: [costat * 0.045, 0.023, 0.077], ombraBaix: 0.13, rot: [-0.28, 0, -costat * 2.94] }));
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.045, 0.026, 0.018), 0xf6c364, CELDA_ATLES.METALL,
+      { pos: [costat * 0.081, 0.211, 0.094], ombraBaix: 0.13, rot: [0, 0, 0] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  for (const s of [-1, 1]) {
+    traç('cap', [[0, 0.059, 0.122], [s * 0.035, 0.051, 0.126],
+      [s * 0.067, 0.023, 0.085]], [0.012, 0.02, 0.002], 0xc7ae8d, CELDA_ATLES.PEL);
+    traç('cos', [[s * 0.115, 0.29, -0.085], [s * 0.104, 0.334, 0.016],
+      [s * 0.103, 0.217, 0.133], [s * 0.139, 0.076, 0.084]],
+      [0.022, 0.024, 0.019], 0xb48a52, CELDA_ATLES.ESPART);
+    relleu('cos', [s * 0.104, 0.214, 0.148], [0.018, 0.023, 0.007], 0x886035, CELDA_ATLES.METALL);
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

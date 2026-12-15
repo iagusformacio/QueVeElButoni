@@ -80,12 +80,12 @@ export function aplicarLlumCau(escena, { intensitat = 1, emissiu = 0.22, brillan
 
   // 1 · El cel del cau: clar a dalt, morat a baix. És el que fa que les cares de
   //     dalt de la roca es vegen (Claude: «cares de dalt visibles»).
-  const hemi = new THREE_.HemisphereLight(0xa48fd0, 0x3b2d55, 1.25 * intensitat);
+  const hemi = new THREE_.HemisphereLight(0x90b4ce, 0x3b2d55, 0.62 * intensitat);
   hemi.name = 'llum_cau_hemisferi';
   grup.add(hemi);
 
   // 2 · Farciment càlid des de dalt a l'esquerra: el relleu de la pedra parla.
-  const calid = new THREE_.DirectionalLight(0xffd6ae, 0.62 * intensitat);
+  const calid = new THREE_.DirectionalLight(0xffce96, 0.42 * intensitat);
   calid.name = 'llum_cau_farciment';
   calid.position.set(-22, 30, 18);
   calid.castShadow = false;

@@ -12,6 +12,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -128,28 +132,6 @@ function construirPlantillaPresident(variantIdx) {
     { escala: [1.04, 1.05, 1.04], rot: [-0.28, 0, 0], pos: [0, 0.102, -0.006] }
   ));
 
-  // Celles arquejades, ulls i bigot poblat
-  for (const s of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.013, 5, 4),
-      0x1a1420,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.03, 0.098, 0.08] }
-    ));
-    afegir('cap', prepararPeca(
-      new THREE.BoxGeometry(0.03, 0.01, 0.016),
-      0x38353d,
-      CELDA_ATLES.PEL,
-      { rot: [0, 0, -s * 0.12], pos: [s * 0.03, 0.114, 0.082] }
-    ));
-  }
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.064, 0.018, 0.024),
-    0x38353d,
-    CELDA_ATLES.PEL,
-    { pos: [0, 0.062, 0.084] }
-  ));
-
   // Puret marró amb punta de brasa encesa a la comissura!
   afegir('cap', prepararPeca(
     new THREE.CylinderGeometry(0.011, 0.01, 0.072, 5),
@@ -170,19 +152,15 @@ function construirPlantillaPresident(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.038, 0.034, 0.135, 6),
-      pal.americana,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.008, -0.065, 0] }
+      membre(0.038, [s * 0.012, -0.125, 0.015], 'muscle'),
+      pal.americana, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.033, 0.03, 0.12, 6),
-      pal.americana,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.058, 0.008] }
+      membre(0.033, [0, -0.12, 0.016], 'puny'),
+      pal.americana, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.026, 0),
+      maTancada(0.026, s),
       0xdfa888,
       CELDA_ATLES.PELL,
       { pos: [0, -0.12, 0.018] }
@@ -214,19 +192,37 @@ function construirPlantillaPresident(variantIdx) {
   // 4. PANTALONS DE VESTIR I SABATES LLUENTES ARRAN DE TERRA (y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.044, 0.036, 0.22, 6),
-      pal.americana,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.14, 0] }
+      membre(0.044, [0, -0.25, 0], 'cama'),
+      pal.americana, CELDA_ATLES.TELA, { ombraBaix: 0.25 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.068, 0.044, 0.125),
+      calcer(0.068, 0.044, 0.125),
       0x17141c,
       CELDA_ATLES.PELL,
       { pos: [0, -0.268, 0.022], ombraBaix: 0.22 }
     ));
   }
 
+  // Solapes de setí amb vora daurada.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.012, 0.118, 0.012), 0xe4b55c, CELDA_ATLES.METALL,
+      { pos: [costat * 0.054, 0.219, 0.12], ombraBaix: 0.13, rot: [0, 0, -costat * 0.54] }));
+  }
+
+  // Celles arquejades, ulls i bigot poblat
+  const { relleu, traç, faccions } = taller(afegir);
+  faccions(0.03, 0.098, 0.086, 0.013, 0xd78f66, 0x38353d, -0.59);
+  for (const s of [-1, 1]) {
+    traç('cap', [[0, 0.074, 0.098], [s * 0.018, 0.072, 0.096],
+      [s * 0.041, 0.076, 0.082]], [0.009, 0.011, 0.001], 0x38353d, CELDA_ATLES.PEL);
+  }
+  relleu('cos', [0.037, 0.174, 0.136], [0.03, 0.033, 0.011], 0xfbc64c, CELDA_ATLES.METALL);
+  relleu('cos', [0.037, 0.174, 0.145], [0.017, 0.02, 0.006], 0x981834);
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

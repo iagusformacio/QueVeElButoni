@@ -510,10 +510,10 @@ const CACHE_PARTS = new WeakMap();
  */
 export function crearMaterialRic(THREE, clau, repeticions = 1) {
   if (!THREE?.CanvasTexture || !CLAUS_AMB_DIBUIX.includes(clau)) return null;
-  const tex = (nom, canvas, srgb) => {
+  const tex = (nom, crear, srgb) => {
     const cau = `${nom}|${repeticions}`;
     if (!CACHE_TEXTURES.has(cau)) {
-      const t = new THREE.CanvasTexture(canvas);
+      const t = new THREE.CanvasTexture(crear({ mida: 512 }));
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repeticions, repeticions);
@@ -525,18 +525,21 @@ export function crearMaterialRic(THREE, clau, repeticions = 1) {
   };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: false });
   if (clau === 'coure') {
-    mat.map = tex('coure', crearCoure(), true);
-    mat.roughnessMap = tex('coure_rugos', crearCoureRugos(), false);
-    mat.metalness = 1;
+    mat.map = tex('coure', crearCoure, true);
+    mat.roughnessMap = tex('coure_rugos', crearCoureRugos, false);
+    // El mateix gravat regula la reflexió i el relleu del martellejat.
+    mat.bumpMap = mat.roughnessMap;
+    mat.bumpScale = 0.012;
+    mat.metalness = 0.84;
     mat.roughness = 0.74;      // el mapa encara matisa: 0,74 × mapa
     mat.envMapIntensity = 2.10; // sense reflexos el coure viu es veu negre
   } else if (clau === 'almivar') {
-    mat.map = tex('almivar', crearAlmivar(), true);
+    mat.map = tex('almivar', crearAlmivar, true);
     mat.roughness = 0.22;
     mat.metalness = 0.05;
     mat.envMapIntensity = 0.7;
   } else {
-    mat.map = tex('aigua', crearVortex(), true);
+    mat.map = tex('aigua', crearVortex, true);
     mat.roughness = 0.10;
     mat.metalness = 0.25;
     mat.envMapIntensity = 1.35;
@@ -670,6 +673,18 @@ export function prepararDesgranat(malla, THREE, clau, {
     triangles: sel.length,
     total,
   };
+  // En separar el metall deixa d’usar l’atles de 4 × 4. Recuperem la superfície
+  // completa de la textura perquè el martellejat no quede ampliat en un racó.
+  const uv = parts.sel.attributes.uv;
+  if (clau === 'coure' && uv) {
+    for (let i = 0; i < uv.count; i++) {
+      const u = uv.getX(i);
+      const v = uv.getY(i);
+      if (u >= 0.25 && u <= 0.5 && v >= 0.5 && v <= 0.75) {
+        uv.setXY(i, (u - 0.28125) / 0.1875, (v - 0.53125) / 0.1875);
+      }
+    }
+  }
   if (font !== geo) font.dispose();
   cau.set(cauClau, parts);
   return parts;
@@ -762,7 +777,11 @@ export function aplicarMetalls(escena, THREE, {
     const ric = crearMaterialRic(THREE, clau, repeticions);
     if (!ric) return false;
     mat.map = ric.map;
-    if (clau === 'coure') mat.roughnessMap = ric.roughnessMap;
+    if (clau === 'coure') {
+      mat.roughnessMap = ric.roughnessMap;
+      mat.bumpMap = ric.bumpMap;
+      mat.bumpScale = ric.bumpScale;
+    }
     mat.roughness = ric.roughness;
     mat.metalness = ric.metalness;
     mat.envMapIntensity = ric.envMapIntensity;
@@ -865,7 +884,11 @@ export function aplicarMetallsAMalla(malla, THREE, clau, {
   if (!ric) return false;
   const mat = clonar ? base.clone() : base;
   mat.map = ric.map;
-  if (clau === 'coure') mat.roughnessMap = ric.roughnessMap;
+  if (clau === 'coure') {
+    mat.roughnessMap = ric.roughnessMap;
+    mat.bumpMap = ric.bumpMap;
+    mat.bumpScale = ric.bumpScale;
+  }
   mat.roughness = ric.roughness;
   mat.metalness = ric.metalness;
   mat.envMapIntensity = ric.envMapIntensity;

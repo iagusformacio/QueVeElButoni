@@ -284,12 +284,20 @@ function construirTors(pal, material, llav) {
       p.push(prepararPeca(new THREE.SphereGeometry(0.014, 5, 4), BOTO, CELDA_ATLES.METALL,
         { pos: [Math.sin(s * obert) * r, y, Math.cos(obert) * r * ESCALA_Z_TORS + 0.008] }));
     }
-    p.push(prepararPeca(new THREE.BoxGeometry(0.022, 0.62, 0.02), pal.armillaFosca, CELDA_ATLES.TELA,
-      { pos: [Math.sin(s * obert) * 0.375, 1.53, Math.cos(obert) * 0.375 * ESCALA_Z_TORS + 0.004],
-        rot: [0.04, s * 0.38, 0] }));
+    const vora = [1.22, 1.4, 1.58, 1.7, 1.8, 1.87].map(y => {
+      const r = radiTors(y) + 0.019;
+      return [Math.sin(s * obert) * r, y, Math.cos(obert) * r * (ESCALA_Z_TORS + 0.012)];
+    });
+    p.push(prepararPeca(tubCorbat(vora, [0.014, 0.016, 0.009], 7, 5),
+      pal.armillaFosca, CELDA_ATLES.TELA, { ombraBaix: 0.26 }));
   }
 
   // faixa ampla, amb el nus i les puntes al costat esquerre
+  // Tancadors de la faixa
+  for (const costat of [-1, 1]) {
+    p.push(prepararPeca(new THREE.OctahedronGeometry(0.027), 0xf4bf5d, CELDA_ATLES.METALL,
+      { pos: [costat * 0.083, 1.12, (radiTors(1.12) + 0.042) * ESCALA_Z_TORS], escala: [0.8, 1.45, 0.6], ombraBaix: 0.12 }));
+  }
   const perfilFaixa = [[radiTors(1.00) + 0.030, 1.00], [radiTors(1.07) + 0.040, 1.07], [radiTors(1.15) + 0.040, 1.15],
     [radiTors(1.23) + 0.028, 1.23]];
   p.push(prepararPeca(new THREE.LatheGeometry(v2(perfilFaixa), 12), pal.faixa, CELDA_ATLES.TELA,

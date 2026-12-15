@@ -111,13 +111,11 @@ export function construirGeometriaTorxa() {
     { pos: [0, 0.59, 0.14], ombraBaix: 0 }
   ));
 
-  // C16: una torxa a 30 caselles ha de vore's com un punt clar a la paret.
-  p.push(prepararPeca(
-    new THREE.CylinderGeometry(0.058, 0.042, 0.03, 8),
-    PALETA.paper,
-    CELDA_ATLES.METALL,
-    { pos: [0, 0.645, 0.08], ombraBaix: 0 }
-  ));
+  // La punta es corba sobre la metxa. El nucli queda visible inclús des de dalt.
+  af(prepararPeca(new THREE.ConeGeometry(0.049, 0.19, 7), PALETA.foc_palid,
+    CELDA_ATLES.ULL_BRASA, { pos: [0.026, 0.609, 0.148], rot: [0.13, 0, -0.36], ombraBaix: 0 }));
+  af(prepararPeca(new THREE.TorusGeometry(0.084, 0.012, 4, 9), PALETA.or,
+    CELDA_ATLES.METALL, { pos: [0, 0.45, 0.123], rot: [Math.PI / 2 + 0.32, 0, 0] }));
 
   return normalitzarBase(fusionarGeometries(p));
 }
@@ -169,6 +167,12 @@ export function construirGeometriaColumnaRomana() {
   // C16: a 13 caselles la columna era una pedra més; ara té basa, corona i arestes.
   llegibleDeLluny(p, { radi: 0.30, alcada: 1.12, arestes: 4 });
 
+  // Motlura de l’equí i filet de la basa.
+  for (const [y, radi] of [[0.227, 0.257], [1.035, 0.237]]) {
+    af(prepararPeca(new THREE.CylinderGeometry(radi, radi - 0.02, 0.052, 12, 1, true),
+      PALETA.paper, CELDA_ATLES.PEDRA, { pos: [0, y, 0], ombraBaix: 0.28 }));
+  }
+
   return normalitzarBase(fusionarGeometries(p));
 }
 
@@ -198,14 +202,21 @@ export function construirGeometriaMicalet() {
     ));
   }
 
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI + Math.PI / 8;
-    af(prepararPeca(
-      new THREE.BoxGeometry(0.16, 0.30, 0.94),
-      i % 2 === 0 ? PALETA.foc_palid : PALETA.pedra_fosca,
-      i % 2 === 0 ? CELDA_ATLES.ULL_BRASA : CELDA_ATLES.PEDRA,
-      { rot: [0, a, 0], pos: [0, 2.16, 0], ombraBaix: 0 }
-    ));
+  // Huit finestres ogivals amb brancals calcaris i llum de campanar.
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4 + Math.PI / 8;
+    const posicio = (x, y, z) => [Math.sin(angle) * z + Math.cos(angle) * x,
+      y, Math.cos(angle) * z - Math.sin(angle) * x];
+    af(prepararPeca(new THREE.BoxGeometry(0.162, 0.27, 0.026),
+      i % 2 ? PALETA.foc_palid : PALETA.pedra_fosca,
+      i % 2 ? CELDA_ATLES.ULL_BRASA : CELDA_ATLES.PEDRA,
+      { pos: posicio(0, 2.135, 0.435), rot: [0, angle, 0], ombraBaix: 0.08 }));
+    for (const costat of [-1, 1]) {
+      af(prepararPeca(new THREE.BoxGeometry(0.033, 0.28, 0.048), PALETA.paper,
+        CELDA_ATLES.PEDRA, { pos: posicio(costat * 0.094, 2.135, 0.44), rot: [0, angle, 0] }));
+      af(prepararPeca(new THREE.BoxGeometry(0.034, 0.146, 0.05), PALETA.paper,
+        CELDA_ATLES.PEDRA, { pos: posicio(costat * 0.048, 2.32, 0.44), rot: [0, angle, costat * 0.74] }));
+    }
   }
 
   af(prepararPeca(

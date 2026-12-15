@@ -23,7 +23,7 @@ export const MAX_LLUMS_SALA = 4;
 const CONFIG = Object.freeze({
   // R11.2.2 · la Perola és una olla de coure amb caramels calents: escalfa, no
   // pinta la rajola de magenta (abans `0xa855f0` a 8,5).
-  perola: { color: 0xff9a55, distancia: 10.5, base: 6.2, pols: 1.6, freq: 0.85, y: 1.35, decay: 1.8 },
+  perola: { color: 0xff943e, distancia: 8.5, base: 7.6, pols: 1.6, freq: 0.85, y: 1.35, decay: 1.8 },
   pou: { color: 0x38dc98, distancia: 11, base: 11.5, pols: 1.8, freq: 1.9, y: 1.15, decay: 1.35 },
   cau: { color: 0xffb060, distancia: 9.5, base: 6.8, pols: 0.9, freq: 1.35, y: 1.35, decay: 1.5 },
   forn: { color: 0xffb060, distancia: 10, base: 8.2, pols: 1.4, freq: 1.75, y: 1.35, decay: 1.45 },
@@ -58,7 +58,7 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
     escenaCtl.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   }
 
-  const llumHemisferi = new THREE.HemisphereLight(0xa482e8, 0x2d1e48, 0.92);
+  const llumHemisferi = new THREE.HemisphereLight(0x89a4db, 0x382541, 0.47);
   llumHemisferi.name = 'llum_rebot_morat';
   grup.add(llumHemisferi);
 
@@ -93,21 +93,21 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
   // Ara la nit continua sent nit, però cada cosa llig amb els seus colors: menys
   // morat a l'ambient i a l'hemisferi i més farciment càlid (0xffc890).
   if (llumsBase.ambient) {
-    llumsBase.ambient.color?.setHex?.(0x4e3a70);
+    llumsBase.ambient.color?.setHex?.(0x58607e);
     llumsBase.ambient.intensity = 1.75;
   }
   if (llumsBase.hemisferi) {
-    llumsBase.hemisferi.color?.setHex?.(0x8f7ac0);
-    llumsBase.hemisferi.groundColor?.setHex?.(0x453164);
+    llumsBase.hemisferi.color?.setHex?.(0x9bb8d5);
+    llumsBase.hemisferi.groundColor?.setHex?.(0x714842);
     llumsBase.hemisferi.intensity = 0.85;
   }
   if (llumsBase.freda) {
-    llumsBase.freda.color?.setHex?.(0xc2cdf6);
-    llumsBase.freda.intensity = 0.95;
+    llumsBase.freda.color?.setHex?.(0xb6d5f8);
+    llumsBase.freda.intensity = 1.18;
   }
   if (llumsBase.farciment) {
     llumsBase.farciment.color?.setHex?.(0xffc890);
-    llumsBase.farciment.intensity = 0.78;
+    llumsBase.farciment.intensity = 0.68;
   }
   if (escenaCtl.escena?.fog && 'density' in escenaCtl.escena.fog) {
     escenaCtl.escena.fog.color?.setHex?.(0x4a3a66);

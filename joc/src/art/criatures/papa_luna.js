@@ -12,7 +12,7 @@
  *    (ivori, granat, or); damunt porta una **closca de pedra** —la mateixa geometria, un poc
  *    més gran, amb cares planes com una talla— que es va fonent mentre s'alça. Així el pas
  *    d'estàtua a persona és un sol número (`postura`), no dos models que s'amaguen.
- *  · **LA CAPA PLUVIAL, DE SET PANYS.** No és un tub: són set panells de vellut granat que
+ *  · **LA CAPA PLUVIAL, DE NOU PLECS.** No és un tub: són nou plecs de vellut granat que
  *    pengen de les espatles obrint-se cap avall, amb el rivet d'or i el fermall al pit. És el
  *    que fa que el blanc de la barba es veja: la barba no lluita contra la túnica blanca, sinó
  *    contra el granat de la capa.
@@ -202,36 +202,18 @@ function construirCos(pal, { variant = 0, material = null } = {}) {
   cosPeces.push(prepararPeca(new THREE.TorusGeometry(0.288, 0.010, 4, 16), pal.or, CELDA_ATLES.METALL,
     { rot: [Math.PI / 2, 0, 0], escala: [1, 0.95, 1], pos: [0, 0.105, 0] }));
 
-  // plecs: sis crestes verticals, primetes, perquè el con no semble un embut
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.24;
-    const x = Math.cos(a) * 0.246;
-    const z = Math.sin(a) * 0.234;
-    cosPeces.push(prepararPeca(new THREE.CylinderGeometry(0.010, 0.026, 0.62, 4), IVORI_FOSC, CELDA_ATLES.TELA,
-      { rot: [-0.06, -a, 0], pos: [x, 0.34, z], llavor: llav + 20 + i }));
-  }
-
-  /* ══ 2 · LA CAPA PLUVIAL: set panys de vellut granat ══ */
-  const PANYS = 9;
-  for (let i = 0; i < PANYS; i++) {
-    const a = Math.PI + (-1.55 + (i / (PANYS - 1)) * 3.10);   // arc de l'esquena, obert pel davant
-    const radi = 0.262;
-    const x = Math.sin(a) * radi;
-    const z = Math.cos(a) * radi * 0.94;
-    const to = i % 2 === 0 ? pal.casulla : pal.casullaFosca;
-    cosPeces.push(prepararPeca(new THREE.BoxGeometry(0.082, 0.68, 0.022), to, CELDA_ATLES.TELA,
-      {
-        rot: [0.16, a, 0], pos: [x, 0.690, z],
-        llavor: llav + 30 + i, ombraBaix: 0.36,
-      }));
-    // rivet d'or al baix de cada pany
-    cosPeces.push(prepararPeca(new THREE.BoxGeometry(0.084, 0.024, 0.026), pal.or, CELDA_ATLES.METALL,
-      { rot: [0.16, a, 0], pos: [x * 1.05, 0.362, z * 1.05] }));
-    // faula d'or vertical als dos panys de la vora: la capa té «mà»
-    if (i === 0 || i === PANYS - 1) {
-      cosPeces.push(prepararPeca(new THREE.BoxGeometry(0.020, 0.68, 0.026), pal.or, CELDA_ATLES.METALL,
-        { rot: [0.16, a, 0], pos: [x * 1.01, 0.690, z * 1.01] }));
-    }
+  // Vellut continu, obert pel davant, amb el galó d'or sobre el mateix perfil.
+  const plecs = (x, y, z) => {
+    const angle = Math.atan2(x, z);
+    const radi = 1 + 0.055 * Math.cos(18 * angle) * (1.14 - y);
+    return [x * radi, y, z * radi * 0.94];
+  };
+  for (const [punts, color, teixit] of [
+    [[[0.313, 0.35], [0.306, 0.405], [0.281, 0.65], [0.259, 0.89], [0.205, 1.035]], pal.casulla, CELDA_ATLES.TELA],
+    [[[0.315, 0.35], [0.313, 0.374]], pal.or, CELDA_ATLES.METALL],
+  ]) {
+    const capa = new THREE.LatheGeometry(punts.map(([r, y]) => new THREE.Vector2(r, y)), 36, Math.PI / 2, Math.PI);
+    cosPeces.push(prepararPeca(capa, color, teixit, { deformar: plecs, ombraBaix: 0.32 }));
   }
   // coll alt: el panell que puja per darrere el clatell i fa la silueta de pluvial
   cosPeces.push(prepararPeca(new THREE.BoxGeometry(0.295, 0.235, 0.034), pal.casulla, CELDA_ATLES.TELA,
@@ -353,6 +335,11 @@ function construirCos(pal, { variant = 0, material = null } = {}) {
     { pos: [0, 0.256, -0.014] }));
   crani.push(prepararPeca(new THREE.TorusGeometry(0.130, 0.017, 5, 12), pal.or, CELDA_ATLES.METALL,
     { rot: [Math.PI / 2, 0, 0], escala: [1, 0.46, 1], pos: [0, 0.110, -0.014] }));
+  // Granats de la mitra
+  for (const costat of [-1, 1]) {
+    crani.push(prepararPeca(new THREE.OctahedronGeometry(0.027), 0x9c233a, CELDA_ATLES.METALL,
+      { pos: [costat * 0.051, 0.233, 0.053], escala: [0.8, 1.45, 0.6], ombraBaix: 0.12 }));
+  }
   // dos galons d'or al davant de la mitra
   for (const s of [-1, 1]) {
     crani.push(prepararPeca(new THREE.BoxGeometry(0.012, 0.28, 0.010), pal.or, CELDA_ATLES.METALL,

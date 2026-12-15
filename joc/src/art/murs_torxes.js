@@ -555,13 +555,14 @@ export function aplicarMursTorxes(escena, THREE, {
   const vestir = (mat, clau) => {
     if (!mat || mat.userData?.r23Mur) return false;
     if (clau === 'mur') {
-      const alb = crearCarreu(variant);
-      const relleu = crearCarreuRelleu(variant);
+      const alb = cache.get('mur' + variant)?.image ?? crearCarreu(variant, { mida: 512 });
+      const relleu = cache.get('mur_relleu' + variant)?.image ?? crearCarreuRelleu(variant, { mida: 512 });
       if (!alb || !relleu) return false;
       mat.map = tex('mur' + variant, alb, true);
       mat.bumpMap = tex('mur_relleu' + variant, relleu, false);
+      mat.normalMap = null;
       mat.bumpScale = bumps;
-      mat.roughness = 0.94;
+      mat.roughness = 0.82;
       mat.metalness = 0.02;
     } else if (clau === 'cera') {
       const alb = crearCera();
