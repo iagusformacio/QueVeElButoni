@@ -81,6 +81,7 @@ self.BUTONI_PRECACHE_ESTATIC = Object.freeze([
   "./src/contingut/ui/b14_peniscola.js",
   "./src/contingut/ui/bestiari.js",
   "./src/contingut/ui/comptador_sala.js",
+  "./src/contingut/ui/efectes_ui.js",
   "./src/contingut/ui/estils.css",
   "./src/contingut/ui/final.js",
   "./src/contingut/ui/hud.js",

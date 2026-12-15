@@ -252,3 +252,22 @@
 }
 #ui .fets-pantalla .fets-mapa-sub,
 #ui .fets-pantalla .fets-mapa-peu { opacity: 1; }
+
+/* Poliment modern v1 del mapa nocturn */
+#ui .fets-pantalla .fets-mapa-poble {
+  transition: transform .16s ease, filter .18s ease, color .18s ease;
+}
+#ui .fets-pantalla .fets-mapa-poble:not(:disabled):hover {
+  transform: translate(-50%, -54%) scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(255, 206, 114, 0.45));
+}
+#ui .fets-pantalla .fets-mapa-poble.ara .fets-mapa-marc {
+  filter: drop-shadow(0 0 9px rgba(255, 198, 92, 0.72));
+}
+#ui .fets-pantalla .fets-mapa-tornar {
+  transition: transform .14s ease, border-color .16s ease, box-shadow .16s ease;
+}
+#ui .fets-pantalla .fets-mapa-tornar:hover {
+  border-color: #d9b25f;
+  box-shadow: 0 4px 14px rgba(217, 178, 95, 0.25);
+}

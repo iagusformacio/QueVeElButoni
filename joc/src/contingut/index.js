@@ -37,6 +37,7 @@ import menus from './ui/menus.js';
 import bestiari from './ui/bestiari.js';
 import final from './ui/final.js';
 import b14Peniscola from './ui/b14_peniscola.js';
+import efectesUi from './ui/efectes_ui.js';
 import so from './so/index.js';
 
 /** Fallback mínim: els estils reals viuen a ui/estils.css; açò tapa el HUD si el CSS arriba tard. */
@@ -339,5 +340,6 @@ export default [
   targetesCua,
   menus, bestiari, final,
   b14Peniscola,
+  efectesUi,
   ...so,
 ];
