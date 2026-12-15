@@ -252,7 +252,37 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
         // el maquinari no el pot, la cadena seguix sense ell: mai peta.
         try {
           const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');
-          gtao = new GTAOPass(escena, camera, ample, alt);
+          // El material de normals ignora l'alfa dels plans de fum. Si entren al
+          // mapa de profunditat, projecten rectangles foscos damunt de la Perola.
+          class OclusioCau extends GTAOPass {
+            ocults = [];
+
+            overrideVisibility() {
+              escena.traverseVisible((obj) => {
+                if (obj.isPoints || obj.isLine || obj.isSprite ||
+                    (obj.material?.transparent && !obj.material.depthWrite)) {
+                  this.ocults.push(obj);
+                  obj.visible = false;
+                }
+              });
+            }
+
+            restoreVisibility() {
+              for (const obj of this.ocults) obj.visible = true;
+              this.ocults.length = 0;
+            }
+
+            renderOverride(...args) {
+              const anterior = escena.overrideMaterial;
+              try {
+                super.renderOverride(...args);
+              } finally {
+                escena.overrideMaterial = anterior;
+                this.restoreVisibility();
+              }
+            }
+          }
+          gtao = new OclusioCau(escena, camera, ample, alt);
           gtao.output = GTAOPass.OUTPUT.Default;
           gtao.blendIntensity = 0.85;
           gtao.updateGtaoMaterial({
@@ -285,11 +315,7 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
           ctx.log('motor', `postprocessament muntat (MSAA + ${gtao ? 'GTAO + ' : ''}bloom suau + vinyeta + to morat/càlid)`);
         }
       } catch (err) {
-        muntat = false;
-        composer = null;
-        bloom = null;
-        tramat = null;
-        gtao = null;
+        destruir();
         if (!avisat && typeof ctx.log === 'function') {
           avisat = true;
           ctx.log('motor', `postprocessament no disponible (${err?.message ?? err}); es dibuixa directe`);
@@ -404,10 +430,9 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
 
   /** Allibera els buffers. */
   function destruir() {
+    // El compositor allibera els seus dos buffers. Cada passada té recursos propis.
+    for (const passada of composer?.passes ?? []) passada.dispose?.();
     composer?.dispose?.();
-    bloom?.dispose?.();
-    tramat?.dispose?.();
-    gtao?.dispose?.();
     gtao = null;
     composer = null;
     bloom = null;

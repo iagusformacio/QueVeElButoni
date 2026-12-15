@@ -448,6 +448,15 @@ export function crearMapa3d(ctx, escenaCtl) {
     return plantillaRuina;
   }
 
+  function posarPaviment(t, x, z, cel, vist) {
+    const clau = clauSol(t, x, z, vist);
+    const pila = pilaDe('sols', clau);
+    const slot = pila.afegir();
+    pila.posar(slot, x + 0.5, 0, z + 0.5);
+    pila.color(slot, colorSol(clau, x, z, vist));
+    cel.sol = [clau, slot];
+  }
+
   /**
    * Una ruïna: columna de l'ART si n'hi ha; si no, un cilindre instanciat.
    */
@@ -495,6 +504,8 @@ export function crearMapa3d(ctx, escenaCtl) {
 
     if (solid) {
       if (t === TERRENY.RUINA) {
+        // La columna és més estreta que la casella. El paviment tapa el buit.
+        posarPaviment(t, x, z, cel, vist);
         colLocarRuina(x, z, cel, vist);
       } else {
         const clau = vist
@@ -523,12 +534,7 @@ export function crearMapa3d(ctx, escenaCtl) {
         }
       }
     } else {
-      const clau = clauSol(t, x, z, vist);
-      const pila = pilaDe('sols', clau);
-      const slot = pila.afegir();
-      pila.posar(slot, x + 0.5, 0, z + 0.5);
-      pila.color(slot, colorSol(clau, x, z, vist));
-      cel.sol = [clau, slot];
+      posarPaviment(t, x, z, cel, vist);
     }
 
     if (vist && mapa && typeof mapa.marcat === 'function' && mapa.marcat(x, z)) {

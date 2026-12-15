@@ -1,3 +1,44 @@
+// La rajola procedimental es manté si es juga sense connexió i falta la pintura.
+const pintures = new Map();
+export function pintarTerreny(textura, nom) {
+  if (typeof Image === 'undefined' || !textura?.image?.getContext) return;
+  if (!pintures.has(nom)) {
+    const imatge = new Image();
+    const carrega = new Promise((resoldre) => {
+      imatge.onload = () => {
+        pintures.delete(nom);
+        resoldre(imatge);
+      };
+      imatge.onerror = () => {
+        pintures.delete(nom);
+        resoldre(null);
+      };
+      imatge.src = new URL(nom, import.meta.url).href;
+    });
+    pintures.set(nom, carrega);
+  }
+  pintures.get(nom).then((imatge) => {
+    if (!imatge) return;
+    const c = textura.image;
+    const pinzell = c.getContext('2d');
+    pinzell.imageSmoothingQuality = 'high';
+    // Solapem les vores en els dos eixos sense duplicar els motius en espill.
+    const n = c.width;
+    const marge = Math.round(n * 0.105);
+    const banda = llenç(n + marge);
+    const b = banda.getContext('2d');
+    b.imageSmoothingQuality = 'high';
+    b.drawImage(imatge, 0, 0, banda.width, banda.height);
+    for (let i = 0; i < marge; i++) {
+      b.globalAlpha = 1 - i / marge;
+      b.drawImage(banda, n + i, 0, 1, banda.height, i, 0, 1, banda.height);
+      b.drawImage(banda, 0, n + i, n, 1, 0, i, n, 1);
+    }
+    pinzell.drawImage(banda, 0, 0);
+    textura.needsUpdate = true;
+  });
+}
+
 /**
  * R23.1 · RAJOLA VALENCIANA A TOT ARREU (CAIXA, 30/10/2026)
  * ---------------------------------------------------------
@@ -496,6 +537,48 @@ export function crearPassadis({ mida = 1024, llavor = 3 } = {}) {
 
 /* ─────────────────────────── el hook per al motor ─────────────────────────── */
 
+// Rosassa de ceràmica blava amb fulles de taronger, or i terracota.
+function mosaicPerola(c) {
+  const g = c.getContext('2d');
+  g.save();
+  g.scale(c.width / 2, c.height / 2);
+  g.translate(1, 1);
+  g.fillStyle = '#18243b';
+  g.fillRect(-1, -1, 2, 2);
+  g.strokeStyle = '#e6ab55';
+  for (const r of [0.98, 0.925, 0.77, 0.74]) {
+    g.lineWidth = r === 0.925 ? 0.019 : 0.009;
+    g.beginPath();
+    g.arc(0, 0, r, 0, 2 * Math.PI);
+    g.stroke();
+  }
+  for (let i = 0; i < 32; i++) {
+    g.rotate(Math.PI / 16);
+    g.fillStyle = i % 2 ? '#36b4ab' : '#ec8848';
+    g.lineWidth = 0.009;
+    g.beginPath();
+    g.moveTo(0.78, 0);
+    g.quadraticCurveTo(0.85, -0.116, 0.91, 0);
+    g.quadraticCurveTo(0.85, 0.116, 0.78, 0);
+    g.fill();
+    g.stroke();
+    if (i % 8 === 3) {
+      for (let j = -2; j <= 2; j++) {
+        g.save();
+        g.translate(1.04, 0);
+        g.rotate(j * 0.54);
+        g.fillStyle = j % 2 ? '#42b6ab' : '#ffba56';
+        g.beginPath();
+        g.ellipse(0.134, 0, 0.126, 0.034, 0, 0, 2 * Math.PI);
+        g.fill();
+        g.restore();
+      }
+    }
+  }
+  g.restore();
+  gra(g, c.width, c.height, 131, 7);
+}
+
 /**
  * Post-pass damunt de l'escena: canvia el mapa dels sòls de sala per la rajola
  * pintada de 1024². Es pot cridar tantes vegades com faça falta (idempotent).
@@ -539,6 +622,25 @@ export function aplicarRajoles(escena, THREE, { repeticions = 1, mida = 1024 } =
     if (!tex) return;
     mat.map = tex;
     mat.color?.setHex(0xffffff);
+    if (tipus === 'perola' && obj.isInstancedMesh && obj.count === 9) {
+      // La Perola ocupa un quadrat de 3 × 3. La sanefa només envolta la sala.
+      obj.computeBoundingBox();
+      const centre = obj.boundingBox.getCenter(new THREE.Vector3());
+      mosaicPerola(tex.image);
+      mat.normalMap = null;
+      mat.bumpMap = tex;
+      mat.bumpScale = 0.012;
+      tex.repeat.set(1 / 3, -1 / 3);
+      tex.offset.set(0.5 - centre.x / 3, 0.5 + centre.z / 3);
+      mat.customProgramCacheKey = () => 'mosaic-perola';
+      mat.onBeforeCompile = (programa) => {
+        programa.vertexShader = programa.vertexShader.replace('#include <uv_vertex>', `
+          #include <uv_vertex>
+          vec2 lloc = (instanceMatrix * vec4(position, 1.0)).xz;
+          vMapUv = (mapTransform * vec3(lloc, 1.0)).xy;
+          vBumpMapUv = vMapUv;`);
+      };
+    }
     if (tipus === 'monstres' || tipus === 'passadis') {
       // Un únic dibuix travessa diverses caselles sense canviar la geometria ni el recompte de crides.
       const anterior = mat.onBeforeCompile;
@@ -549,12 +651,14 @@ export function aplicarRajoles(escena, THREE, { repeticions = 1, mida = 1024 } =
           #include <uv_vertex>
           #if defined(USE_INSTANCING) && defined(USE_MAP)
             vec2 terra = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xz;
-            vMapUv = terra * vec2(0.39, -0.39);
+            vMapUv = terra * vec2(0.245, -0.245);
             #ifdef USE_BUMPMAP
               vBumpMapUv = vMapUv;
             #endif
           #endif`);
       };
+      pintarTerreny(tex, 'lloses_cau.webp');
+      mat.color?.setHex(tipus === 'monstres' ? 0xeacdac : 0x9ab8cd);
       mat.normalMap = null;
       mat.bumpMap = tex;
       mat.bumpScale = 0.028;

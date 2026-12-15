@@ -1,3 +1,4 @@
+import { pintarTerreny } from './rajoles_valencianes.js';
 /**
  * R23.2 · La roca de fora de les sales (joc/src/art/roca_valenciana.js) — art.roca_2026
  * CAIXA · contracte 1.1.0 · versió 23.2.2 (pedra de veritat, no confeti; la Barraca fora)
@@ -612,9 +613,9 @@ export function aplicarRoca(escena, THREE, {
     const terreny = /^(caixes|sostres)_/.test(obj.name);
     const acabat = terreny ? 'lloses' : 'natural';
     const tallar = (canvas, gris) => terreny ? tallarLloses(canvas, variant, gris) : canvas;
-    const albedo = tex(`${acabat}_${regla.clau}_${variant}`, () => tallar(crear(variant, { mida }), false), false);
+    const albedo = tex(terreny ? acabat : `${acabat}_${regla.clau}_${variant}`, () => tallar(crear(variant, { mida }), false), false);
     if (!albedo) return;
-    const relleu = tex(`${acabat}_bump_${variant}`,
+    const relleu = terreny ? albedo : tex(`${acabat}_bump_${variant}`,
       () => tallar(crearRocaRelleu(variant, { mida: Math.min(MIDES.relleu, mida) }), true), true);
 
     const matNou = clonar ? (mat.clone ? mat.clone() : mat) : mat;
@@ -628,6 +629,11 @@ export function aplicarRoca(escena, THREE, {
     }
     matNou.color?.setHex?.(0xffffff);
     if (terreny) {
+      if (!albedo.userData.pintat) {
+        albedo.userData.pintat = true;
+        pintarTerreny(albedo, 'estrats_cau.webp');
+      }
+      matNou.color?.setHex?.(regla.clau === 'terra' ? 0xffc49a : 0xb6d8ff);
       // Projectem els estrats en el pla de cada cara i compartim les coordenades del relleu.
       matNou.onBeforeCompile = (programa) => {
         programa.vertexShader = programa.vertexShader.replace('#include <uv_vertex>', `
@@ -637,7 +643,7 @@ export function aplicarRoca(escena, THREE, {
             vec2 tall = abs(normal.y) > 0.7 ? lloc.xz : vec2(lloc.x + lloc.z, -lloc.y);
             // Deformació suau al vèrtex, compartida pels blocs veïns.
             tall += 0.165 * sin(tall.yx * vec2(0.93, 1.17) + tall * 0.61);
-            vMapUv = mat2(0.285, 0.076, 0.076, -0.285) * tall;
+            vMapUv = mat2(0.175, 0.046, 0.046, -0.175) * tall;
             #ifdef USE_BUMPMAP
               vBumpMapUv = vMapUv;
             #endif
