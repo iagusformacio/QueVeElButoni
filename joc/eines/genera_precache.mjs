@@ -6,6 +6,7 @@
  *
  *   node joc/eines/genera_precache.mjs
  */
+import { existsSync } from 'node:fs';
 import { readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
@@ -29,7 +30,9 @@ const codi = [
   ...await fitxers(join(arrel, 'dades'), (f) => f.endsWith('.json')),
   ...await fitxers(join(arrel, 'vendor'), (f) => !f.endsWith('/LICENSE')),
 ].sort();
-const recursos = (await fitxers(join(arrel, 'recursos'))).sort();
+const recursosBase = await fitxers(join(arrel, 'recursos'));
+const recursosV1 = existsSync(join(arrel, 'recursos_v1')) ? await fitxers(join(arrel, 'recursos_v1')) : [];
+const recursos = [...new Set([...recursosBase, ...recursosV1])].sort();
 
 const llista = (nom, valors) => `self.${nom} = Object.freeze([\n${valors.map((v) => `  ${JSON.stringify(v)},`).join('\n')}\n]);`;
 const contingut = `/**\n * Precache generada amb \`node joc/eines/genera_precache.mjs\`.\n * No l'edites a mà: és el manifest offline de tots els fitxers de joc.\n */\n${llista('BUTONI_PRECACHE_ESTATIC', codi)}\n\n${llista('BUTONI_PRECACHE_RECURSOS', recursos)}\n`;

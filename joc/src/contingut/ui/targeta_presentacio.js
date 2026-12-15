@@ -100,11 +100,34 @@ export const RETRATS = Object.freeze({
   "classe": "monstre",
   "color": "#4c7a46",
   "dibuix": "<path d=\"M8.6 7.2l2.6 4.2-4.6-.6zM23.4 7.2l-2.6 4.2 4.6-.6z\" fill=\"#c9b071\"/><path d=\"M5.4 18.4q0-7.6 10.6-7.6t10.6 7.6q0 6-10.6 6t-10.6-6z\" fill=\"#4c7a46\"/><path d=\"M9.4 18.6q6.6-2.6 13.2 0\" stroke=\"#2f5230\" stroke-width=\"1.4\" fill=\"none\"/><circle cx=\"12\" cy=\"13.4\" r=\"1.8\" fill=\"#f0d68a\"/><circle cx=\"20\" cy=\"13.4\" r=\"1.8\" fill=\"#f0d68a\"/><circle cx=\"12\" cy=\"13.4\" r=\".7\" fill=\"#1b1622\"/><circle cx=\"20\" cy=\"13.4\" r=\".7\" fill=\"#1b1622\"/><path d=\"M10.6 21.4l2 2 1.8-2 1.8 2 1.8-2 2 2\" stroke=\"#f0ece0\" stroke-width=\"1.3\" fill=\"none\"/><path d=\"M16 10.6V6.4\" stroke=\"#2f5230\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>"
+ },
+ "papa_luna": {
+  "classe": "xiquet",
+  "color": "#c9a24a",
+  "dibuix": "<path d=\"M10 14l2-9h8l2 9z\" fill=\"#d9a441\"/><circle cx=\"16\" cy=\"20\" r=\"7\" fill=\"#b9ad98\"/><path d=\"M7 29c1-5 5-7 9-7s8 2 9 7z\" fill=\"#8a2b2b\"/>"
+ },
+ "tombatossals": {
+  "classe": "xiquet",
+  "color": "#b85a3a",
+  "dibuix": "<circle cx=\"16\" cy=\"16\" r=\"8\" fill=\"#d8a47f\"/><path d=\"M8 13q8-5 16 0l-2 3H10z\" fill=\"#b83a2a\"/><path d=\"M9 19q7 7 14 0v5q-7 5-14 0z\" fill=\"#4a3222\"/>"
+ },
+ "pasqualet": {
+  "classe": "xiquet",
+  "color": "#e08a2e",
+  "dibuix": "<circle cx=\"16\" cy=\"16\" r=\"7.5\" fill=\"#d8a47f\"/><path d=\"M9 12q7-5 14 0H9z\" fill=\"#8a3a5a\"/><path d=\"M7 29c1-5 4-7 9-7s8 2 9 7z\" fill=\"#2a1f36\"/><path d=\"M11 23l5 4 5-4\" stroke=\"#ffd23f\" stroke-width=\"2\" fill=\"none\"/>"
  }
 });
 
+const RETRATS_V1 = new Set(['papa_luna', 'tombatossals', 'pasqualet']);
+
 /** Recursos pintats que s'ensenyen en la targeta d'arribada. */
-export const urlRetratPintat = (tipus, base = 'recursos/') => `${base}retrats/retrat_${tipus}.webp`;
+export const urlRetratPintat = (tipus, base = 'recursos/') => {
+  if (RETRATS_V1.has(tipus)) {
+    const baseV1 = base ? String(base).replace(/recursos\/?$/, 'recursos_v1/') : 'recursos_v1/';
+    return `${baseV1}retrats/retrat_${tipus}.webp`;
+  }
+  return `${base}retrats/retrat_${tipus}.webp`;
+};
 export const urlIaiaExplicant = (base = 'recursos/') => `${base}iaia/iaia_explicant.webp`;
 
 /** Cara de recanvi per a un tipus que no coneguem. */
@@ -443,8 +466,11 @@ export class TargetaPresentacio {
     const q = (s) => this.capa.querySelector(s);
     this._pintaImatge(q('.fets-targeta__iaia'), urlIaiaExplicant(''),
       () => svgIaia('explicant', 150));
-    this._pintaImatge(q('.fets-targeta__retrat'), urlRetratPintat(tipus, ''),
-      () => svgRetrat(tipus, 132));
+    const retratRuta = RETRATS_V1.has(tipus) && this.recursos === 'recursos/'
+      ? urlRetratPintat(tipus, 'recursos_v1/')
+      : (this.recursos + urlRetratPintat(tipus, ''));
+    this._pintaImatge(q('.fets-targeta__retrat'), retratRuta,
+      () => svgRetrat(tipus, 132), true);
     q('.fets-targeta__etiqueta').textContent = cls === 'monstre' ? TEXT.etiquetaMonstre : TEXT.etiquetaXiquet;
     q('.fets-targeta-nom, .fets-targeta__nom').textContent = dades.nom ?? this.nom(tipus);
     const cos = q('.fets-targeta__text');
@@ -467,10 +493,11 @@ export class TargetaPresentacio {
    * Posa la imatge de veritat si n'hi ha i, si no arriba, el dibuix en línia.
    * El canvi es fa dins del mateix `onerror`: el jugador no veu cap forat.
    */
-  _pintaImatge(caixa, cami, dibuix) {
+  _pintaImatge(caixa, cami, dibuix, rutaCompleta = false) {
     if (!caixa) return;
     if (!this.recursos) { caixa.innerHTML = dibuix(); return; }
-    caixa.innerHTML = '<img class="fets-targeta__img" alt="" src="' + esc(this.recursos + cami) + '">';
+    const src = rutaCompleta ? cami : (this.recursos + cami);
+    caixa.innerHTML = '<img class="fets-targeta__img" alt="" src="' + esc(src) + '">';
     const img = caixa.querySelector('img');
     if (!img) { caixa.innerHTML = dibuix(); return; }
     const canvia = () => { caixa.innerHTML = dibuix(); };

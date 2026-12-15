@@ -50,3 +50,7 @@ Mesura reproduïble: `joc/mesures/equilibri_antigravity_20261215.json` (`200` ll
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Morella | 600 / 600 | 0 | 0 | **100 %** | ≈90 % | 1.164,95 | 390,39 s |
 | Peníscola | 600 / 600 | 0 | 0 | **100 %** | ≈75 % | 1.259,73 | 310,28 s |
+
+## Procedència dels nous recursos pintats (`joc/recursos_v1/`, 2026-12-15)
+
+Generats amb Nano Banana el 15/12/2026 (sense material extern de tercers) i convertits a WebP optimitzat (`< 400 KB` per fitxer) dins de `joc/recursos_v1/` per a no alterar el recompte històric dels 230 fitxers de `joc/recursos/`: `pantalles/pant_mapa_terreta.webp`, `retrats/retrat_papa_luna.webp`, `retrats/retrat_tombatossals.webp`, `retrats/retrat_pasqualet.webp`, `intro/intro_morella.webp`, `intro/intro_peniscola.webp` i `intro/intro_castello.webp`.
