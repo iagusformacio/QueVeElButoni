@@ -236,7 +236,9 @@ export function prepararPeca(geom, colorHex, celda = CELDA_ATLES.PEL, opcions = 
     const altRel = (posAttr.getY(i) - minY) / rangY;
     // Llum pintada al cantell superior i ombra freda als plecs inferiors.
     const ombra = ombraBaix * (1 - altRel);
-    const factor = 1 - 1.24 * ombra + ombraBaix * altRel * altRel;
+    // La selecció del coure per color admet ombra però no sobreexposició.
+    const realç = celda === CELDA_ATLES.METALL ? 0 : ombraBaix * altRel * altRel;
+    const factor = 1 - 1.24 * ombra + realç;
     colors[i * 3] = Math.min(1, _colorTmp.r * factor);
     colors[i * 3 + 1] = Math.min(1, _colorTmp.g * factor);
     colors[i * 3 + 2] = Math.min(1, _colorTmp.b * (factor + 0.21 * ombra));

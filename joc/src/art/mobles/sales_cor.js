@@ -65,12 +65,8 @@ export function construirGeometriaPerola() {
     new THREE.Vector2(1.07, 1.06),
     new THREE.Vector2(1.15, 1.13),
   ];
-  af(prepararPeca(
-    new THREE.LatheGeometry(perfilPerol, 24),
-    PALETA.coure,
-    CELDA_ATLES.METALL,
-    { ombraBaix: 0.20 }
-  ));
+  const cosPerol = new THREE.LatheGeometry(perfilPerol, 32);
+  af(prepararPeca(cosPerol, PALETA.coure, CELDA_ATLES.METALL, { ombraBaix: 0.20 }));
   af(prepararPeca(
     new THREE.TorusGeometry(1.08, 0.08, 12, 24),
     PALETA.or,
@@ -130,19 +126,19 @@ export function construirGeometriaPerola() {
     CELDA_ATLES.LLUM_MAGICA,
     { escala: [1, 0.24, 1], pos: [0, 1.00, 0], ombraBaix: 0.02 }
   ));
-  // Anells concèntrics d'escuma rosada i daurada per DAMUNT de y = 1.23
-  af(prepararPeca(
-    new THREE.TorusGeometry(0.64, 0.042, 8, 24),
-    PALETA.caramel_rosa,
-    CELDA_ATLES.LLUM_MAGICA,
-    { rot: [Math.PI / 2, 0, 0], pos: [0, 1.21, 0], ombraBaix: 0 }
-  ));
-  af(prepararPeca(
-    new THREE.TorusGeometry(0.34, 0.038, 8, 20),
-    PALETA.caramel_groc,
-    CELDA_ATLES.LLUM_MAGICA,
-    { rot: [Math.PI / 2, 0, 0], pos: [0, 1.24, 0], ombraBaix: 0 }
-  ));
+  // L’escuma segueix el gir del cullerot i baixa cap a la vora de l’almívar.
+  for (const costat of [-1, 1]) {
+    const punts = [];
+    for (let i = 0; i <= 12; i++) {
+      const radi = 0.22 + 0.05 * i;
+      const angle = 0.33 * i + 0.38;
+      const y = 1.014 + 0.24 * Math.sqrt(0.94 ** 2 - radi ** 2);
+      punts.push([costat * radi * Math.cos(angle), y, costat * radi * Math.sin(angle)]);
+    }
+    const fil = tubCorbat(punts, [0.006, 0.034, 0.023, 0.005], 22, 5);
+    af(prepararPeca(fil, costat > 0 ? PALETA.caramel_rosa : PALETA.caramel_groc,
+      CELDA_ATLES.LLUM_MAGICA, { ombraBaix: 0.04 }));
+  }
 
   // Bunyol daurat central + caramels, massapans i bombolles brillants ben visibles per dalt!
   af(prepararPeca(
@@ -167,11 +163,18 @@ export function construirGeometriaPerola() {
     const dist2 = Math.min(0.85, (jx * jx + jz * jz) / (0.94 * 0.94));
     const ySup = 1.00 + 0.94 * 0.24 * Math.sqrt(Math.max(0.12, 1 - dist2)) + r * 0.42;
     af(prepararPeca(
-      new THREE.SphereGeometry(r, 10, 8),
+      new THREE.SphereGeometry(r, 9, 6),
       col,
       cel,
       { escala: [1.18, 0.78, 1.0], pos: [jx, ySup, jz], ombraBaix: 0.02 }
     ));
+    // Extrems de paper arrissat als quatre caramels grans.
+    if (r > 0.11) {
+      for (const costat of [-1, 1]) {
+        af(prepararPeca(new THREE.ConeGeometry(r * 0.64, r * 0.85, 5), col, CELDA_ATLES.TELA,
+          { pos: [jx + costat * r * 1.26, ySup, jz], rot: [0, 0, costat * Math.PI / 2] }));
+      }
+    }
   }
 
     // V-12 · la Perola, amb la gent de la casa al voltant: tres detalls més,
@@ -273,6 +276,17 @@ export function construirGeometriaPou() {
     CELDA_ATLES.PEDRA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, 0.72, 0], ombraBaix: 0.08 }
   ));
+
+  // Grapes daurades i segells de maragda en el brocal.
+  for (let i = 0; i < 12; i++) {
+    const angle = i * Math.PI / 6;
+    const pos = [0.92 * Math.sin(angle), 0.81, 0.92 * Math.cos(angle)];
+    af(prepararPeca(new THREE.BoxGeometry(0.084, 0.085, 0.251), PALETA.or, CELDA_ATLES.METALL,
+      { pos, rot: [0, angle, 0] }));
+    if (i % 3 === 0) af(prepararPeca(new THREE.OctahedronGeometry(0.071),
+      PALETA.caramel_verd, CELDA_ATLES.LLUM_MAGICA,
+      { pos: [pos[0], 0.865, pos[2]], rot: [0, angle, 0], escala: [0.74, 0.77, 1.35] }));
+  }
 
   // 2. Vòrtex verd maragda concèntric profund dins del brocal (a distància òptima de llumSala y=0.85!)
   af(prepararPeca(

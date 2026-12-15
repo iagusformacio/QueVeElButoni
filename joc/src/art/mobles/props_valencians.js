@@ -176,8 +176,8 @@ export function construirGeometriaCantir() {
   }
 
   // Fang ratllat a la panxa: dos anells prims
-  for (const [y, r] of [[0.095, 0.117], [0.205, 0.104]]) {
-    af(new THREE.TorusGeometry(r, 0.0045, 3, 9), TD, CELDA_ATLES.PEDRA, {
+  for (const [y, r] of [[0.095, 0.119], [0.205, 0.111]]) {
+    af(new THREE.TorusGeometry(r, 0.005, 3, 10), PALETA.paper, CELDA_ATLES.TELA, {
       pos: [0, y, 0], rot: [Math.PI / 2, 0, 0],
     });
   }
@@ -258,7 +258,7 @@ export function construirGeometriaRistraAlls(opcions = {}) {
 export function construirGeometriaRajolaSant() {
   const p = [];
   const af = afegir(p);
-  const BLAU = PALETA.morat_fosc;
+  const BLAU = 0x285e9a;
   const BLAU_CLAR = PALETA.pedra_mitjana;
   const PAPER = PALETA.paper;
   const A = 0.24;
@@ -271,8 +271,8 @@ export function construirGeometriaRajolaSant() {
   af(new THREE.BoxGeometry(0.035, H, 0.026), BLAU, CELDA_ATLES.SOCARRAT, { pos: [A / 2 - 0.017, 0, 0] });
 
   // Fons blanc trencadís (dos tons perquè no semble plàstic)
-  af(new THREE.BoxGeometry(A - 0.05, H - 0.05, 0.018), PAPER, CELDA_ATLES.SOCARRAT, { pos: [0, 0, 0.002] });
-  af(new THREE.BoxGeometry(A - 0.075, H - 0.075, 0.020), PALETA.llum, CELDA_ATLES.SOCARRAT, { pos: [0, 0.002, 0.004] });
+  af(new THREE.BoxGeometry(A - 0.05, H - 0.05, 0.018), PAPER, CELDA_ATLES.TELA, { pos: [0, 0, 0.002] });
+  af(new THREE.BoxGeometry(A - 0.075, H - 0.075, 0.020), PALETA.llum, CELDA_ATLES.TELA, { pos: [0, 0.002, 0.004] });
 
   // Figura: aurèola, cap, cos, llibre i bàcul
   af(new THREE.TorusGeometry(0.040, 0.007, 4, 12), PALETA.or, CELDA_ATLES.SOCARRAT, {
@@ -328,7 +328,7 @@ export function construirGeometriaVentall() {
   // Full: 8 tascons de paper alterns (la diferència de to fa el plec sense gastar polígons)
   for (let i = 0; i < 8; i++) {
     const a0 = i * PLEG;
-    af(new THREE.CircleGeometry(RADI, 2, a0, PLEG * 0.94), i % 2 ? PALETA.llum : PALETA.paper, CELDA_ATLES.TELA, {
+    af(new THREE.CircleGeometry(RADI, 2, a0, PLEG * 0.94), i % 2 ? PALETA.caramel_roig : PALETA.paper, CELDA_ATLES.TELA, {
       pos: [0, 0, 0.006],
     });
   }
@@ -380,7 +380,7 @@ export function construirGeometriaFallaMenuda(opcions = {}) {
   const af = afegir(p);
   const PAPER = PALETA.paper;
   const VERMELL = PALETA.coure;
-  const BLAU = PALETA.morat_fosc;
+  const BLAU = 0x285e9a;
   const OU = PALETA.or;
 
   // Cadafal: dos graons de fusta pintada de fosc (res de roig de circ)
@@ -491,8 +491,11 @@ export function construirGeometriaCoveTaronges() {
     [-0.020, 0.248, 0.006], [0.048, 0.247, -0.020],
   ];
   llocs.forEach((pos, i) => {
-    af(new THREE.SphereGeometry(0.0435, 6, 4), i % 3 === 2 ? PALETA.caramel_groc : TARONJA, CELDA_ATLES.PEDRA, {
+    af(new THREE.SphereGeometry(0.0435, 6, 4), i % 3 === 2 ? PALETA.foc_palid : TARONJA, CELDA_ATLES.PELL, {
       pos, escala: [1, 0.94, 1], soroll: 0.0035, llavor: 40 + i,
+    });
+    if (i > 1) af(new THREE.OctahedronGeometry(0.018), 0x66ae47, CELDA_ATLES.TELA, {
+      pos: [pos[0] + 0.018, pos[1] + 0.043, pos[2]], escala: [1.54, 0.27, 0.64], rot: [0, i, 0.25],
     });
     af(new THREE.CylinderGeometry(0.006, 0.008, 0.010, 4), PALETA.fusta_fosca, CELDA_ATLES.FUSTA, {
       pos: [pos[0], pos[1] + 0.042, pos[2]],

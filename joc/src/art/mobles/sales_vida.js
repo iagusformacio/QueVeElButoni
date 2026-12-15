@@ -113,6 +113,13 @@ export function construirGeometriaJacPalla() {
     { pos: [0.34, 0.505, -0.32], ombraBaix: 0 }
   ));
 
+  // Ratlles de la manta morellana que giren pel peu del jaç.
+  for (const x of [-0.294, -0.25, 0.25, 0.294]) {
+    af(prepararPeca(new THREE.BoxGeometry(0.019, 0.104, 0.345),
+      Math.abs(x) > 0.26 ? PALETA.foc_palid : PALETA.paper, CELDA_ATLES.TELA,
+      { pos: [x, 0.21, 0.14] }));
+  }
+
   return normalitzarBase(fusionarGeometries(p));
 }
 
@@ -268,6 +275,12 @@ export function construirGeometriaFornBunyols() {
     { escala: [1, 0.42, 1], pos: [0.62, 0.135, -0.20], ombraBaix: 0 }
   ));
 
+  for (const y of [0.68, 0.88, 1.07]) {
+    const radi = 0.178 - (y - 0.5) * 0.064;
+    af(prepararPeca(new THREE.CylinderGeometry(radi, radi + 0.006, 0.036, 6, 1, true),
+      PALETA.brasa, CELDA_ATLES.PEDRA, { pos: [-0.14, y, -0.34] }));
+  }
+
   return normalitzarBase(fusionarGeometries(p));
 }
 
@@ -394,6 +407,14 @@ export function construirGeometriaSacJute() {
     CELDA_ATLES.SOCARRAT,
     { pos: [-0.40, 0.16, -0.40], ombraBaix: 0.10 }
   ));
+
+  // Costura d’espiga de la cara davantera.
+  for (let i = 0; i < 9; i++) {
+    const y = 0.14 + i * 0.039;
+    const radi = y < 0.31 ? 0.34 + (y - 0.11) * 0.1 : 0.36 - (y - 0.31) * 0.526;
+    af(prepararPeca(new THREE.BoxGeometry(0.068, 0.012, 0.022), PALETA.fusta_fosca,
+      CELDA_ATLES.ESPART, { rot: [0, 0, i % 2 ? 0.36 : -0.36], pos: [-0.05, y, radi - 0.03] }));
+  }
 
   return normalitzarBase(fusionarGeometries(p));
 }
@@ -542,6 +563,13 @@ export function construirGeometriaBarraBar() {
       { pos: [0.12 + i * 0.030, 0.588, 0.20 - i * 0.022], ombraBaix: 0.03 }
     ));
   }
+
+  for (let i = -3; i <= 3; i++) {
+    af(prepararPeca(new THREE.BoxGeometry(0.128, 0.128, 0.012), PALETA.paper,
+      CELDA_ATLES.SOCARRAT, { pos: [i * 0.136, 0.333, 0.224], rot: [0, 0, i * Math.PI / 2] }));
+  }
+  af(prepararPeca(new THREE.CylinderGeometry(0.017, 0.017, 1.02, 8), PALETA.or,
+    CELDA_ATLES.METALL, { pos: [0, 0.144, 0.232], rot: [0, 0, Math.PI / 2] }));
 
   return normalitzarBase(fusionarGeometries(p));
 }

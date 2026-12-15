@@ -146,6 +146,13 @@ export function construirGeometriaParetTrinquet() {
     ));
   }
 
+  // Taulells de Manises davall de la ratlla.
+  for (let i = -4; i <= 4; i++) {
+    af(prepararPeca(new THREE.BoxGeometry(0.117, 0.107, 0.012),
+      i % 2 ? PALETA.paper : PALETA.caramel_blau, CELDA_ATLES.SOCARRAT,
+      { pos: [i * 0.123, 0.503, -0.315] }));
+  }
+
   return normalitzarBase(fusionarGeometries(p));
 }
 
@@ -303,6 +310,18 @@ export function construirGeometriaPrestatgeria() {
     ));
   }
 
+  // Nervis daurats dels lloms i lleixes amb cantell de noguera.
+  for (const [x, y, , ample, alt] of llibres) {
+    for (const signe of [-1, 1]) {
+      af(prepararPeca(new THREE.BoxGeometry(ample * 0.91, 0.012, 0.009), PALETA.or,
+        CELDA_ATLES.METALL, { pos: [x, y + signe * alt * 0.32, -0.098] }));
+    }
+  }
+  for (const y of [0.146, 0.465, 0.783]) {
+    af(prepararPeca(new THREE.BoxGeometry(0.84, 0.036, 0.084), PALETA.fusta_clara,
+      CELDA_ATLES.FUSTA, { pos: [-0.14, y, -0.106] }));
+  }
+
   return normalitzarBase(fusionarGeometries(p));
 }
 
@@ -449,6 +468,14 @@ export function construirGeometriaBancTaller() {
     { rot: [0, 0, 0], pos: [-0.34, 0.82, -0.31], ombraBaix: 0 }
   ));
 
+  // Reforços de ferro forjat amb cabotes de llautó.
+  for (const costat of [-1, 1]) {
+    af(prepararPeca(new THREE.BoxGeometry(0.078, 0.096, 0.59), PALETA.pedra_mitjana,
+      CELDA_ATLES.METALL, { pos: [costat * 0.461, 0.52, -0.04] }));
+    af(prepararPeca(new THREE.OctahedronGeometry(0.027), PALETA.or,
+      CELDA_ATLES.METALL, { pos: [costat * 0.461, 0.52, 0.259] }));
+  }
+
   return normalitzarBase(fusionarGeometries(p));
 }
 
@@ -569,6 +596,11 @@ export function construirGeometriaCadiraRaco() {
       CELDA_ATLES.PEDRA,
       { rot: [ang, ang * 0.7, 0], pos: [-0.36 + Math.cos(ang) * 0.045, 0.115, 0.24 + Math.sin(ang) * 0.045], ombraBaix: 0.03 }
     ));
+  }
+
+  for (const costat of [-1, 1]) {
+    af(prepararPeca(new THREE.SphereGeometry(0.04, 7, 5), PALETA.fusta_clara,
+      CELDA_ATLES.FUSTA, { pos: [costat * 0.17, 0.795, -0.17] }));
   }
 
   return normalitzarBase(fusionarGeometries(p));
