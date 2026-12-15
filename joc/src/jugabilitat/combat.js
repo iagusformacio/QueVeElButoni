@@ -29,6 +29,7 @@ function configuracio(ctx) {
     velocitatProjectil: c.velocitatProjectil ?? 9,
     radiImpacte: c.radiImpacte ?? 0.45,
     segonsFerit: c.segonsFerit ?? 0.35,
+    segonsImmunitatFerit: c.segonsImmunitatFerit ?? 1.8,
     segonsEntreAlertesPerola: c.segonsEntreAlertesPerola ?? 12,
     segonsEntreMentoresPerola: c.segonsEntreMentoresPerola ?? 40,
   };
@@ -166,8 +167,11 @@ export class Combat {
     const efectiu = Math.max(0, n(dany) * factor);
     if (efectiu <= 0) return 0;
     defensor.vida = Math.max(0, n(defensor.vida) - efectiu);
-    defensor.dades.feritFins = ara + this.cfg.segonsFerit;
-    defensor.anim = ANIM.FERIT;
+    if (ara >= n(defensor.dades.immunitatFeritFins, -Infinity)) {
+      defensor.dades.feritFins = ara + this.cfg.segonsFerit;
+      defensor.dades.immunitatFeritFins = ara + this.cfg.segonsFerit + this.cfg.segonsImmunitatFerit;
+      defensor.anim = ANIM.FERIT;
+    }
     ctx.bus.emit(EV.ENTITAT_FERIDA, {
       id: defensor.id, dany: efectiu, font: atacant?.id ?? opcions.font ?? 'desconegut',
     });

@@ -38,3 +38,15 @@ Els cinc horaris es validen automàticament, però el simulador T2 encara només
 ## Procedència de la Bubota pintada
 
 `joc/recursos/retrats/retrat_bubota.webp` s’ha generat amb l’eina d’imatges d’Arena el 2026-12-12 (boira pintada amb ulls de brasa, sense llençol) i convertit de PNG a WebP amb ImageMagick. No s’ha usat cap imatge externa ni material de tercers; és una imatge generada per IA i no se li atribuïx cap llicència CC o de banc d’imatges. La seua utilització queda subjecta als termes del servei de generació d’Arena. El fitxer final és 512×512 i menor de 500 KB. La Iaia usa el WebP existent `joc/recursos/iaia/iaia_explicant.webp`.
+
+## Arreglament de l’estancament a Morella (Antigravity, 2026-12-15)
+
+Mesura reproduïble: `joc/mesures/equilibri_antigravity_20261215.json` (`200` llavors × `3` perfils).
+
+- **Causa arrel:** a `joc/src/jugabilitat/combat.js` (`ferir()`), cada impacte d’un invasor aplicava `feritFins = ara + 0,35 s` sense finestra de recuperació. Com que `INSTANT_BU` és `0,483 s` (`DURADA_ESPANT = 1,15 s`), les onades amb foc seguit (`xiqueta_bruixeta` cada `0,8 s` + `monitora_esplai` cada `1,0 s`) cancel·laven prop del 75 % dels `BU` abans del pic i deixaven invasors bloquejats prop de la Perola fins al límit de `1200 s` (`369/600` partides sense fi).
+- **Canvi aplicat:** finestra `segonsImmunitatFerit = 1,8 s` (configurable a `equilibri.jugabilitat.combat.segonsImmunitatFerit`) després de `feritFins`, mantenint intacte el primer interrompiment i el contracte d’`ensurts_r19_2c.js`.
+
+| Nivell | Victòries | Derrotes | Sense fi al límit | Victòria | Objectiu | Caramels sobrants mitjans | Durada mitjana fins al fi |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Morella | 600 / 600 | 0 | 0 | **100 %** | ≈90 % | 1.164,95 | 390,39 s |
+| Peníscola | 600 / 600 | 0 | 0 | **100 %** | ≈75 % | 1.259,73 | 310,28 s |

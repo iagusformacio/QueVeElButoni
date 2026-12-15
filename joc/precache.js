@@ -192,6 +192,7 @@ self.BUTONI_PRECACHE_ESTATIC = Object.freeze([
   "./src/nucli/sales.js",
   "./src/nucli/serveis.js",
   "./src/nucli/textos.js",
+  "./vendor/three/LICENSE",
   "./vendor/three/addons/math/SimplexNoise.js",
   "./vendor/three/addons/postprocessing/EffectComposer.js",
   "./vendor/three/addons/postprocessing/GTAOPass.js",
