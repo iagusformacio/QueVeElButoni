@@ -471,9 +471,15 @@
 }
 #ui .fets-targeta-cos, #ui .fets-final-cos {
   overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: .2rem .8rem;
   scrollbar-color: var(--fets-morat) #1a1024;
 }
+/* OC-07 · el modal «Com es juga» no desborda: la llista dels set passos
+   vivix dins de `.fets-targeta-cos` i fa scroll intern dins del marc. */
+#ui .fets-targeta:has(.fets-tut-ajuda-llista) .fets-targeta-cos { max-height: 70vh; }
+#ui .fets-tut-ajuda-llista { max-height: none; overflow: visible; }
 #ui .fets-targeta h1, #ui .fets-final h1 { font-size: clamp(1.8rem, 5vw, 3rem); }
 #ui .fets-targeta h3, #ui .fets-final h3 {
   margin: .8rem 0 .25rem;
@@ -500,6 +506,26 @@
   border-color: #9b6fc0;
 }
 #ui .fets-menu-botons button.secundari:hover, #ui .fets-bestiari-tanca:hover { background: #5b3a75; }
+/* OC-07 · especificitat superior a `#ui .fets-pantalla button` (0,2,1):
+   tancar i pestanyes inactives musten text clar sobre morat fosc, no el fons
+   `ui_boto_normal.webp` amb text negre. */
+#ui .fets-pantalla .fets-bestiari-tanca,
+#ui #fets-pantalla .fets-bestiari-pestanyes button {
+  color: #ede3d1;
+  background: #412a55;
+  background-image: none;
+  border: 1px solid #9b6fc0;
+  border-radius: 4px;
+}
+#ui #fets-pantalla .fets-bestiari-pestanyes button.activa,
+#ui #fets-pantalla .fets-bestiari-pestanyes button[aria-selected="true"] {
+  color: #1a0f08;
+  background: var(--fets-taronja);
+  background-image: none;
+  border-color: var(--fets-taronja-clar);
+}
+#ui #fets-pantalla .fets-bestiari-pestanyes button:hover { background: #5b3a75; color: #ede3d1; }
+#ui #fets-pantalla .fets-bestiari-pestanyes button.activa:hover { background: var(--fets-taronja-clar); color: #1a0f08; }
 
 /* --- Opcions -------------------------------------------------------------- */
 #ui .fets-opcions { display: flex; flex-direction: column; gap: .55rem; margin: .8rem auto; max-width: 32rem; }
@@ -535,6 +561,21 @@
 }
 #ui .fets-fonts a { color: var(--fets-taronja-clar); font-size: .78rem; text-decoration: none; }
 #ui .fets-fonts a:hover { color: var(--fets-taronja); text-decoration: underline; }
+/* OC-07 · scrollbars fosques (morat/fusta/or), no la barra blanca de Chromium. */
+#ui .fets-fonts, #ui .fets-bestiari-llista, #ui .fets-targeta-cos {
+  scrollbar-width: thin;
+  scrollbar-color: #9b6fc0 #1a1024;
+}
+#ui .fets-fonts::-webkit-scrollbar, #ui .fets-bestiari-llista::-webkit-scrollbar,
+#ui .fets-targeta-cos::-webkit-scrollbar { width: 10px; height: 10px; }
+#ui .fets-fonts::-webkit-scrollbar-track, #ui .fets-bestiari-llista::-webkit-scrollbar-track,
+#ui .fets-targeta-cos::-webkit-scrollbar-track { background: #1a1024; }
+#ui .fets-fonts::-webkit-scrollbar-thumb, #ui .fets-bestiari-llista::-webkit-scrollbar-thumb,
+#ui .fets-targeta-cos::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9b6fc0, #412a55);
+  border: 2px solid #1a1024;
+  border-radius: 6px;
+}
 
 /* --- Bestiari ------------------------------------------------------------- */
 #ui .fets-bestiari { width: min(1050px, 95vw); }
@@ -692,16 +733,33 @@
   border: 0;
 }
 #ui .fets-menu-col h2 {
-  font-size: clamp(.95rem, 1.7vw, 1.3rem);
-  margin: 0 0 .2rem;
+  font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+  margin: 0 0 .25rem;
   letter-spacing: .02em;
-  text-shadow: 0 2px 8px #000e;
+  color: #f3e6cb;
+  font-weight: 600;
+  text-shadow: 0 2px 8px #000e, 0 0 18px #ff8a1f55;
+}
+/* OC-07 · «El Cau del Micalet» deixa de ser menut i fosc (REVISIO, punt 15). */
+#ui .fets-menu-col p.fets-menu-subtitul,
+#ui .fets-menu-capcal h2 {
+  color: #f0dfbd;
+  font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+  opacity: 1;
+  text-shadow: 0 2px 8px #000e, 0 0 18px #ff8a1f66;
 }
 #ui .fets-menu-col p {
   margin: .1rem 0;
   font-size: .86rem;
   opacity: .86;
   text-shadow: 0 2px 6px #000e;
+}
+#ui .fets-menu-col p.fets-menu-subtitul {
+  font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+  font-weight: 600;
+  color: #f0dfbd;
+  opacity: 1;
+  text-shadow: 0 2px 8px #000e, 0 0 18px #ff8a1f66;
 }
 #ui .fets-menu-col .fets-menu-botons {
   justify-content: center;

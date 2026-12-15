@@ -363,10 +363,12 @@ const modul = {
       el.style.placeItems = 'center';
       el.style.backgroundColor = '#0d0812';
     }
-    // El menú no va centrat en grid: és una làmina a pantalla completa.
+    // OC-07: el menú no va centrat en grid (és una làmina a pantalla completa),
+    // però el BESTIARI el pinta un altre mòdul i ha de recuperar el grid net.
     if (el.style) {
       el.style.display = nom === 'menu' ? 'block' : 'grid';
       el.style.placeItems = nom === 'menu' ? 'normal' : 'center';
+      if (nom === 'bestiari') { el.style.display = ''; el.style.placeItems = ''; }
     }
     this.aplicarFonsPintat(el, nom);
     // R18.2: tornar al menú (des de pausa, crèdits o el final) ha de recuperar la
@@ -474,7 +476,9 @@ const modul = {
     if (this._estatImatges.get(FONS_PANTALLA.logo) === true) {
       cap.querySelector?.('h1')?.classList.add('fets-nomes-lectors');
     }
-    this.linia(cap, 'nivell1.nom');
+    // OC-07: classe pròpia per a donar cos i contrast al subtítol del menú.
+    const subtitol = this.linia(cap, 'nivell1.nom');
+    subtitol.classList?.add('fets-menu-subtitul');
     const g = this.grup(ac);
     this.boto(g, 'menu.jugar', () => {
       // PRIMER gest de l'usuari: ací es pot crear l'AudioContext (F.6).

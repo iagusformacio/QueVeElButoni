@@ -248,3 +248,12 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   #ui .fets-contingut { max-height: min(38vh, 240px) !important; scrollbar-color: #7c6a58 #201511; }
   #ui .fets-tooltip { z-index: 120 !important; position: fixed !important; max-width: min(340px, 90vw) !important; }
 }
+
+/* OC-07 · la xip de recerca queda sempre davall dels modals i no xoca amb
+   objectius de dues línies; complementa les regles de `recerca.css`. */
+#ui.fets-menu-obert .fets-recerca-hud,
+#ui:has(.fets-pantalla.oberta) .fets-recerca-hud { display: none !important; }
+@media (min-width: 621px) {
+  #fets-objectiu:has(br) ~ .fets-recerca-hud[data-lloc="dalt"],
+  #ui:has(#fets-objectiu br) .fets-recerca-hud[data-lloc="dalt"] { top: 84px !important; }
+}

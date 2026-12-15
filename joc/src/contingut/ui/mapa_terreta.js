@@ -201,6 +201,8 @@ export function pobleActual(nodes) {
 export const COSTA = Object.freeze({
   amplada: 640,
   altura: 360,
+  // OC-07: la costa continua sent la mateixa corba (les proves B11 la
+  // comproven), però ara porta cales i caps menuts a dalt i baix.
   cami: 'M 0 360 L 0 150 C 40 130 70 120 96 128 C 128 138 140 168 168 176 '
     + 'C 200 186 214 214 252 216 C 292 218 306 180 340 168 '
     + 'C 372 156 396 128 432 118 C 470 108 486 78 526 70 '
@@ -209,6 +211,24 @@ export const COSTA = Object.freeze({
     + 'C 396 128 372 156 340 168 C 306 180 292 218 252 216 C 214 214 200 186 168 176 '
     + 'C 140 168 128 138 96 128 C 70 120 40 130 0 150 Z',
 });
+
+/** Detalls nocturns dibuixats en SVG: cap recurs extern, cap petició. */
+const CEL = Object.freeze([
+  [38, 24, 1.1], [96, 46, 0.8], [142, 18, 1.4], [212, 38, 0.9], [268, 20, 1.2],
+  [326, 44, 0.7], [386, 16, 1.5], [452, 34, 0.9], [512, 18, 1.1], [582, 36, 0.8],
+  [618, 12, 1.3], [72, 76, 0.7], [176, 68, 1.0], [300, 72, 0.8], [410, 60, 1.0],
+  [548, 74, 0.7], [24, 108, 0.9], [560, 104, 1.0], [604, 96, 0.7],
+]);
+const SERRALADES = Object.freeze([
+  'M 20 300 L 62 236 L 88 266 L 118 208 L 152 268 L 186 226 L 222 292 '
+    + 'L 262 240 L 302 296 L 344 250 L 386 302 L 430 258 L 474 316 Z',
+  'M 100 320 L 138 272 L 168 306 L 208 262 L 246 320 L 286 280 L 326 326 Z',
+]);
+const CAMINS = Object.freeze([
+  'M 102 72 C 160 60 196 88 232 96 S 282 130 300 130',
+  'M 301 47 C 318 70 328 96 352 130',
+  'M 352 130 C 338 150 300 162 218 187',
+]);
 
 /* ─────────────────────────── el mòdul ─────────────────────────── */
 
@@ -329,6 +349,19 @@ const modul = {
     const planol = doc.createElement('div');
     planol.className = 'fets-mapa-planol';
 
+    /* OC-07 · mapa nocturn: cel estrellat, cales, relleu i camins puntejats
+       entre Morella → Peníscola → Castelló → Vila-real. El primer `path`
+       continua sent `COSTA.mar` i el segon `COSTA.cami`, per a les proves B11. */
+    const celestial = CEL.map(([cx, cy, r]) => this._svg('circle', {
+      cx, cy, r, fill: '#ffedc6', opacity: r > 1 ? '0.78' : '0.45',
+    }));
+    const serralades = SERRALADES.map((d, i) => this._svg('path', {
+      d, fill: i === 0 ? '#3a3026' : '#4a3a2c', opacity: i === 0 ? '0.72' : '0.5',
+    }));
+    const camins = CAMINS.map((d) => this._svg('path', {
+      d, fill: 'none', stroke: '#e9c26a', 'stroke-width': '2.2',
+      'stroke-linecap': 'round', 'stroke-dasharray': '2 8', opacity: '0.8',
+    }));
     const costa = this._svg('svg', {
       class: 'fets-mapa-costa',
       viewBox: `0 0 ${COSTA.amplada} ${COSTA.altura}`,
@@ -337,6 +370,19 @@ const modul = {
     }, [
       this._svg('path', { d: COSTA.mar, fill: '#173a4a', opacity: '0.55' }),
       this._svg('path', { d: COSTA.cami, fill: '#2f2a1e' }),
+      ...celestial,
+      this._svg('path', {
+        d: 'M 40 84 C 84 68 140 92 188 78 C 242 64 300 88 352 72 '
+          + 'C 418 56 470 82 526 60 C 568 44 606 62 636 52',
+        fill: 'none', stroke: '#7fb7c9', 'stroke-width': '1.4', opacity: '0.35',
+      }),
+      ...serralades,
+      ...camins,
+      this._svg('path', {
+        d: 'M 96 128 q 8 -10 16 0 q -8 6 -16 0 M 252 216 q 10 -12 20 0 q -10 8 -20 0 '
+          + 'M 432 118 q 8 -10 16 0 q -8 6 -16 0',
+        fill: 'none', stroke: '#9fd0d8', 'stroke-width': '1.2', opacity: '0.5',
+      }),
     ]);
     planol.appendChild(costa);
 
