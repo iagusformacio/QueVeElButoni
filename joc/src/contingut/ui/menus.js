@@ -534,6 +534,18 @@ const modul = {
     this.linia(cos, 'credits.coordinacio');
     this.linia(cos, 'credits.impuls');
     this.linia(cos, 'credits.musica');
+    // OC-03: quan l'autor enganxe l'URL de YouTube a credits.musica_enllac,
+    // el crèdit es torna clicable sense tocar cap més codi.
+    const urlMusica = String(t('credits.musica_enllac') ?? '').trim();
+    if (/^https:\/\//.test(urlMusica)) {
+      const enllac = this.doc.createElement('a');
+      enllac.href = urlMusica;
+      enllac.target = '_blank';
+      enllac.rel = 'noopener noreferrer';
+      enllac.textContent = t('credits.titol');
+      enllac.title = t('credits.musica');
+      cos.appendChild(enllac);
+    }
     this.linia(cos, 'credits.il·lustracions');
     this.linia(cos, 'credits.fonts');
     this.linia(cos, 'credits.fonts.text');
