@@ -144,7 +144,8 @@ function soldarISimplificar(geomBase, pas, minAresta = 0) {
     const y = pos.getY(i);
     const z = pos.getZ(i);
     const os = skinIdx ? skinIdx.getX(i) : 0;
-    const clau = `${Math.round(x / pas)}_${Math.round(y / pas)}_${Math.round(z / pas)}`;
+    // Dos vèrtexs pròxims d’ossos diferents se separen quan caminen.
+    const clau = `${os}_${Math.round(x / pas)}_${Math.round(y / pas)}_${Math.round(z / pas)}`;
     let idx = mapa.get(clau);
     if (idx === undefined) {
       idx = posUnics.length / 3;
@@ -214,7 +215,9 @@ export function construirGeometriaContorn(geomBase, especOssos, opcions = {}) {
   const maxTrisContorn = Math.max(180, 1980 - trisBase);
   const nOssos = Math.max(1, especOssos.length);
 
-  const passos = [0.0015, 0.006, 0.011, 0.016, 0.022, 0.030];
+  // En una figura menuda, soldar a 3 cm unia el nas amb els ulls i els peus
+  // amb les cames. Conservem la superfície original abans de limitar les cares.
+  const passos = opcions.conservarIndex ? [0.0015] : [0.0015, 0.006, 0.011, 0.016, 0.022, 0.030];
   let simp = null;
   let centOs = null;
   let indexFinal = null;
@@ -415,6 +418,22 @@ export function construirGeometriaContorn(geomBase, especOssos, opcions = {}) {
   g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeight, 4));
   if (ES_WEBGL) {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(normalsSuaus, 3));
+  }
+  // Després de limitar les cares només pugem els vèrtexs encara referenciats.
+  if (opcions.conservarIndex) {
+    const usats = new Map();
+    indexFinal = indexFinal.map(i => {
+      if (!usats.has(i)) usats.set(i, usats.size);
+      return usats.get(i);
+    });
+    for (const [nom, atribut] of Object.entries(g.attributes)) {
+      const n = atribut.itemSize;
+      const valors = new atribut.array.constructor(usats.size * n);
+      for (const [antic, nou] of usats) {
+        for (let k = 0; k < n; k++) valors[nou * n + k] = atribut.array[antic * n + k];
+      }
+      g.setAttribute(nom, new THREE.BufferAttribute(valors, n));
+    }
   }
   g.setIndex(indexFinal);
   g.computeBoundingBox();

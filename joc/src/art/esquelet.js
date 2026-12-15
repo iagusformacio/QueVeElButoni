@@ -309,9 +309,10 @@ function construirOssos(especOssos) {
  * amb skinIndex i skinWeight al 100 % sobre cada os.
  * @param {Array<{nom:string, pare:string|null, pos:[number,number,number], rot?:[number,number,number]}>} especOssos
  * @param {Array<{os:string, geom:THREE.BufferGeometry}>} peces
+ * @param {boolean} conservarIndex Manté els índexs de les peces en la pell.
  * @returns {{ geometria: THREE.BufferGeometry, especOssos: Array }}
  */
-export function compilarPlantillaRigida(especOssos, peces) {
+export function compilarPlantillaRigida(especOssos, peces, conservarIndex = false) {
   const { llista, mapa, arrel } = construirOssos(especOssos);
   arrel.updateMatrixWorld(true);
 
@@ -322,7 +323,10 @@ export function compilarPlantillaRigida(especOssos, peces) {
   for (const p of peces) {
     const idxOs = indexDelsOssos[p.os] ?? 0;
     const osRef = mapa[p.os] ?? llista[0];
-    const g = p.geom.index ? p.geom.toNonIndexed() : p.geom.clone();
+    const g = conservarIndex ? p.geom : (p.geom.index ? p.geom.toNonIndexed() : p.geom.clone());
+    if (conservarIndex && !g.index) {
+      g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
+    }
     if (g !== p.geom) p.geom.dispose();
     g.applyMatrix4(osRef.matrixWorld);
 
@@ -344,7 +348,11 @@ export function compilarPlantillaRigida(especOssos, peces) {
   geometria.computeBoundingSphere();
   if (geometria.boundingSphere) geometria.boundingSphere.radius *= 1.8;
 
-  const geometriaContorn = construirGeometriaContorn(geometria, especOssos);
+  // El contorn recorre triangles consecutius. La pell pot conservar els vèrtexs
+  // compartits i estalviar memòria d'ossos, normals, colors i parpelleig.
+  const baseContorn = conservarIndex ? geometria.toNonIndexed() : geometria;
+  const geometriaContorn = construirGeometriaContorn(baseContorn, especOssos, { conservarIndex });
+  if (conservarIndex) baseContorn.dispose();
   if (geometriaContorn) {
     const disposeOrig = geometria.dispose.bind(geometria);
     geometria.dispose = () => {

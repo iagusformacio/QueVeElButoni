@@ -28,6 +28,16 @@ test('Dos Butonis comparteixen geometria i material però parpellegen per separa
     const [a, b] = parella.map(({ objecte }) => objecte.children.find(o => o.isSkinnedMesh));
     assert.equal(a.geometry, b.geometry);
     assert.equal(a.material, b.material);
+    assert.ok(a.geometry.index.count > 3 * a.geometry.attributes.position.count);
+    assert.equal(a.geometry.morphAttributes.position[0].count, a.geometry.attributes.position.count);
+    const contorn = parella[0].objecte.userData.mallaContorn.geometry;
+    assert.equal(new Set(contorn.index.array).size, contorn.attributes.position.count);
+    assert.ok((contorn.index.count + a.geometry.index.count) / 3 <= 7500);
+    for (const anim of ['repos', 'caminar', 'cavar', 'celebrar']) {
+      for (let i = 0; i < 12; i++) parella[0].actualitzar(1 / 24, { anim });
+      parella[0].objecte.updateMatrixWorld(true);
+      for (const os of a.skeleton.bones) assert.ok(os.matrixWorld.elements.every(Number.isFinite));
+    }
     assert.notEqual(a.skeleton, b.skeleton);
     assert.ok(Number.isInteger(a.morphTargetDictionary.parpelleig));
     assert.notEqual(a.morphTargetInfluences, b.morphTargetInfluences);

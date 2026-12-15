@@ -52,208 +52,143 @@ function obtenirMaterialButoni() {
   return materialButoni;
 }
 
+// Les peces de Blender tenen els índexs compartits per a suavitzar el relleu.
+// Invertim també el sentit de les cares quan reflectim una extremitat.
+function volum(nom, costat = 1) {
+  const bytes = Uint8Array.from(atob(MALLES[nom]), c => c.charCodeAt(0));
+  const dades = new DataView(bytes.buffer);
+  const n = dades.getUint16(0, true);
+  const pos = new Float32Array(n * 3);
+  const index = new Uint16Array((bytes.length - 2 - n * 6) / 2);
+  for (let i = 0; i < pos.length; i++) {
+    pos[i] = dades.getInt16(2 + i * 2, true) * (i % 3 === 0 ? costat : 1) / 10000;
+  }
+  for (let i = 0; i < index.length; i++) {
+    index[i] = dades.getUint16(2 + n * 6 + i * 2, true);
+  }
+  if (costat < 0) {
+    for (let i = 0; i < index.length; i += 3) {
+      [index[i], index[i + 1]] = [index[i + 1], index[i]];
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.computeVertexNormals();
+  return g;
+}
+
 function construirPlantillaButoni(idxVariant) {
   const pal = VARIANTS_BUTONI[idxVariant];
   const peces = [];
   const afegir = (os, geom) => peces.push({ os, geom });
+  const pel = (os, g, color = pal.pel, ombraBaix = 0.28) =>
+    afegir(os, prepararPeca(g, color, CELDA_ATLES.PEL, { modeUV: 'planarZ', ombraBaix }));
+  const detall = (os, g, color, material, opcions = {}) =>
+    afegir(os, prepararPeca(g, color, material, { modeUV: 'planarZ', ...opcions }));
 
-  // 1. COS EN FORMA DE PERA PELUDA (LatheGeometry suau + deformació de panxeta, estil DK2 remasteritzat)
-  const perfilPera = [
-    new THREE.Vector2(0.001, -0.022),
-    new THREE.Vector2(0.068, -0.014),
-    new THREE.Vector2(0.079, 0.016),
-    new THREE.Vector2(0.081, 0.048),
-    new THREE.Vector2(0.072, 0.086),
-    new THREE.Vector2(0.062, 0.116),
-    new THREE.Vector2(0.036, 0.132),
-    new THREE.Vector2(0.001, 0.136),
-  ];
-  afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilPera, 24),
-    pal.pel,
-    CELDA_ATLES.PEL,
-    {
-      ombraBaix: 0.22,
-      deformar: (x, y, z) => {
-        const panxaZ = z > 0 ? z * 1.12 + (1 - Math.abs(y - 0.035) * 7) * 0.008 : z * 0.96;
-        return [x * 1.04, y, panxaZ];
-      },
-    }
-  ));
-
-  // Panxa clara rodanxona ben visible al davant
-  afegir('cos', prepararPeca(
-    new THREE.SphereGeometry(0.059, 16, 11),
-    pal.panxa,
-    CELDA_ATLES.PEL,
-    { escala: [1, 1.22, 0.48], pos: [0, 0.047, 0.075], modeUV: 'planarZ', ombraBaix: 0.22 }
-  ));
-
-  // Tres flocs de pèl eriçat a l'esquena per a reforçar la silueta peluda
-  for (let i = 0; i < 3; i++) {
-    afegir('cos', prepararPeca(
-      new THREE.ConeGeometry(0.018, 0.038, 14),
-      pal.pelFosc,
-      CELDA_ATLES.PEL,
-      { rot: [-1.15 - i * 0.12, 0, 0], pos: [0, 0.098 - i * 0.028, -0.072 - i * 0.006] }
-    ));
+  // La taca de la panxa segueix la superfície del cos, sense una segona closca.
+  const cos = prepararPeca(volum('cos'), pal.pel, CELDA_ATLES.PEL,
+    { modeUV: 'planarZ', ombraBaix: 0.32 });
+  const clar = new THREE.Color(pal.panxa);
+  const to = new THREE.Color();
+  const { position, color } = cos.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+    const taca = (x / 0.062) ** 2 + ((y - 0.058) / 0.088) ** 2;
+    const pes = z > 0 ? THREE.MathUtils.smoothstep(1.25 - taca, 0, 0.95) : 0;
+    to.fromBufferAttribute(color, i).lerp(clar, pes * (0.62 + 2.8 * y));
+    color.setXYZ(i, to.r, to.g, to.b);
   }
+  afegir('cos', cos);
+  pel('cap', volum('cap'));
 
-  // 2. CAP GRAN, EXPRESSIU I ESCULPIT AMB CORBES SUAUS
-  afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.067, 19, 14),
-    pal.pel,
-    CELDA_ATLES.PEL,
-    { escala: [1.16, 0.92, 1.02], pos: [0, 0.046, 0.004], ombraBaix: 0.16 }
-  ));
-
-  // Serrell asimètric, pentinat des de les banyes cap al front.
+  // Metxes fines amb puntes alçades entre les banyes.
   for (let i = -3; i <= 3; i++) {
-    const x = i * 0.013;
-    const alt = 0.115 - Math.abs(i) * 0.005;
-    const metxa = tubCorbat([[x, alt - 0.023, 0.008], [x, alt - 0.011, 0.036],
-      [x + 0.012, alt - 0.024 + (i % 2) * 0.005, 0.062]], [0.009, 0.014, 0.0007], 5, 5);
-    afegir('cap', prepararPeca(metxa, i % 2 ? pal.pel : 0xb37237, CELDA_ATLES.PEL));
+    const x = i * 0.011;
+    const alt = 0.11 - Math.abs(i) * 0.004;
+    pel('cap', tubCorbat([[x, alt - 0.023, 0.042], [x, alt - 0.007, 0.026],
+      [x + 0.013 + 0.007 * Math.sin(i * 3), alt + 0.011 + 0.005 * Math.cos(i * 2), 0.017]],
+    [0.009, 0.007, 0.0004], 4, 5), i % 2 ? pal.pel : 0xb57740);
   }
 
-  // Morret clar i nasset xato
-  afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.038, 13, 9),
-    pal.panxa,
-    CELDA_ATLES.PELL,
-    { escala: [1.28, 0.65, 0.65], pos: [0, 0.022, 0.057], ombraBaix: 0.15 }
-  ));
-  afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.013, 1),
-    0x2a1a12,
-    CELDA_ATLES.PELL,
-    { escala: [1.25, 0.85, 0.9], pos: [0, 0.034, 0.085] }
-  ));
+  // Somriure arran del musell amb dentetes de llet a diferents alçades.
+  const corba = x => [x, 0.013 + 5.9 * x * x + 0.043 * x, 0.071 - 6.4 * x * x];
+  const punts = [-0.046, -0.032, -0.014, 0, 0.014, 0.032, 0.046].map(corba);
+  detall('cap', tubCorbat(punts, [0.0015, 0.005, 0.007, 0.008, 0.007, 0.005, 0.0015], 16, 7),
+    0x210f12, CELDA_ATLES.PELL);
+  for (const x of [-0.035, -0.024, -0.013, 0.009, 0.021, 0.034]) {
+    const [, y, z] = corba(x);
+    const r = Math.abs(x) > 0.029 ? 0.0032 : 0.004;
+    detall('cap', new THREE.SphereGeometry(r, 6, 4), 0xffe6b3, CELDA_ATLES.OS,
+      { escala: [0.93, 1.15 + 0.35 * Math.sin(x * 220), 0.73], rot: [0, 0, x * 10],
+        pos: [x, y + 0.0034, z + 0.006 - x * x * 1.1], ombraBaix: 0.08 });
+  }
 
-  // Boca ampla riallera amb dues dentetes blanques eixint cap amunt
-  const somriure = tubCorbat([[-0.044, 0.022, 0.074], [-0.025, 0.012, 0.084],
-    [0, 0.009, 0.086], [0.024, 0.013, 0.084], [0.044, 0.026, 0.074]],
-    [0.002, 0.007, 0.008, 0.007, 0.002], 12, 6);
-  afegir('cap', prepararPeca(somriure, 0x250e18, CELDA_ATLES.PELL));
   for (const signe of [-1, 1]) {
-    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.006, 0.015, 8),
-      0xfff4dc, CELDA_ATLES.OS, { rot: [0, 0, Math.PI + signe * 0.14],
-        pos: [signe * 0.026, 0.012, 0.09], ombraBaix: 0.04 }));
-    const orbita = new THREE.SphereGeometry(0.029, 12, 8);
-    afegir('cap', prepararPeca(orbita, 0x46251d, CELDA_ATLES.PEL,
-      { escala: [1, 1.07, 0.59], pos: [signe * 0.032, 0.054, 0.057] }));
-  }
+    const esq = signe < 0;
+    const orella = esq ? 'orellaEsq' : 'orellaDreta';
+    const brac = esq ? 'bracEsq' : 'bracDret';
+    const avant = esq ? 'avantbracEsq' : 'avantbracDret';
+    const cama = esq ? 'camaEsq' : 'camaDreta';
+    detall('cap', volum('banya', signe), 0xefd4a3, CELDA_ATLES.OS, { ombraBaix: 0.46 });
+    pel(orella, volum('orella', signe), pal.pelFosc);
+    detall(orella, volum('orella', signe), pal.orella, CELDA_ATLES.PELL,
+      { escala: [0.72, 0.78, 0.72], pos: [signe * 0.009, -0.007, 0.0065], ombraBaix: 0.4 });
 
-  // ULLS GROCS ENORMES QUE BRILLEN + celles peludes amb expressió de malifeta
-  for (const signe of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.021, 16, 11),
-      0xffffff,
-      CELDA_ATLES.ULL_GROC,
-      {
-        escala: [1.22, 1.3, 0.72],
-        rot: [0, signe * 0.16, 0],
-        pos: [signe * 0.032, 0.054, 0.066],
-        modeUV: 'planarZ',
-        margeUV: 0.5 / 64,
-        ombraBaix: 0,
-      }
-    ));
-    const cella = tubCorbat([[signe * 0.009, 0.079, 0.069],
-      [signe * 0.031, 0.085, 0.067], [signe * 0.062, 0.071, 0.054]],
-      [0.004, 0.008, 0.002], 7, 5);
-    afegir('cap', prepararPeca(cella, pal.pelFosc, CELDA_ATLES.PEL));
-  }
+    // Anell fosc i cella corbada al voltant de cada ull.
+    pel('cap', new THREE.SphereGeometry(0.028, 12, 7).scale(1, 1.09, 0.68)
+      .translate(signe * 0.03, 0.054, 0.051), 0x341e18);
+    detall('cap', new THREE.SphereGeometry(0.0215, 16, 10), 0xffffff, CELDA_ATLES.ULL_GROC,
+      { escala: [1, 1.1, 0.73], rot: [0, signe * 0.22, 0],
+        pos: [signe * 0.030, 0.054, 0.06], margeUV: 0.5 / 64, ombraBaix: 0 });
+    pel('cap', tubCorbat([[signe * 0.006, 0.07, 0.066], [signe * 0.023, 0.085, 0.06],
+      [signe * 0.042, 0.083, 0.051], [signe * 0.059, 0.067, 0.039]],
+    [0.003, 0.007, 0.007, 0.001], 9, 5), pal.pelFosc);
+    for (let i = 0; i < 4; i++) {
+      const x = signe * (0.052 - i * 0.004);
+      const y = 0.046 - i * 0.011;
+      pel('cap', tubCorbat([[x, y, 0.035], [x * 1.09, y - 0.01, 0.042],
+        [x * 1.2, y - 0.026, 0.047]], [0.011, 0.009, 0.0004], 4, 5),
+      i % 2 ? pal.pel : 0x99572d);
+    }
+    // Metxes al coll i als colzes per a trencar el perfil de les unions.
+    for (let i = 0; i < 3; i++) {
+      const x = signe * (0.014 + 0.014 * i);
+      pel('cap', tubCorbat([[x, 0.014, 0.058 - i * 0.006], [x, 0.001, 0.057 - i * 0.005],
+        [x * 1.06, -0.019 + i * 0.004, 0.046 - i * 0.004]],
+      [0.01, 0.011, 0.0008], 4, 5), i === 1 ? 0x824826 : pal.pel);
+      pel(brac, tubCorbat([[0.021 * signe, -0.01 - i * 0.012, 0.004],
+        [0.028 * signe, -0.02 - i * 0.012, 0.007], [0.033 * signe, -0.033 - i * 0.012, 0.008]],
+      [0.009, 0.006, 0.0006], 3, 4));
+    }
+    pel(brac, volum('brac', signe));
+    pel(avant, volum('avantbrac', signe));
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 0.013;
+      pel(avant, tubCorbat([[x, -0.059, 0.02], [x * 1.18, -0.075, 0.021],
+        [x - signe * 0.005, -0.083 + Math.abs(i) * 0.005, 0.012]],
+      [0.008, 0.007, 0.003], 4, 5), pal.pelFosc);
+    }
+    pel(avant, tubCorbat([[-signe * 0.018, -0.052, 0.016],
+      [-signe * 0.026, -0.061, 0.027], [-signe * 0.016, -0.07, 0.031]],
+    [0.009, 0.008, 0.004], 4, 5), 0x955734);
 
-  // DUES BANYETES CORBES DE COLOR OS (coronades fins a l'alçada exacta 0,35)
-  for (const signe of [-1, 1]) {
-    const banya = tubCorbat(
-      [
-        [signe * 0.034, 0.084, 0.004],
-        [signe * 0.06, 0.104, 0.008],
-        [signe * 0.066, 0.122, 0.016],
-        [signe * 0.052, 0.136, 0.024],
-      ],
-      (t) => 0.019 * (1 - t * 0.94),
-      9,
-      8
-    );
-    afegir('cap', prepararPeca(banya, 0xede3d1, CELDA_ATLES.OS, { ombraBaix: 0.2 }));
-  }
-
-  // 3. ORELLES AMPLES I CAIGUDES, COM LES DE LA FITXA APROVADA (R11.1)
-  //
-  // La fitxa `1JKSn7fY…` les té amples, eixint del costat alt del cap i caient
-  // cap avall amb l'interior rogenc. Ací NO hi ha cap punxa: el con de la versió
-  // R10.2.4 és exactament el que Claude va prohibir («no té orelles punxegudes»).
-  // Cada orella és una fulla de volum suau (esfera aixafada) girada cap a fora
-  // i cap avall, més una segona fulla interior més rossa i un poc per davant.
-  // Fer-les amb làmina plana les deixava negres de perfil: així reben llum.
-  for (const [nomOs, signe] of [['orellaEsq', -1], ['orellaDreta', 1]]) {
-    const gir = [0, signe * 0.22, signe * -0.78];
-    afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.052, 14, 9),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      {
-        escala: [1.02, 0.38, 0.64],
-        rot: gir,
-        pos: [signe * 0.027, -0.019, 0.004],
-        ombraBaix: 0.12,
-      }
-    ));
-    // Interior: més rogenc, més menut i un poc per davant, perquè es lligga l'orella.
-    afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.040, 12, 9),
-      pal.orella,
-      CELDA_ATLES.PELL,
-      {
-        escala: [1.04, 0.32, 0.48],
-        rot: gir,
-        pos: [signe * 0.029, -0.022, 0.027],
-        ombraBaix: 0.05,
-      }
-    ));
-    // Arrel rodona: tapa el forat entre orella i cap sense fer cantó.
-    afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.025, 10, 7),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      { escala: [1.1, 0.95, 1.0], pos: [signe * 0.004, 0.002, 0.002] }
-    ));
-  }
-
-  // 4. BRAÇOS LLARGS FINS A TERRA + PIC XICOTET A LA MÀ DRETA
-  for (const [osSup, osInf, signe] of [
-    ['bracEsq', 'avantbracEsq', -1],
-    ['bracDret', 'avantbracDret', 1],
-  ]) {
-    // Espatla arrodonida peluda perquè no faça cantó quadrat
-    afegir(osSup, prepararPeca(
-      new THREE.IcosahedronGeometry(0.024, 1),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      { escala: [1.05, 0.95, 1.05], pos: [signe * 0.004, -0.004, 0] }
-    ));
-    afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.021, 0.024, 0.064, 12),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      { pos: [signe * 0.014, -0.027, 0.004], soroll: 0.0025, llavor: 61 }
-    ));
-    afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.019, 0.022, 0.0572, 16),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      { pos: [0, -0.024, 0.004], soroll: 0.0025, llavor: 67 }
-    ));
-    // Urpa / grapa peluda grossa quasi arran de terra
-    afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.025, 1),
-      pal.pelFosc,
-      CELDA_ATLES.PELL,
-      { escala: [1.06, 0.84, 1.18], pos: [0, -0.052, 0.012] }
-    ));
+    pel(cama, new THREE.CylinderGeometry(0.024, 0.015, 0.069, 10).translate(0, -0.009, 0));
+    detall(cama, new THREE.CylinderGeometry(0.032, 0.033, 0.013, 14), 0xc48b50,
+      CELDA_ATLES.ESPART, { escala: [0.94, 1, 1.49], pos: [0, -0.0655, 0.019] });
+    const sabata = prepararPeca(volum('espardenya'), 0xffcb76, CELDA_ATLES.TELA,
+      { modeUV: 'planarY', ombraBaix: 0.17 });
+    // Franja de ratlles reservada al marge superior de la tela.
+    const uvPeu = sabata.attributes.uv;
+    for (let i = 0; i < uvPeu.count; i++) {
+      uvPeu.setY(i, 1 - (5 + (uvPeu.getY(i) - 0.78) * 25) / 512);
+    }
+    afegir(cama, sabata);
+    for (const gir of [-0.33, 0.33]) {
+      detall(cama, new THREE.TorusGeometry(0.017, 0.0024, 4, 10), pal.veta,
+        CELDA_ATLES.TELA, { rot: [Math.PI / 2 + gir, 0, 0], pos: [0, -0.029, 0] });
+    }
   }
 
   // Pic xicotet d'obrer empunyat a la mà dreta (mànec de fusta + ferro corbat a la punta)
@@ -280,67 +215,11 @@ function construirPlantillaButoni(idxVariant) {
     { ombraBaix: 0.1 }
   ));
 
-  // 5. CAMES CURTES I ESPARDENYES DE CARETA (origen exacte a y = 0)
-  for (const [nomOs, signe] of [['camaEsq', -1], ['camaDreta', 1]]) {
-    afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.026, 0.022, 0.054, 16),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      { pos: [0, -0.028, 0] }
-    ));
-    // Sola d'espart trenat recolzada exactament a y = -0.072 (món y = 0.000)
-    afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.031, 0.032, 0.016, 16),
-      0xb9ad98,
-      CELDA_ATLES.ESPART,
-      { escala: [0.92, 1, 1.48], pos: [signe * 0.002, -0.064, 0.018], ombraBaix: 0.15 }
-    ));
-    // Careta blanca de tela a la puntera
-    afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.029, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
-      0xede3d1,
-      CELDA_ATLES.TELA,
-      { escala: [0.92, 0.78, 1.22], pos: [signe * 0.002, -0.058, 0.028], ombraBaix: 0.08 }
-    ));
-    // Talonera i vetes lligades al turmell
-    afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.025, 0.026, 0.018, 16),
-      pal.veta,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.044, -0.002] }
-    ));
-  }
-
-  // 6. La fitxa aprovada no té cua: no es dibuixa cap peça (l’os es conserva).
-
-  // El pèl dibuixa la galta i continua sobre el pit i els braços.
-  for (const costat of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-      const x = costat * (0.058 - i * 0.004);
-      const y = 0.05 - i * 0.014;
-      const floc = tubCorbat([[x, y, 0.034], [x * 1.18, y - 0.008, 0.045],
-        [x * 1.3, y - 0.024, 0.051]], [0.013, 0.012, 0.001], 4, 5);
-      afegir('cap', prepararPeca(floc, i % 2 ? pal.pel : 0xb37442, CELDA_ATLES.PEL));
-    }
-    for (let i = 0; i < 5; i++) {
-      const x = costat * (0.048 - i * 0.008);
-      const y = 0.112 - i * 0.006;
-      const floc = tubCorbat([[x, y, 0.05], [x, y - 0.009, 0.086 + i * 0.004],
-        [x * 1.28, y - 0.036, 0.092 + i * 0.004]], [0.012, 0.014, 0.001], 4, 5);
-      afegir('cos', prepararPeca(floc, i % 2 ? pal.panxa : 0xcc8546, CELDA_ATLES.PEL));
-    }
-    for (let i = -1; i <= 1; i++) {
-      afegir(costat < 0 ? 'avantbracEsq' : 'avantbracDret',
-        prepararPeca(new THREE.SphereGeometry(0.008, 7, 5), 0xaa693b, CELDA_ATLES.PELL,
-          { escala: [1, 1.75, 1], pos: [i * 0.013, -0.063, 0.031] }));
-    }
-  }
-
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
   for (const { os, geom } of peces) {
-    if (os === 'cap') geom.scale(1.105, 1, 1.105);
+    if (os === 'cap') geom.scale(1.055, 1, 1.055);
   }
-  const plantilla = compilarPlantillaRigida(ESPEC_OSSOS, peces);
+  const plantilla = compilarPlantillaRigida(ESPEC_OSSOS, peces, true);
   // Desplaçament relatiu de l’iris cap al centre de la parpella.
   // El guarda la plantilla i cada individu només anima un pes.
   const g = plantilla.geometria;
@@ -350,6 +229,10 @@ function construirPlantillaButoni(idxVariant) {
     .reduce((y, os) => y + os.pos[1], 0.054);
   for (let i = 0; i < pos.count; i++) {
     if (uv.getX(i) < 0.25 && uv.getY(i) > 0.25 && uv.getY(i) < 0.5) {
+      // La pupil·la del retrat és redona i menuda, amb un iris ample.
+      const u = uv.getX(i) - 0.125, v = uv.getY(i) - 0.375;
+      const centreIris = 1 - THREE.MathUtils.smoothstep(Math.hypot(u, v), 0.0, 0.115);
+      uv.setXY(i, 0.125 + u * (1 + 0.65 * centreIris), 0.375 + v * (1 + 1.15 * centreIris));
       tancar.setXYZ(i, 0, (centre - pos.getY(i)) * 0.99, -0.009);
     }
   }
@@ -379,7 +262,7 @@ const ANIMS_BUTONI = {
     const curios = Math.sin(t * 1.5);
     p.pos('maluc', 0, Math.abs(resp) * 0.006, 0);
     p.rot('cos', 0.04 + resp * 0.03, curios * 0.08, 0);
-    p.rot('cap', -0.17 + Math.sin(t * 2.4) * 0.06, curios * 0.18, Math.sin(t * 1.9) * 0.07);
+    p.rot('cap', -0.29 + Math.sin(t * 2.4) * 0.06, curios * 0.18, Math.sin(t * 1.9) * 0.07);
     // Para l’orella un instant i la deixa tornar a caure amb retard.
     const alerta = Math.pow(Math.max(0, Math.cos(t * 1.51)), 18);
     p.rot('orellaEsq', 0, alerta * 0.18, Math.sin(t * 3.2 - 0.6) * 0.08 - alerta * 0.48);
@@ -396,7 +279,7 @@ const ANIMS_BUTONI = {
     p.pos('arrel', 0, bot * 0.034, 0);
     p.rot('maluc', 0.1, s * 0.12, s * 0.06);
     p.rot('cos', 0.14 - bot * 0.06, -s * 0.1, 0);
-    p.rot('cap', -0.1 + bot * 0.08, s * 0.12, -s * 0.06);
+    p.rot('cap', -0.21 + bot * 0.08, s * 0.12, -s * 0.06);
     p.rot('orellaEsq', 0, 0, -bot * 0.25);
     p.rot('orellaDreta', 0, 0, bot * 0.25);
     p.rot('camaEsq', s * 0.68, 0, 0);
@@ -441,18 +324,22 @@ const ANIMS_BUTONI = {
 
   [ANIM.CAVAR](t, p) {
     const cicle = (t * 3.4) % 1;
-    // Pujada carregant el colp (0..0.62) i picada seca cap avall (0.62..1)
-    const colp = cicle < 0.62
-      ? -Math.sin((cicle / 0.62) * Math.PI * 0.5)
-      : Math.sin(((cicle - 0.62) / 0.38) * Math.PI);
-    p.pos('maluc', 0, colp < 0 ? -colp * 0.016 : -colp * 0.018, 0);
+    // Carrega lenta, baixada accelerada i recuperació sense bots de postura.
+    const colp = cicle < 0.53 ? -suau(cicle / 0.53)
+      : cicle < 0.82 ? 2 * suau((cicle - 0.53) / 0.29) - 1
+        : 1 - suau((cicle - 0.82) / 0.18);
+    const desnivell = -colp * 0.009;
+    p.pos('maluc', 0, desnivell, 0);
+    // Compensem el moviment del maluc perquè les soles es queden a terra.
+    p.pos('camaEsq', 0, -desnivell, 0.011);
+    p.pos('camaDreta', 0, -desnivell, -0.011);
     p.rot('cos', colp * 0.42 + 0.12, colp * -0.12, 0);
     p.rot('cap', -colp * 0.22, 0, 0);
     p.rot('bracDret', -1.05 + colp * 1.55, -0.15, -0.08);
     p.rot('avantbracDret', -0.45 + Math.max(0, colp) * 0.55, 0, 0);
     p.rot('bracEsq', -0.35 + colp * 0.45, 0.15, 0.18);
-    p.rot('camaEsq', -0.18, 0, 0);
-    p.rot('camaDreta', 0.22, 0, 0);
+    p.rot('camaEsq', 0, -0.15, 0);
+    p.rot('camaDreta', 0, 0.15, 0);
     p.rot('orellaEsq', 0, 0, -Math.max(0, colp) * 0.35);
     p.rot('orellaDreta', 0, 0, Math.max(0, colp) * 0.35);
     p.rot('cua', -colp * 0.3, Math.sin(t * 9) * 0.2, 0);
@@ -719,3 +606,15 @@ export function alliberarButoni() {
   for (const p of cachePlantilles.values()) p.geometria.dispose();
   cachePlantilles.clear();
 }
+
+// Inici de les malles de Blender
+const MALLES = {
+  cap: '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VQACAFYAAQACAFkAVgBdAFkAAgBdAFsAWQBbAF8AXABeAGEAXwBgAGMAYQAGAGcABQBnAA4ADQAGAGgAZwBoAA8ADgAAAFQAaQBUAAcAagB0ABUAFAB0ABQAcgBfAHUABwFhAHcAdQB1AHgAFgB3AHoAFwB/AIIAGwCBAIQAHAAPAAgBhQBqAAkBhgCKAIsACgGWACUAkwAdABMBoQCjAKYAKgCoAKkAiwAhAKoAqACqAKkAqAApAKQAvwAqAMMALACnACAAxACpAMYAFAHBAN0AvwDCAOAAwwAhAT0A4wAiAT8A5QDMAOYAMAAjAUEA5wAkAUIA6AA0AOoA0gDqAEMA6QA1AOsA1ADrAEQA6gDsAEYARQAAAFUAVADhAPEAOwDyAPMA8QDiAPIAPADyAPQA8wBLAAMBSgADAVMAAgEEAUwAUwAEAVMAAwH0AAQB8wAHAFUACABYAFkAWgABAFYAVQBVAFcACABWAFgAVwBcAFkAWwBeAAMAYABdAF4AWwBbAF4AXwBjAGIACQBeAGAAYQADAGIAYABiAAQAZAAJAGQACgAKAGUACwAEAGUAZABlAAUAZgALAGYADAAMAGcADQAFAGcAZgAGAGkAaABnAGgADgAPAGkAagAFAQgAbABpAFQAagAHAAUBawBtAGwAEQAQAAUBbQBsAFcABgFvAG4AEgBXAG4ABgERAAYBbwBuAFgAcAASAHAAcQBwABMAcQBwAFoAcgATAHIAcwByABQAcwByAFwAdAAHAVwAXwAWAAcBdQAVAAcBdgAXAHUAdwBfAGEAdQB5AGMACQBhAGMAdwAYAHcAeQB5AAoAewB8AHsAGQB7AAsAfQB5AHwAGAB+AH0AGgB9AAwAfwB7AH4AGQAbAH0AfwCBAAwADQB9AIAAGgAcAH8AgQCDAA0ADgCEAIMAHQCFAA4ADwAeAIMAhQCGAA8AagAfAAgBhgCHAIUACAFrAGoABwAQAAkBawCIAIYACQGJAG0ACgEKAREAigAgAAoBiwCKAG8ACwELARIAjACoAIwAIQCMAHEADAELAagAigAMARMAjQCOAI0AIgAhAAwBjgCNAHMADQFzAI8ADQGQAI8AIwAiAA0BkAAOARUAkQAUAA4BjwCSAJEAJAAjAA4BkgCRAHYADwEPARYAkwCUAJMAJQAkAA8BlACTAHgAlgCVAHgAFwCYABcAegCXAHoAGACXAHwAmgCaABkAmQCZAH4AnACbAH4AGgAQARoAgACcAJsAJgCdAIAAGwAnABABnQCeAJsAEAERARsAggCfAIIAHAAoABEBnwCgAJ0AEQESARwAhAChAIQAHQApABIBoQCiAJ8AEgGjAB0AHgAqABMBowCkAKEAEwGmAB4AhwClAIcAHwCnAB8AiACJAIgAEAArAIsAqQCnAIkAIACKAKgAiwCsACIAqwCOAKwAIQCrAJAArgCuACMArQCtAJIAsACwACQArwCvAJQAsgCyACUAsQAlALQAsQC0AJUAswCzAJgAtgC2AJcAtQC4AJcAmgC3AJoAmQC6AJkAnAC6ACYAuQC8ACYAngC7AJ4AJwC+ACcAoAC9AKAAKADAACgAogC/AKIAKQAsAKQAKgDCAKYApQC/AKQAwQAqAKYAwwDEAKUApwAUASsAqQDEACAAKwAuABQBxgDHAMUAFAHIAKoAIQCpAKoAxgAvAMYAyADIAKwAFQHJAKwAqwAwABUByQDKAMgAFQHJAK4AFgEWAa0AywDMAMsAMQAwABYBzADLALAAFwEXAa8AzQDOAM0AMgAxABcBzgDNALIAGAEYAbEAzwDQAM8AMwAyABgB0ADPALQAGQEZAbMA0QDSANEANAAzABkB0gDRALYAGgEaAbUA0wDUANMANQA0ABoB1AAbAbUAuADVALgAtwA2ABsB1QDWANMAGwEcAbcAugDXALoAuQA3ABwB1wDYANUAHAEdAbkAvADZALwAuwA4AB0B2QDaANcAHQEeAbsAvgDbAL4AvQA5AB4B2wDcANkAHgEfAb0AwADdAMAAvwA6AB8B3QDeANsAHwHfACwAOwDdAN8AOgA7AOAA4QDDAOAALADgADwA4QDCACAB4AAgASsAxQDiAMUALQA8ACAB4gDjAMcAIQHkAMcALgAhAT4APQDlAC4ALwA+AOUAPwAiAS8AygAiATAA5gAiAUAAPwDMAOcA5gBAAOcAQQDnAM4AIwEjATIA6ABBAOgAQgDoANAAJAEkATMA6QBCAOkAQwDpANIA6gDqANQA6wDqAEQAQwDsADUA1gDrAEUARAAlATYA2ADWADYA7ADrAOwARQDtANgANwBHACUB7QAmATcA2gDsACUBRgDuANoAOABIACYB7gAnATgA3ADtACYBRwAnATkA7wBJACcB7wDwAN4AOgDuACcBSAA5AN4A7wBJAPAASgAoAToA3wAoATsA8QBLACgB8QDxADwA8gDwACgBSgDjAOIALQDxAPMASwD0AOMAPQD2AD0APgBNAPUA9gD3AD4APwD4AD8AQAD2APcATQBOAPcA+ABAAPkA+AD5AEIA+gD4APkATgBOAPoATwD6AEMA+wD7AEQA/AD6APsATwBPAPwAUAD9AEQARQD+AEUARgD8AP0AUABRAP0A/gD/AEYARwAAAUcASAD+AP8AUQBSAP8AAAEBAUgASQACAUkASgAAAQEBUgBSAAIBUwADAfMABAFKAAMBAgH1APQAPQAEAfUATAAGACkBAAAFACkBBgAEACkBBQADACkBBABdACkBAwACACkBXQABACkBAgAAACkBAQBNACoBTABOACoBTQBPACoBTgBQACoBTwBRACoBUABSACoBUQBTACoBUgBMACoBUwAAAAEAVQAHAFQAVQBYAFYAWQBcAFoAWQBeAF0AAwBjAGAAYgBiAAMABAAJAGIAZAAKAGQAZQBlAAQABQALAGUAZgAMAGYAZwAGAAAAaQAPAGgAaQAFAQcACABtAAUBbAAQAGsABQFsAAgAVwBvAAYBbgARAGwABgFuAFcAWAASAG4AcABwAFgAWgATAHAAcgByAFoAXAAHAXQAXAAWAHYABwEVAHQABwEXAHgAdQB5AHcAYwAYAHoAdwB5AAkACgB8AHkAewB7AAoACwB+AHsAfQB9AAsADAAbAIAAfQCBAH8ADAAcAIIAfwCDAIEADQCEAIEAgwCFAIMADgAeAB0AgwCGAAgBDwAfAIcACAGHAB4AhQBrAAkBagAQAIgACQGIAB8AhgCJABAAbQAKAW0AEQAgAIkACgGKABEAbwALAW8AEgCoAAsBjACMABIAcQAMAXEAEwCOAAwBjQAhAIwADAGNABMAcwBzABQAjwCQAA0BjwAiAI0ADQEOARQAFQCSAA4BkQAjAI8ADgGRABUAdgAPAXYAFgCUAA8BkwAkAJEADwGTABYAeACVAJYAeACYAJUAFwCXAJgAegCXABgAfACaAHwAGQCZABkAfgCbAJwAfgAQAZsAGgCdABABgAAnAJ4AEAGeACYAmwARAZ0AGwCfABEBggAoAKAAEQGgACcAnQASAZ8AHAChABIBhAApAKIAEgGiACgAnwCjABMBHQAqAKQAEwGkACkAoQCmAKMAHgClAKYAhwCnAKUAHwCJAKcAiAArACAAiwCsAI4AIgCrACIAkACuAJAAIwCtACMAkgCwAJIAJACvACQAlACyAJQAJQAlAJYAtAC0AJYAlQCzAJUAmAC2AJgAlwC4ALUAlwC3ALgAmgC6ALcAmQC6AJwAJgC8ALkAJgC7ALwAngC+ALsAJwC9AL4AoADAAL0AKAC/AMAAogAsAMEApADCAMMApgDEAMIApQAUAcUAKwAuAMcAFAHHAC0AxQDIAMYAqgAvAC4AxgDIACEArADJABUBrAAwAMoAFQHKAC8AyADJAKsArgAWAa4ArQDMABYBywAwAMkAFgHLAK0AsAAXAbAArwDOABcBzQAxAMsAFwHNAK8AsgAYAbIAsQDQABgBzwAyAM0AGAHPALEAtAAZAbQAswDSABkB0QAzAM8AGQHRALMAtgAaAbYAtQDUABoB0wA0ANEAGgEbAdMAtQDVABsBuAA2ANYAGwHWADUA0wAcAdUAtwDXABwBugA3ANgAHAHYADYA1QAdAdcAuQDZAB0BvAA4ANoAHQHaADcA1wAeAdkAuwDbAB4BvgA5ANwAHgHcADgA2QAfAdsAvQDdAB8BwAA6AN4AHwHeADkA2wDfAMEALADdAMEA3wA7ACwA4ADCAMQAIAEgAcQAKwDiACABxQA8AOAAIAHjAC0AxwDkACEBxwAhAeQAPgDlAOQALgA+AOQA5QAiAeUALwAiAcoAMAAiAeYAQADMADEA5wBAAOYA5wDnADEAzgAjAc4AMgBBACMB6ADoADIA0AAkAdAAMwBCACQB6QDpADMA0gDqADQA1ADsAOsANQAlAewANgDtACUB2ABHAEYAJQEmAe0ANwDuACYB2gBIAEcAJgEnAe4AOAAnAdwAOQBJAEgAJwHwAO8A3gBJAO8A8AAoAfAAOgAoAd8AOwBLAEoAKAHxAOEAPADjAPIA4gD0APIA4wD2APUAPQBNAEwA9QD3APYAPgD4APcAPwBOAE0A9wBAAEEA+QD5AEEAQgBOAPkA+gD6AEIAQwD7AEMARABPAPsA/AD9APwARAD+AP0ARQBRAFAA/QD/AP4ARgAAAf8ARwBSAFEA/wABAQABSAACAQEBSQBSAAEBAgEDAUsA8wD1AAQB9AA=',
+  cos: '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aABrAGoAFQBrAGgAtwC4AAwAbAALALgAagBtAGwAFgAVALgAbQC5AFkAbgAMALkAbABvAG4AFwAWALkAbwC6AA0AcABZALoAbgAXALoAcAC7AA0AWwByAFsADgAZALsAcgBzAHEAuwC8AA4AXQB0AF0ADwAaALwAdAB1AHIAvAC9AA8AXwB2AF8AEAB3AHYAGwB3AHQAvQB2AGEAvgC+ABEAeAB5AHgAHAAbAL4AeQB4AGMAvwBjAHoAvwB7AHoAHQAcAL8AewB6AGUAwADAAB4AfAAdAMAAfAAfAMEAEwASAGcAwQAeAMEAfQB/AH4AIABGAAEARwBpABQAfgB/ABMAaQDCABQAawCAAGsAFQAhAMIAgACBAH4AwgCAAG0AwwDDABYAggCDAIIAIgAhAMMAgwCCAG8AxADEABcAhACFAIQAIwAiAMQAhQCEAHAAxQDFAA0AcQCGAHEAGAAjAMUAhgCHABkAJQAkAHMAhwCQABoAJgAlAHUAkACRABsAJwAmAHcAkQCSABwAKAAnAHkAkgCIAB0AKQAcAIgAKACJAB4AKgAdAIkAKQCKAB8AKwCKAB4AfQCLACAALACLAB8AfwCMACEALQCMACAAgQAvAIUAIwCDACIALgCNACIAhQAkAIYAGACOACMAhgCPACUAMQAwAIcAjwCIADIAkwAzAIkAKgCIAJMAKACUACkAiQCVACsANAAzAIoAlQCWACsAiwA1AI0ALwAsAIwAlwAtAIMAmAAwAI4AJAAuAI0AmQCaAC8AjgA3AI8AMQCbAJAAJgAwAI8ANgAxAJAAnACdACYAkQCdAJIAoACRACcAnQCbAJ0AngCSAJ8AoAA4ADIAOQCfADgAoAA5ADMAOgA7AJUANAA7AKEAPAAzAJUAOgCWACwAoQA8AKIAPQA0AJYAOwCXAC0AogCiAJgAowChAJcAPAA+ADUApACjAD4APQCkADAANgA3AKcApgA2AKYApQA2ADcApgCnAJ4AqACcAJsApwCpAKAAOACeAKAAqACqADgAOQCoAKkAQQBCAKkAqgCrADkAOgBCAKsAQwCsADoAOwCvAD0APgCrAKwAQwA7AK0ArAA8AK4ArQBEAK8ARQA+ALAArwA+AKQAsACkAKUAsACkADYApQAFAMYAWAAEAMYABQADAMYABAACAMYAAwABAMYAAgAAAMYAAQBYAMYAAAA/AMcARQBAAMcAPwBBAMcAQABCAMcAQQBDAMcAQgBEAMcAQwBFAMcARAABAAIASQBMAEkASwBPAAgATQBRAE8ATgBTAFAAUgBSAAQABQAJAFIAVAAKAFQAVQAOAFsAsQANAAYAsQCyAFoASAAPAF0AsgBdAA4AWgBcAEoATABeALMATAAQAF8AswBfAA8AXAC0AAcACABhALQAYABhABAAXgC1AGAACAARAGAAtQBlAGIATwBkAFEAUwBTAAkAZgC2AAkACgAUAGkAtgBpABMAZgC3AAoACwBrALcAagBrABQAaAC4AAsADABtALgAbAAVAGoAuAC5AAwAWQBvALkAbgAWAGwAuQC6AAYADQAXAG4AugC7AHEADQByALsAWwAZAHMAuwBzABgAcQC8AHIADgB0ALwAXQAaAHUAvAB1ABkAcgC9AHQADwB2AL0AXwB3AL0AdgB3ABoAdAB2ABAAYQC+AGEAEQB5AL4AeAAbAHYAvgB4ABEAYwBjAGIAegB7AL8AegAcAHgAvwB6AGIAZQDAABIAHgAdAHoAwAAfAH0AwQAeABIAwQB/AGkAfgBGAAAAAQB/AB8AEwDCAH4AFACAAMIAawAhAIEAwgCBACAAfgCAABUAbQDDAG0AFgCDAMMAggAhAIAAwwCCABYAbwDEAG8AFwCFAMQAhAAiAIIAxACEABcAcADFAHAADQCGAMUAcQAjAIQAxQCHAHMAGQAkABgAcwCQAHUAGgAlABkAdQCRAHcAGwAmABoAdwCSAHkAHAAnABsAeQCIAHsAHQAcAHsAiACJAHwAHgAdAHwAiQCKAH0AHwCKACoAHgCLAH8AIACLACsAHwCMAIEAIQCMACwAIAAvAI0AhQCNAC4AIgAkAI4AhgCOAC8AIwCPAIcAJQAwACQAhwCIACkAMgAzAJQAiQCUADIAKQCVAIoAKwAzACoAigCWADQAKwA1AJkAjQAwAJoAjgCaADUALwA3ADYAjwCbAJwAkACdAJsAJgCdACcAkgCSACgAnwA4AJMAMgA5AJQAMwA7ADoAlQA7AJYAoQA8AJcAogCiAC0AmAA+AJkANQCkAJoAMAA3AJwApwCnAJsAngCpAKgAoACqAKkAOABCAEEAqQCrAKoAOQBCAKoAqwCsAKsAOgCvAK4APQBEAK4ArwA=',
+  orella: 'dACzARz9igD0AXn9sAAfAnv9vgD0AXn9dgBaAWn9fwAYAX396AAjAXn95wBVAXn9rwAfAk/+3AAfAk/+rgDXAU/+QACZAEv+zwC2ACr+4ADsAE/+twDaAJT/bACtAVT/ewB4AEgAPgDOAEgA1P9aANEAIAAxANMAx/8WAMoAqv/h/80A3P/D/9EAPADF/8oASgCzATT9gwDFARn9lwDnATv9qgDFATb9igDpARz92QAsAoT96AARAkH96wDVARz9mgDmATf9iwC6ARz9dgCzAT/9WADOAXn9UQCkARn9iQCKASz9iwCcATv9YwBWATv97ACEARv92wCXARz9qQCBATX9qABAAXf9xwCWATz9jQBzASn+mQD4Aen9vgCUAXv+oQAvAuD95AD/AXD+zwA5Atf93QApAk/+0QDwAdn9XAADAk/+eQB4AQ3+FgCyARf+JAAPAfz9VABIAfP9LQDZANf93gCqAHX+dgAzASD+pAAwAdD+jQCmAeX+qgAbAYr/dwDUARD/vwDxAdD+lgC3AVT/ogCUAQT/GgCSAVT/QgAPAR7/1f9TARP/6f9yAHv/AQC6AFP/2v9oAN/+lgA8ALH/LABkAOz+xgBgANv+uwChAA3/oQB6ABf/sQDdAAL/kADBAFMAVQClAEgARgBSAeL/kwACAUkAewBwAcf/hAASAUEAagAeAdX/6f/vAEgADwCAADwAmf+lAEgAqf8eAJoAov/M/6UAMwB2ANv/ZgDq/08AeQBCAEgASAArANAAFgCnAKIAYQBhAM4ARQCmAJwAIQB/AJ4Azv87AJ4Alv/r/6sA2P/5/9MAwP/I/6IAXAD5/9UAEwDNATr9aAC/Adn9nwAXAtn9kQD7ANn9kQD7AdD+vADUAdD+XgBEAdb/JQDuANb/vf9eAJ8Apv+4AQz9sgD8/+kACQAeAAIAHQAgAAIAHgAiACMAaQAnAAYABQAqAAcAKwAAABgALAAqACwABwBqAC4ALwAwAAgAMQACADIAHQA3AAoANAA6AAwACwAGACsADAAHADwADQAtAC8APQAvAD4APwAuADEAPgBDAEQAbgA7AEcAOAA7AEkASgALAEwASQAMAE4ASwA/AFAAUQAPAFQAQgBYAFkAcABIAFgARQBHAFoASABKAFsAZQBPAA4AXABXAGIAVQBxABMAYwBaAGQAWABnABcAFgBdABcAZwApAHIAAAAkAHIAKAAfAHIAIQAZAHIAHAAVAHMAZgAWAHMAFQBoAHMAFwAaABwAHgAZABoAGwAaAAEAGwABAB4AHQAgABwAHwAgACEAaQAgAAMAAgADAGkAIwAhACIAaQAmACEAJAAEACcABQAkACUAJgAlAAQAJgAkACgAJQAoACcAJQAqACgAKQArACcAKgAsACkAAABqABgAGwBqAAEALgAuAB0AMAAtAGoALwAzADAAMgAuADAAMQAdADIAMAAyAAkAMwBrAAMANAACAGsAMgA1ADQACgAJAGsANQA0ACMANwAjADYANwAiADkANgA5AAQAOABsAAUAOgAEAGwAOABsAAsAOwA6AAYADABsADsAOAANACsABwAtACwAGAAHACwAPAA/AD0ALwAvAC4APgBtAAgAMwAxAAgAQABtAAkAQQBCAEEADwBBADUAbgBAAG0AQgBuAAoAQwAPAG4ARABDADcARgBGADYARQBFADkASABIADgARwBLAAsADAALAEkAOwA7AEoARwBNAAwADQBPAA0APAA9ADwALQBRAA4APwBPAD0ADgA/AD4AUABSAD4AMQBSAEIAVAAxAEAAUgBQAFIAUwBVAFIAVABUAEQAbwBEAFYAbwBXAFYAEQBVAG8AVwBWAEYAcABwAEUAWAARAHAAWQBnAEkATABIAFoAWABKAEkAWwBKAGUARwBdAEwASwBcAE4ATQBLAE4AXQAQAFwADgBdAFwAXgBNAE8AXABfABAAUQBgAFAAUwBRAFAAXwBhAGIAEgBfAGAAYQBTAFUAYABVAGIAYABiABEAYwASAGMAEwBjAFkAcQBxAFgAZAATAGQAFABmAGUAFQBHAGUAWgAUAFoAZgAVAFsAFgBoAF0AXgAbAAAAGQBbAGcAFgBoABAAcwATAGYAcwAoAHIAKQAhAHIAJAAcAHIAHwAAAHIAGQBhAHMAXwASAHMAYQATAHMAEgAXAHMAFgAaABkAHAABABoAHgAgAB4AHAAgAB8AIQADACAAaQAmACIAIQAEACUAJwAqACcAKAArAAYAJwAsACoAKQBqAC0AGABqABsAAQAuAAEAHQAzAAgAMABrAAIAAwA1AGsANAAJADIAawA0AAMAIwAjACIANgAiACYAOQA5ACYABABsAAQABQBsADoACwA6AAUABgANAAwAKwAtADwALAA/AA4APQBtAEAACABtADMACQBCAG0AQQBBAAkANQBuADUACgAPAEEAbgBDAAoANwBGADcANgBFADYAOQBIADkAOABLAEwACwBNAE4ADABPAE0ADQA9AE8APABRABAADgBSAFAAPgBSAEAAQgBVAFMAUgBUAA8ARABEAEMAVgBXAG8AVgBVAFQAbwBWAEMARgBwAEYARQARAFYAcABnAFsASQBdAGcATABcAF0ATgAQAF4AXABfAHMAEABgAF8AUABhAGAAYgBiAFcAEQASAGIAYwBjABEAWQBxAFkAWAATAHEAZABmAFoAZQAUAGQAWgAVAGUAWwBoABcAXQAbABgAAABoAF4AEAATABQAZgA=',
+  brac: 'OwBxAIz9oQCCADv+5wANAUD+pwArAT3+KADOAD7+vP/9/9z/2wDJAHT/nADuAHz/8f9WAOX/VP/5/xj/iP+1/yL/pQCZABQAqf8B/2QAZgBJ/60AYACdAL79xQC9AIz9igD7AL/9iADQAEL+1QDYAI39RwABAb/9IQAlAR7+bACtAI39CwAKAT3+6f9eAI39AwBEANH92v+eAMn90v8lAI39NQD8/8n9HAAuAIz9ewAbAMv9rgD1/9H9bQA6AD7+2gCBAHb/0QAfAbX+YgDEAIP/ov8FAOv/QP+f//r+DQDB/wj/vv+L/yn/VgBcABQAowDGAOH/OgBR/1UASP/a/mUAy/8D/2IAhP/c/mUAGQCC/wMAvAC1/3IAogBFAHIAQwDH/60ARQBGAHAApP/x/60A2P/G/3MARv+t/60AfP81/6wAdP/p/qwAv//u/q0AHgBD/3IAjgB5AHb9UABU/8cA5P8DACEAFAACACEABgAYACMAGQAjAAgABAAbACQAJQAlAAkAGAAbAB4AJAAdAB8ACgAHACgAIQAGACgAJwAIAAsAIgAiAAsABwAlACkACQAqACsAJQAkACYAKgAfAAUALQAKAC0ADAAnAC8ALgAuADAADQAzADQAMQAjADMACAApADMAIwApADUAMwAqADYAKwAAAA8ADgAPABAADgAUABMAAwAOABEAAQAPABIAEAASABMAEAAWABkABAAQABQAAgASABUAEwAVABkAEwAYABoAGwATABYAAwAVABcAGQAXABgAGQAeABoAHAARABAAAgAfAA4AAQAcAB0AHgAcAAAAHQAAAA4AHQAGABEAAgAgAAEAEQAiAAQACAAUACEAAgADAAcAIQAHABYAIgAKAB4AHQAZACMABAAYAAkAIwAbACUAGAAMACYACgAkAB4AJgAfAAEABQAgAAYAJwAFACAAJwAGACEAKAAHAAsAKAAJACkAIwAkACoAJQAlACsAKQAvAAsAMQAqACYALAAKAB8ALQAFACcALgAuAC8AMAAnACgALwAxAAgAMwAvADEAMgAvADIAMAA1ACsANgAxADQAMgAzADUANAA3ACoALAAsAAwANwAuAC0ABQAMAC0AOAANAAwAOAA4AC4ADQAcADkAAAAaADkAHAAXADkAGgAVADkAFwASADkAFQAPADkAEgAAADkADwAwADoADQAyADoAMAA0ADoAMgA1ADoANAA1ADYAOgA3ADoANgANADoANwAUABAAEwAWABMAGQAYABcAGgAeABsAGgARAA4AEAAfAB0ADgAGACAAEQAgAAUAAQAiABYABAAHAAMAFgAKACYAHgAMACwAJgAvACgACwAxAAsACAA1ACkAKwA3ADYAKgAuADgALQANADcADAA=',
+  avantbrac: 'UgAhABH99wAWAH/9LwHWAG793wD3AGz9XwDDAJL97/8cAJf9sv8s/3v9eQBv/3f99wAgAKT+5QC8ABX+yf8lABj+kf9l/5L+PACc/4j+uACdAND+rAB4APT/fgDw/08AcQANADH9IQGqADT94QByAIH9IAGMABP9nADLADL9eACUADX9IwBFABH9NgAjADP9+f95AJL9xf+P/zL9GQCL/2396/+F/xH9ZwBJ/zL9ewA+/4v9KACh/xL91gBv/zT95QA//3n9vgC5/3v9HwHGAM795QAGAc39YAD0AMr9qQD0ANX9FAB2ABf+n/9+/9b91P/L/+T9pv9mAKv+1gDUAMT+OADIALn+egC4ANn+3v8/ANb+kv+b/77+xP/X/8v+n/9z/67++/9z/4n+gADZ/5j+2gADAKb/wABJAKb/swC7AKT/GACuAKL/WACEAKn/of+gAOr/zf8DAKz/cP9JAKn/ff+C/6r/of+9/6r/ff9N/6X/GABb/6f/1/+C/6T/jwBb/6P/WAC9/6X/swAUABIAnwBCAE8AVwCaABEAHABpAE8ADABVAA8Ajf9NAE8AvP/g/xIAd/8AAE8Al/96/xEAsv+u/08Asv9d/xAAIgCH/08A/P+d/xEAhACj/08ASwABAAT9lQD3/20AAQATABEAAAAWABcAFQAXAAUAGAAbABwAGQAcAAYAHQAfAAcAIAAiACkAEgAEACUAAwAaACcAKAAFACgACgAaAB0AJwArAA0AIgAJACwAJQAKAC0AJgAvAC0ACgAdAAsAMAApAA0ANAA2AA4ADQA0AA4AQgA1AEQANgA4AEQANQA6AEYANwA8AEgAOQAWAFAAGwASABEAAgAAABEAEAACABQAAwAQABIAAQATABQAEQADABUABAATABYAFAAWABUAFAAYABUAFwAZABYAGwAaABcAGQAdABkAHAAcAB4AHwAgABwAHwAQAB4AAAAhAB8AEAAQAAEAIQAIABIAKQACACIAEgAkAAMAIwACACQAIgAmAAUACgADACUAIwAEAAkAJQAJABgAJgAMACAABwAFABoAKAAdAAYACwAxAAYAIAAyAAEACAAMACEAMgArACMAKgApACIADQAkACsAIgAqACUALAAsACYALQAuACgAJwAKACgALwAwACcAHQA0AAgAKQA2ACoANQA0AA0ADgArADYADQA1ACwAOAA3AC0AOgAsADcAOAA5AC8APAAtADkAOgAvADsAPAA+AC4AMAA9ADAACwBAAAsAMQA/ADEADABBAAwAMgAzADIACABDAEQARQAzADQAQgBCAA4AQwBCAEMADwA2AEQADgBFADgARwA3AEYAOAA4AEYARwBGADkASABKADwAOwBGAEgASQBGAEkARwBMAD4APQBIAEoASwBIAEsASQA7AD4ASgBOAEAAPwBKAEwATQBKAE0ASwA9AEAATABCAEEAMwBMAE4ATwBMAE8ATQA/AEEATgBOAEIADwBOAA8ATwAeAFAAAAAbAFAAHgATAFAAFgAAAFAAEwBDAFEADwBFAFEAQwBHAFEARQBJAFEARwBLAFEASQBNAFEASwBPAFEATQAPAFEATwASABAAEQACABEAFAADABQAFQAYAAQAFQAZABcAFgAaAAUAFwAdABoAGQAcABsAHgAgAAYAHAAQAB8AHgAhAAcAHwAIAAEAEgAkAAIAAwAmABgABQAJAAQAGAAMADEAIAAxAAsABgAyACEAAQAMAAcAIQArACQAIwAqACMAJQAsAAkAJgAuAC8AKAAwAC4AJwA0ADMACAA2ACsAKgA1ACoALAA3ACwALQA5AC0ALwAvAC4AOwA+ADsALgA9AD4AMABAAD0ACwA/AEAAMQBBAD8ADAAzAEEAMgBDAA4ARABFAEQAOABGADoAOQBKAEgAPABMAEoAPgBOAEwAQABCAE4AQQA=',
+  espardenya: 'cAD4/6D9CgIAAN39hgK2AN39IAIWAd39HgH2AOL9+f9hAN39OP+f/939OP8K/+L9+f/q/t39HgFK/939IAIAAE3+ZQKlAE3+CQL9AE3+IAHVAGT+FgBSAGX+b/+o/03+av8r/2X+FgAD/03+IAFb/03+CQImAIj+xwGqAIr+RwHRAIn+wgCmAJb+2v9BAJb+Zv+8/5b+Zv9Y/5X+3f8v/4n+wgApAJ7+xQAAALb9aQKEAKH9vgGtALb9BgJhAN39bALQAKH9/AAJAbb9DQH1AN39rAG6AKH9HADpALb98v8WAd39hgBQAKD9g/9cALb9Of+3AOD9hv+5/6H9gP+k/7b9Of8AAN39Hv9M/6H9DgAX/7b98v9K/9/9hf8w/6H94wD3/rb9DQHq/t39hgBt/6H9qwFT/7b9BgIL/939rAGf/939bAIAABb+hAKxABb+IgJYAE3+TQIPARb+KAHeAE3+oQEIATP+nwCcAGX+sP8AAEz+U/9k/2j+sf/x/hb+KAED/03+mABP/xb+IgIi/03+oQGo/03+TQIAAHL+JQKXAHL+0QHnAHL+/QDZAIP+aAB8AJb+lf+w/3L+b//+/5b+V/+B/5b+mP8Z/3L+/QAm/4P+aQBp/3L+0QFI/4n+JwGL/4r+kQG1/5b+QQFuAJf+FgG1AJf+gwCJAJ7+QAB6AJ7+zv8tAKD+jv+3/57+iv9M/5f+hgB2/57+RQBbALX9TALnALX9lAEHAbX9ewCrALX9hP8AALX9I/9V/7X9hP/5/rX9ewAZ/7X9lAGl/7X9TAJeABb+awLuABb+sQHx/hb+lQAS/xb+sQGi/xb+awJQAHL+DwLLAHL+cgEAAHL+Wv81/3L+cgGw/3L+DwK1AJf+IwBL/5f+IwAAAJf9tgAdAB4AWgAgACEAWwAsAC0AXwAlAAQAOwBaAAAAHQA7AAwAOQAGAD0AKwAFAD0ADgBoABMARABpABQARQANAEcAOwBHABUARgAPAD4ASQAQAE0AGQAUAFIAEwBSABsAUQAVAFMAFAAWAG0ARwAWAFUAbQBLAFcAGABRABsAWQAvAG8AMgAgAG8AIwACAFoAHgAfABwAWgBbAB0AIAADAFsAIQAiAB4AWwBcACAAIwAEAFwAJAAjACQAXAAlACEAXAAjAF0AJAAFAF0AJwAmACcAXQAoACQAXQBeACYAKQArACoABgApACoAXgArACcAXgBfACkALAAuAC0ABwAGAF8ALgBgACwALwAxADAACAAvADAAYAAHAGAAMQAvAGEAMAA0ADMACQAyADMAYQAIAGEANAAzAAAAYgA1ABwAAQAAABwAYgAJAGIANQBjAAEAHwA3AB8AAgA4ADcACwAKAGMAOABkAAIAIgA5ACIAAwA6ADkADAALAGQAOgA7AAMAJQAOACgABQA7AAQADQA8AAQAKAA+AAcAEAAFACsAPQAGAA8APQAPAC4APgBlAAgAPwAxAGUABwARAGUAPwAQAGUAQAA/ADQAZgBmAAkAQQASAGYAQQBCAD8AZgBBADUAZwBnAAEANgAKAGcANgBDAEEAZwBEADgAaABoAAsARQATAEUAFABFADoAaQBpAAwARgAUAEYAFQBGADsARwBIAA4AFwANABYARwAWADwASABJAD0ADwA9AGoADgAYAGoASQAXAGoASgAZAD4AEABLAEkAPgBMAEAAEQAQAEAATQBrABEAQgBNAEwAGgBOAEIAEgBQAGsATgBPAEwAawBsABIAQwBEAEMACgATAGwARAAbAFMAVABOAGwAUAATAFIAUQAUAFMAUgBTAEcAbQBUAG0AVQBVAEgAVgBIABcAVgBWAEoAVwBKABgAVwBYAE0AGgBLABkAVwAZAE0AbgBZABkAbgBuAFgAWQBRAE8AUAAaAE8AWABYAFEAWQBQABMAUQAyAG8AAAAsAG8ALwApAG8ALAAmAG8AKQAjAG8AJgAdAG8AIAAAAG8AHQBUAFYAGwBVAFYAVABZAFYAVwAbAFYAWQBaABwAAAACAB8AWgAfAAEAHABbAB4AHQADACIAWwAiAAIAHgBcACEAIAAEACUAXAAlAAMAIQAjACYAXQAFACgAXQAoAAQAJABeACcAJgArAF4AKgArAAUAJwBfACoAKQAuAF8ALQAGACoAXwBgAC0ALAAxAGAAMAAHAC0AYAAvADIAYQA0AGEAMwAIADAAYQAzADIAAAA1AGIAHAAJADMAYgBjADYAAQA3AGMAHwA4AGMANwAKADYAYwBkADcAAgA5AGQAIgA6AGQAOQALADcAZAA7ADkAAwAOADwAKAA8AA0ABAA+AC4ABwAPAAYALgBlADEACAARAEAAZQAQAAcAZQA/AAgANABmADQACQASAEIAZgBCABEAPwBBAAkANQBnADUAAQAKAEMAZwBDABIAQQBEAAoAOABoADgACwATAGgARQBFAAsAOgBpADoADAAUAGkARgBGAAwAOwBIADwADgAWAA0APABJAGoAPQAYAEoAagAXAA4AagAZAEsAPgBLABgASQBMAE0AQABrAEwAEQBOAGsAQgBQAE8AawBPABoATABsAE4AEgBEAGwAQwATAFAAbAAbAFIAUwBTABUARwBUAFMAbQBVABYASABWABcASgBYAG4ATQBZAFcAGQBRAFgATwA=',
+  banya: 'UQBEAUkDfgCfAaMDsgAAAp8DhgAqAp8DHgAAAp8Dtv8GAmwEuABlAiQENwBBAiQE3/+NAVEEQwBZAq0EVQA3AqsEGwDQAboELgD+ASQFtAAUAhUFjQAMAgIFWQBwAWoDpQCUAUkDZwDbAWgDbQDcAasDqAC6AUkDFAD6AWwD+/8fAp8DVgCfAUkDwP/QAWoDr/8fAp8D5v9VAUkDnP9xAW0Dgv/jAbYDm/8LAUkDu/8OAWsDr/9sAaoDmP/sAEkDBQDoAG8DFgD0AHAD3P8BAUoDVQARAW0DfQDzAG8DTQA/AXADnQA5Av4DiwAnAlAErQBQAt8DKQBjAk0EbQAoAt8Dxv9cAiQEBwDaAQAEqf8jAkIE0f+nAUME6f/IATsEzv+VAVEEGACNARsEjgByARoEZAC5AR4EqgBIApQEngBoAmkETABTAqsEhgBYAmsEEAAJAooE8/+1Aa8EVQDGAY8EnQCzAZEEfgDjAYwEsgAgAuAEtwDlAScFwwA6AucEjAAyAuUEWADpAQEFUQC+AfYEeADDAfQEmwDWAf0EuQDGAUUFwgC9AU4FvADqATYFoADLAUQFpQC3AUUFrQC5AUcFvwCjAWkDmQCjAWkDkP88AWkDkP9FAt8DXgBFAt8D9P9FAToDCwAWABcAFAAUABgAAwAZABoATABMABoAGwAcAB0ATQBNAB0AHgAmACcAEgAEABsAKgAbACwALQAaAB4ALAAeAC4ALwAdACEALgAyAAgAIAABADMAJQAnADQAPQAmACkANAAPABAASwA3AAoACQAHAC0ANwAtADgACgAsAC8AOAAIADkAMAA7ADkACAAFADwAMwAFAD0APgA9AAwAPgA/AA0ADAAJAEAAPwBAAA4ADQAKAA4AQABCAEkACwA8AEQAOgAMAEYARQBBAEgADgBEAEoAQwAfAFAAIgASABEAAgAQABEASwABAEsAEgAVABQAAwAQABMAEQATABQAEQAEABQAFwARABUAAgATABYAFABMABYAGQAbABcATABNABkAHAAhABwAHwAaAE0AHgAgACIAJAAfACAAIQAjAAAAJQAiACMAJAAFABIAJwAAAA8AJQAPAAEAJQACACYAEgACAE4AJgAoABUAAwAGAE4AKABPAAMAGABOACkAJgAqABgABAAHAE8AKgArACgATwAtACoAGwAbABoALAAwACAACAAeAB0ALgAsAB4ALwAyACMAMQAuACEAMAAkADIAIAAxACUAMwA2ADUACQABAAUAMwAmADQAJwAnAD0ABQApAAYANQA3AAYAKwA0ACkANgAvAAsAQQArAAcANwA1ADcACQAtACwAOAA3AC0ACgALADAAOQA4AC8AQQA7ADEAOgAyADsACAA6ADMAPAA9ADYAPwAKAEEADgA2AAkAPwA9AD8ADAAJAAoAQAA/AEAADQBCADsAQwALAEkAQQA5AEIACwBDADoARABEAAUAPgBJAEMASgA+AAwARQAMAA0ARwAMAEcARgANAA4ARwBHAEgARgAOAEgARwBBAEkASABFAEQAPgAiAFAAAAAcAFAAHwAZAFAAHAAWAFAAGQATAFAAFgAQAFAAEwAAAFAAEABFAEYASgBJAEYASABKAEYASQAPAAAAEAASAEsAEQABAA8ASwAVABEAFAAEABgAFABMABcAFgAbAAQAFwBNABoAGQAhAB0AHAAgAB8AIgAjACIAAAAFAAEAEgACABUATgAoAE4AFQAGACkATgBPACgAAwAqAE8AGAAHACsATwArAAYAKAAtAAcAKgAwACEAIAAyACQAIwAxACMAJQA2ACkANQA3ADUABgAvAC4ACwALAC4AMAA7ADIAMQA6ADEAMwA9ADQANgAKADgAQQBCADkAOwBDADsAOgBEADwABQBJAEIAQwBFAEoARAA=',
+};
+// Fi de les malles de Blender

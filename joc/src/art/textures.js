@@ -264,6 +264,11 @@ function pintarAtlesFi(llenc) {
     }
   });
   cel(2, 0, () => {
+    // Les espardenyes usen el marge que queda fora de la tela de les robes.
+    for (let x = 0; x < 128; x += 24) {
+      g.fillStyle = '#971c10';
+      g.fillRect(x, 0, 12, 13);
+    }
     for (let i = 0; i < 128; i += 3) {
       g.fillStyle = '#62395324'; g.fillRect(i, 0, 1, 128);
       g.fillStyle = '#fff7dd78'; g.fillRect(0, i, 128, 1);
