@@ -183,6 +183,11 @@ const CSS = `
 #${ID_ARREL} .fets-tactil-retrat button{min-width:${COSTAT_MINIM}px;min-height:${COSTAT_MINIM}px;font-size:10px}
 #${ID_ARREL}.vertical .fets-tactil-retrat{display:flex}
 #ui.fets-menu-obert #${ID_ARREL}{visibility:hidden}
+/* OC-02: l'alçària real de la barra la publica JS a --tactil-alt; el cartell
+   «Gira el mòbil» puja a dalt, fora del MINIMAPA i de PRÒXIMA ONADA. */
+#${ID_ARREL}.vertical .fets-tactil-retrat{position:fixed;top:calc(var(--hud-sota, 54px) + 2px);
+  left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:75;max-width:calc(100vw - 16px);
+  margin:0 auto;box-shadow:0 4px 14px rgba(0,0,0,.65)}
 /* En un mòbil de través, la barra va en una fila i ben arrimada a baix. */
 @media (orientation: landscape) and (max-height: 520px){
   #${ID_ARREL}{gap:4px}
@@ -368,6 +373,7 @@ const modul = {
 
     this.el = { arrel, fila, ajuda, tirador, retrat };
     this._ajustarAlcada();
+    this._publicarAlcada();
     this._actualitzarOrientacio();
   },
 
@@ -518,6 +524,20 @@ const modul = {
       this.el.tirador.setAttribute('aria-label', text(this.ctx, this.plegat ? 'tactil.desplegar' : 'tactil.plegar'));
     }
     this._amagarAjuda();
+    this._publicarAlcada();
+  },
+
+  /**
+   * publica l'alçària real que ocupa la barra a `--tactil-alt`: 0 quan no hi ha
+   * tauler muntat, la del tirador si està plegat i la del tauler complet si és
+   * desplegat. Així el MINIMAPA i la Iaia no pugen 371 px en un ecran sense
+   * barra (REVISIO_ANTIGRAVITY, punt 4).
+   * @private
+   */
+  _publicarAlcada() {
+    const arrel = this.el?.arrel;
+    const alt = arrel ? Math.round(arrel.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--tactil-alt', `${Math.max(0, alt)}px`);
   },
 
   /**
@@ -540,6 +560,7 @@ const modul = {
     }
     arrel.style.setProperty('--fets-tactil-baix', `${baix}px`);
     this._baixAplicat = baix;
+    this._publicarAlcada();
   },
 
   /** Marca la barra com a vertical i ensenya l'avís (si l'han girada). @private */
@@ -557,7 +578,7 @@ const modul = {
     const on = (ev, fn) => this._desubscriure.push(ctx.bus.on(ev, fn));
     on(EV.MODE_CANVI, () => this._refrescarMarques());
 
-    this._enRedimensionar = () => { this._ajustarAlcada(); this._actualitzarOrientacio(); };
+    this._enRedimensionar = () => { this._ajustarAlcada(); this._publicarAlcada(); this._actualitzarOrientacio(); };
     window.addEventListener('resize', this._enRedimensionar);
     window.addEventListener('orientationchange', this._enRedimensionar);
     this._refrescarMarques();
@@ -573,7 +594,7 @@ const modul = {
     this.el?.arrel?.style.setProperty('visibility', amagar ? 'hidden' : '');
     // El panell de construcció creix i minva: cada mig segon es torna a mirar.
     this._tAjust = (this._tAjust ?? 0) + dt;
-    if (this._tAjust >= 0.5) { this._tAjust = 0; this._ajustarAlcada(); }
+    if (this._tAjust >= 0.5) { this._tAjust = 0; this._ajustarAlcada(); this._publicarAlcada(); }
   },
 
   /** Desmunta el mòdul i trau els escoltadors. */
@@ -587,6 +608,7 @@ const modul = {
     }
     this.el?.arrel?.remove();
     this.doc?.getElementById?.(ID_ESTILS)?.remove();
+    document.documentElement.style.setProperty('--tactil-alt', '0px');
     this.el = null;
     this.actiu = false;
   },
