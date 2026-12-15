@@ -12,6 +12,7 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  taller,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -59,8 +60,8 @@ function construirPlantillaDrac(variantIdx) {
       [0, 0.045, 0.32],
     ],
     (t) => 0.145 + Math.sin(t * Math.PI) * 0.065,
-    6,
-    7
+    12,
+    14
   );
   afegir('cos', prepararPeca(
     cosTub,
@@ -71,7 +72,7 @@ function construirPlantillaDrac(variantIdx) {
 
   // Ventre clar pergaminat
   afegir('cos', prepararPeca(
-    new THREE.SphereGeometry(0.16, 19, 14),
+    new THREE.SphereGeometry(0.16, 12, 8),
     pal.ventre,
     CELDA_ATLES.ESPART,
     { escala: [1.12, 0.45, 1.85], pos: [0, -0.045, 0.02], ombraBaix: 0.2 }
@@ -152,7 +153,7 @@ function construirPlantillaDrac(variantIdx) {
 
   // Crani i morro superior allargat de caiman (arriba a y ≈ 0,60 m a les crestes oculars)
   afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.19, 0.105, 0.16, 2, 1, 2),
+    new THREE.SphereGeometry(1, 12, 8).scale(0.109, 0.074, 0.123),
     pal.pell,
     CELDA_ATLES.PELL,
     { pos: [0, 0.035, 0.05], soroll: 0.004, llavor: 53 }
@@ -178,7 +179,7 @@ function construirPlantillaDrac(variantIdx) {
       { rot: [-0.2, 0, -s * 0.25], pos: [s * 0.068, 0.115, 0.055] }
     ));
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.026, 19, 14),
+      new THREE.SphereGeometry(0.026, 12, 8),
       0x38ff7a,
       celdaVerda,
       { pos: [s * 0.082, 0.078, 0.062], ombraBaix: 0 }
@@ -295,6 +296,37 @@ function construirPlantillaDrac(variantIdx) {
       { pos: [costat * 0.074, 0.105, 0.071], ombraBaix: 0.13, escala: [1.4, 0.74, 1] }));
     afegir('cap', prepararPeca(new THREE.ConeGeometry(0.029, 0.156, 6), 0xf6dfaa, CELDA_ATLES.OS,
       { pos: [costat * 0.09, 0.109, -0.024], ombraBaix: 0.13, rot: [-0.91, 0, -costat * 0.58] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  // Plaques dorsals amb un nervi central que arreplega la llum lateral.
+  for (let i = 0; i < 7; i++) {
+    const t = (i + 1) / 8;
+    const centre = 0.07 + 0.015 * Math.sin(t * Math.PI) - 0.07 * (1 - t) ** 4;
+    const radi = 0.148 + 0.065 * Math.sin(t * Math.PI);
+    for (const costat of [-1, 1]) {
+      for (const angle of [0.54, 1.06, 1.49]) {
+        const placa = new THREE.OctahedronGeometry(1);
+        placa.userData.senseContorn = true;
+        afegir('cos', prepararPeca(placa, i % 2 ? pal.pell : pal.cresta, CELDA_ATLES.PELL, {
+          escala: [0.068, 0.024, 0.066], rot: [0.18, 0, -costat * angle],
+          pos: [costat * 1.16 * radi * Math.sin(angle), centre + 0.9 * radi * Math.cos(angle),
+            -0.30 + 0.60 * t], ombraBaix: 0.34,
+        }));
+      }
+    }
+  }
+  // Narius sobre el musell.
+  for (const s of [-1, 1]) {
+    relleu('cap', [s * 0.035, 0.043, 0.336], [0.024, 0.016, 0.031], pal.cresta);
+    relleu('cap', [s * 0.035, 0.055, 0.345], [0.012, 0.007, 0.016], 0x281e18);
+    traç('cap', [[s * 0.042, 0.076, 0.12], [s * 0.082, 0.108, 0.071],
+      [s * 0.115, 0.135, -0.02]], [0.009, 0.021, 0.002], pal.cresta, CELDA_ATLES.OS);
+    for (let i = 0; i < 5; i++) {
+      const z = i * 0.042 + 0.114;
+      relleu('cap', [s * (0.069 - i * 0.005), 0.036, z], [0.023, 0.015, 0.025],
+        i % 2 ? pal.pell : pal.cresta);
+    }
   }
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.

@@ -124,20 +124,19 @@ function mallaDe(peces, material, nom) {
 
 function construirFaldo(pal, material, llav) {
   const p = [];
-  p.push(prepararPeca(new THREE.LatheGeometry(v2(PERFIL_FALDO), 20), pal.faldo, CELDA_ATLES.TELA,
-    { soroll: 0.004, llavor: llav, ombraBaix: 0.30 }));
-  // plecs verticals (més foscos), que s'obrin amb el faldó
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2 + 0.16;
-    for (const [y0, y1] of [[0.10, 0.62], [0.62, 1.12]]) {
-      const ym = (y0 + y1) / 2;
-      const r = radiDe(PERFIL_FALDO, ym) + 0.004;
-      const inc = Math.atan2(radiDe(PERFIL_FALDO, y0) - radiDe(PERFIL_FALDO, y1), y1 - y0);
-      const g = new THREE.BoxGeometry(0.016, y1 - y0, 0.012);
-      g.rotateX(-inc);
-      g.rotateY(a);
-      p.push(prepararPeca(g, 0x18191d, CELDA_ATLES.TELA, { pos: [Math.sin(a) * r, ym, Math.cos(a) * r] }));
-    }
+  // Els plecs formen part del faldó i seguixen la inèrcia de la tela.
+  p.push(prepararPeca(new THREE.LatheGeometry(v2(PERFIL_FALDO), 40), pal.faldo, CELDA_ATLES.TELA,
+    { llavor: llav, ombraBaix: 0.24, deformar: (x, y, z) => {
+      const angle = Math.atan2(x, z);
+      const plec = 1 + 0.058 * Math.sin(10 * angle + y * 0.52) * Math.sin((y - 0.07) * 2.15);
+      return [plec * x, y, plec * z];
+    } }));
+  // Sanefa de rombes en el baix, cosida sobre el galó.
+  for (let i = 0; i < 20; i++) {
+    const angle = i * Math.PI / 10;
+    const r = radiDe(PERFIL_FALDO, 0.164) + 0.004;
+    p.push(prepararPeca(new THREE.OctahedronGeometry(0.032), i % 2 ? pal.faixa : BLANC, CELDA_ATLES.TELA,
+      { escala: [0.72, 1, 0.28], pos: [Math.sin(angle) * r, 0.164, Math.cos(angle) * r], rot: [0, angle, 0] }));
   }
   // la vora (galó gris) i la reixeta del portador
   p.push(prepararPeca(new THREE.TorusGeometry(0.441, 0.016, 4, 24), pal.vora, CELDA_ATLES.TELA,

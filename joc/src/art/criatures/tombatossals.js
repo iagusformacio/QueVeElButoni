@@ -284,9 +284,12 @@ function construirTors(pal, material, llav) {
       p.push(prepararPeca(new THREE.SphereGeometry(0.014, 5, 4), BOTO, CELDA_ATLES.METALL,
         { pos: [Math.sin(s * obert) * r, y, Math.cos(obert) * r * ESCALA_Z_TORS + 0.008] }));
     }
-    p.push(prepararPeca(new THREE.BoxGeometry(0.022, 0.62, 0.02), pal.armillaFosca, CELDA_ATLES.TELA,
-      { pos: [Math.sin(s * obert) * 0.375, 1.53, Math.cos(obert) * 0.375 * ESCALA_Z_TORS + 0.004],
-        rot: [0.04, s * 0.38, 0] }));
+    const vora = [1.22, 1.4, 1.58, 1.7, 1.8, 1.87].map(y => {
+      const r = radiTors(y) + 0.019;
+      return [Math.sin(s * obert) * r, y, Math.cos(obert) * r * (ESCALA_Z_TORS + 0.012)];
+    });
+    p.push(prepararPeca(tubCorbat(vora, [0.014, 0.016, 0.009], 7, 5),
+      pal.armillaFosca, CELDA_ATLES.TELA, { ombraBaix: 0.26 }));
   }
 
   // faixa ampla, amb el nus i les puntes al costat esquerre

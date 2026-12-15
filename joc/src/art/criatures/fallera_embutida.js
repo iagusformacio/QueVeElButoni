@@ -12,6 +12,9 @@ import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -80,12 +83,12 @@ function construirPlantillaFallera(variantIdx) {
   for (let k = 0; k < 8; k++) {
     const angle = (k / 8) * Math.PI * 2;
     afegir('faldilla', prepararPeca(
-      new THREE.OctahedronGeometry(0.072, 0),
+      new THREE.OctahedronGeometry(0.046, 0),
       pal.or,
       CELDA_ATLES.METALL,
       {
-        escala: [1, 0.62, 1],
-        pos: [Math.cos(angle) * 0.525, -0.395, Math.sin(angle) * 0.505],
+        escala: [1.32, 0.76, 0.45], rot: [0, Math.PI / 2 - angle, 0],
+        pos: [Math.cos(angle) * 0.506, -0.395, Math.sin(angle) * 0.476],
         ombraBaix: 0.12,
       }
     ));
@@ -151,13 +154,13 @@ function construirPlantillaFallera(variantIdx) {
 
   // 3. ROSTRE ALTIVA, TRES MONYOS (RODETES + MONYO ALT), PINTES D'OR (y = 1,00 m!) I ARRACADES ENORMES
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.084, 27, 20),
+    new THREE.SphereGeometry(0.084, 12, 8),
     0xffb060,
     CELDA_ATLES.PELL,
     { escala: [0.96, 1.06, 0.96], pos: [0, 0.085, 0.01], ombraBaix: 0.12 }
   ));
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.088, 27, 16, 0, Math.PI * 2, 0, Math.PI * 0.6),
+    new THREE.SphereGeometry(0.088, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6),
     pal.cabell,
     CELDA_ATLES.PEL,
     { rot: [-0.2, 0, 0], pos: [0, 0.095, -0.005] }
@@ -219,13 +222,13 @@ function construirPlantillaFallera(variantIdx) {
   // V-10: escleròtica clara + iris bru + brillantet, perquè la cara es llija a zoom 8.
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.019, 20, 15),
+      new THREE.SphereGeometry(0.019, 12, 8),
       0xf7f0e4,
       CELDA_ATLES.OS,
       { escala: [1.05, 1, 0.9], pos: [s * 0.028, 0.092, 0.076], ombraBaix: 0.04 }
     ));
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.0105, 16, 12),
+      new THREE.SphereGeometry(0.0105, 12, 8),
       0x5a3a1e,
       CELDA_ATLES.PELL,
       { pos: [s * 0.028, 0.0915, 0.0875], ombraBaix: 0 }
@@ -243,12 +246,7 @@ function construirPlantillaFallera(variantIdx) {
       { rot: [0, 0, s * 0.18], pos: [s * 0.028, 0.108, 0.08] }
     ));
   }
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.03, 0.01, 0.014),
-    0xe8344a,
-    CELDA_ATLES.PELL,
-    { pos: [0, 0.052, 0.082] }
-  ));
+
 
   // 4. BRAÇOS I EL VENTALL GEGANT DE COMBAT!
   for (const [osSup, osInf, s] of [
@@ -256,19 +254,15 @@ function construirPlantillaFallera(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.024, 0.12, 16),
-      0xffb060,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.006, -0.058, 0] }
+      membre(0.028, [s * 0.015, -0.12, 0.015], 'muscle'),
+      0xffb060, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.024, 0.021, 0.11, 16),
-      0xffb060,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.052, 0.008] }
+      membre(0.024, [0, -0.11, 0.016], 'puny'),
+      0xffb060, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.024, 1),
+      maTancada(0.024, s),
       0xffb060,
       CELDA_ATLES.PELL,
       { pos: [0, -0.11, 0.018] }
@@ -279,10 +273,10 @@ function construirPlantillaFallera(variantIdx) {
   // El ventall és **l'ala** de la silueta: prou gran i prou fora del cos perquè
   // de lluny la Fallera no es confonga amb un tap de campana.
   // Barnilles, plecs i rivet del ventall giren junts amb la mà.
-  const girVentall = new THREE.Euler(-0.49, -0.42, -0.95);
+  const girVentall = new THREE.Euler(0.66, -0.12, -1.08);
   const vestirVentall = (geom, color, celda) => {
     const peca = prepararPeca(geom, color, celda, { ombraBaix: 0.12 });
-    peca.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(girVentall)).translate(0.048, 0.007, 0.04);
+    peca.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(girVentall)).translate(0.003, -0.002, 0.003);
     afegir('ventall', peca);
   };
   for (let i = 0; i <= 12; i++) {
@@ -307,6 +301,22 @@ function construirPlantillaFallera(variantIdx) {
     afegir('faldilla', prepararPeca(new THREE.OctahedronGeometry(0.027), pal.or, CELDA_ATLES.METALL,
       { pos: [Math.sin(i) * 0.39, -0.222, Math.cos(i) * 0.37], ombraBaix: 0.13, escala: [1, 1.8, 1] }));
   }
+
+  const { relleu, traç } = taller(afegir);
+  relleu('cap', [0, 0.074, 0.091], [0.011, 0.016, 0.012], 0xe48952);
+  traç('cap', [[-0.022, 0.049, 0.081], [0, 0.055, 0.089], [0.021, 0.047, 0.081]],
+    [0.001, 0.007, 0.001], 0xb22539);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const radi = 0.016 + i * 0.011;
+      afegir('cap', prepararPeca(new THREE.TorusGeometry(radi, 0.005, 4, 12),
+        i === 1 ? pal.or : 0x633827, CELDA_ATLES.METALL,
+        { rot: [0, Math.PI / 2, 0], pos: [s * 0.102, 0.088, 0.005] }));
+    }
+    traç('cos', [[s * 0.105, 0.23, 0.035], [s * 0.072, 0.183, 0.109], [0, 0.144, 0.13]],
+      [0.009, 0.007, 0.009], pal.or, CELDA_ATLES.METALL);
+  }
+  relleu('cos', [0, 0.143, 0.137], [0.018, 0.026, 0.008], 0xc3223e);
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
   for (const { os, geom } of peces) {

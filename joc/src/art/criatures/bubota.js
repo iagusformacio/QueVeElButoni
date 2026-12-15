@@ -11,6 +11,7 @@ import { obtenirMaterialTranslucent } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  taller,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -206,6 +207,18 @@ function construirPlantillaBubota(variantIdx) {
       [costat * 0.088, 0.085, 0.066], [costat * 0.064, 0.128, 0.064],
       [costat * 0.018, 0.111, 0.096]], [0.006, 0.024, 0.033, 0.027, 0.002], 12, 6);
     afegir('cap', prepararPeca(galta, pal.boiraClara, CELDA_ATLES.TELA));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  // Rínxols de boira oberts, amb la punta cada vegada més fina.
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const y = 0.03 + i * 0.042;
+      traç('cap', [[s * 0.067, y, 0.056], [s * 0.106, y + 0.01, 0.042],
+        [s * (0.155 - i * 0.007), y + 0.044, 0.023], [s * 0.109, y + 0.067, 0],
+        [s * 0.083, y + 0.053, 0.018]], [0.018, 0.025, 0.014, 0.008, 0.001], pal.boiraClara);
+    }
+    relleu('cap', [s * 0.033, 0.084, 0.111], [0.006, 0.009, 0.004], 0xffedb5, CELDA_ATLES.ULL_GROC);
   }
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.

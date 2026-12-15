@@ -27,7 +27,9 @@ import { ANIM } from '../../nucli/contracte.js';
 import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
+  membre,
   prepararPeca,
+  taller,
   tubCorbat,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
@@ -174,7 +176,7 @@ function construirPlantillaMoro(variantIdx) {
 
   /* ── 3. EL CAP: pell fosca esculpida, barba i ulls grocs ── */
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.104, 28, 20),
+    new THREE.SphereGeometry(0.104, 16, 12),
     PELL,
     CELDA_ATLES.PELL,
     { ombraBaix: 0.12 }
@@ -187,7 +189,7 @@ function construirPlantillaMoro(variantIdx) {
   ));
   for (const costat of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.0215, 20, 15),
+      new THREE.SphereGeometry(0.0215, 12, 8),
       OR,
       CELDA_ATLES.ULL_GROC,
       { escala: [1, 1, 0.9], pos: [costat * 0.042, 0.018, 0.090], ombraBaix: 0 }
@@ -263,18 +265,18 @@ function construirPlantillaMoro(variantIdx) {
   /* ── 7. ELS BRAÇOS, LES MANS I LA CIMITARRA ── */
   for (const [os, costat] of [['bracEsq', -1], ['bracDret', 1]]) {
     afegir(os, prepararPeca(
-      new THREE.CylinderGeometry(0.036, 0.046, 0.155, 16, 1, true),
+      membre(0.043, [costat * 0.01, -0.125, 0.015], 'muscle'),
       IVORI,
       CELDA_ATLES.TELA,
-      { pos: [costat * 0.012, -0.055, 0] }
+      { ombraBaix: 0.25 }
     ));
   }
   for (const os of ['avantbracEsq', 'avantbracDret']) {
     afegir(os, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.036, 0.135, 16, 1, true),
+      membre(0.033, [0, -0.135, 0], 'puny'),
       PELL,
       CELDA_ATLES.PELL,
-      { pos: [0, -0.065, 0] }
+      { ombraBaix: 0.26 }
     ));
     afegir(os, prepararPeca(
       new THREE.IcosahedronGeometry(0.040, 1),
@@ -317,6 +319,20 @@ function construirPlantillaMoro(variantIdx) {
   for (let i = 0; i < 4; i++) {
     afegir('tunica', prepararPeca(new THREE.OctahedronGeometry(0.022), 0x35b9be, CELDA_ATLES.METALL,
       { pos: [0, -0.065 - i * 0.092, 0.156 + i * 0.006], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  relleu('cap', [0, -0.009, 0.104], [0.018, 0.031, 0.021], PELL);
+  for (const s of [-1, 1]) {
+    relleu('cap', [s * 0.041, 0.019, 0.109], [0.007, 0.012, 0.003], PEL_FOSC);
+    traç('cap', [[s * 0.075, -0.009, 0.062], [s * 0.056, -0.07, 0.081],
+      [s * 0.015, -0.144, 0.06]], [0.016, 0.033, 0.003], PEL_FOSC, CELDA_ATLES.PEL);
+    traç('cap', [[0, -0.028, 0.112], [s * 0.036, -0.035, 0.105],
+      [s * 0.072, -0.025, 0.073]], [0.012, 0.014, 0.002], PEL_FOSC, CELDA_ATLES.PEL);
+  }
+  for (const os of ['avantbracEsq', 'avantbracDret']) {
+    afegir(os, prepararPeca(new THREE.CylinderGeometry(0.038, 0.033, 0.044, 10),
+      OR, CELDA_ATLES.METALL, { pos: [0, -0.093, 0] }));
   }
 
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);

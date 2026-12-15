@@ -11,6 +11,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -136,12 +140,7 @@ function construirPlantillaDimoni(variantIdx) {
         ombraBaix: 0,
       }
     ));
-    afegir('cap', prepararPeca(
-      new THREE.BoxGeometry(0.03, 0.009, 0.014),
-      pal.jupeti,
-      CELDA_ATLES.PEL,
-      { rot: [0, 0, s * 0.34], pos: [s * 0.032, 0.078, 0.072] }
-    ));
+
     afegir('cap', prepararPeca(
       new THREE.ConeGeometry(0.006, 0.018, 4),
       0xfff6dc,
@@ -149,12 +148,7 @@ function construirPlantillaDimoni(variantIdx) {
       { rot: [Math.PI, 0, 0], pos: [s * 0.022, 0.024, 0.074], ombraBaix: 0 }
     ));
   }
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.054, 0.014, 0.02),
-    0x2b0e14,
-    CELDA_ATLES.TELA,
-    { pos: [0, 0.028, 0.068] }
-  ));
+
 
   // Bafarada xicoteta de fum gris al cap («a vegades li ix fum del cap»)
   afegir('fumCap', prepararPeca(
@@ -196,19 +190,15 @@ function construirPlantillaDimoni(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.018, 0.016, 0.072, 5),
-      pal.pell,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.005, -0.034, 0] }
+      membre(0.018, [s * 0.012, -0.068, 0.015], 'muscle'),
+      pal.pell, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.016, 0.019, 0.068, 5),
-      pal.pell,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.032, 0.008] }
+      membre(0.016, [0, -0.068, 0.016], 'puny'),
+      pal.pell, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.02, 0),
+      maTancada(0.02, s),
       pal.pellFosca,
       CELDA_ATLES.PELL,
       { pos: [0, -0.068, 0.018] }
@@ -260,13 +250,11 @@ function construirPlantillaDimoni(variantIdx) {
   // 5. CAMES CURTES I PEÜLLES / BOTINS ARRAN DE TERRA (y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.021, 0.018, 0.078, 5),
-      pal.pell,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.05, 0] }
+      membre(0.021, [0, -0.089, 0], 'cama'),
+      pal.pell, CELDA_ATLES.PELL, { ombraBaix: 0.25 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.042, 0.032, 0.068),
+      calcer(0.042, 0.032, 0.068),
       pal.jupeti,
       CELDA_ATLES.PELL,
       { pos: [0, -0.094, 0.012], ombraBaix: 0.22 }
@@ -279,6 +267,16 @@ function construirPlantillaDimoni(variantIdx) {
       { pos: [costat * 0.031, 0.099, 0.074], ombraBaix: 0.13, rot: [0, 0, -costat * 0.47] }));
     afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.011), 0xffcf70, CELDA_ATLES.METALL,
       { pos: [costat * 0.085, 0.041, 0.011], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  traç('cap', [[-0.045, 0.041, 0.066], [0, 0.024, 0.077], [0.043, 0.044, 0.066]],
+    [0.002, 0.011, 0.002], 0x330f1a);
+  for (const s of [-1, 1]) {
+    relleu('cap', [s * 0.03, 0.058, 0.079], [0.005, 0.009, 0.003], 0x351223);
+    traç('cap', [[s * 0.012, 0.074, 0.078], [s * 0.034, 0.084, 0.068],
+      [s * 0.061, 0.088, 0.045]], [0.006, 0.009, 0.001], 0x551928, CELDA_ATLES.PEL);
+    relleu('cap', [s * 0.008, 0.03, 0.086], [0.005, 0.005, 0.002], 0xffe6ad, CELDA_ATLES.OS);
   }
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.

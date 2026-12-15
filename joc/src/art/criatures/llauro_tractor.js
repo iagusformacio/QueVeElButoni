@@ -11,6 +11,8 @@ import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
   prepararPeca,
+  tubCorbat,
+  taller,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -106,11 +108,17 @@ function construirPlantillaLlauro(variantIdx) {
     ['rodaDavDreta', 0.12, 0.062, 0.075],
   ]) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(rPneu, rPneu, gruix, 9),
+      new THREE.CylinderGeometry(rPneu - 0.007, rPneu - 0.007, gruix, 16),
       0x222026,
       CELDA_ATLES.PELL,
       { rot: [0, 0, Math.PI / 2], ombraBaix: 0.25 }
     ));
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      afegir(nomOs, prepararPeca(new THREE.BoxGeometry(gruix * 1.04, 0.014, rPneu * 0.21),
+        0x353039, CELDA_ATLES.PELL, { pos: [0, (rPneu - 0.008) * Math.cos(angle),
+          (rPneu - 0.008) * Math.sin(angle)], rot: [angle, 0, 0] }));
+    }
     afegir(nomOs, prepararPeca(
       new THREE.CylinderGeometry(rLlanda, rLlanda, gruix + 0.012, 7),
       pal.llandes,
@@ -158,20 +166,7 @@ function construirPlantillaLlauro(variantIdx) {
     CELDA_ATLES.PELL,
     { escala: [1.02, 1.0, 0.98], pos: [0, 0.075, 0.01] }
   ));
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.058, 0.018, 0.024),
-    0x3b2c24,
-    CELDA_ATLES.PEL,
-    { pos: [0, 0.052, 0.078] }
-  ));
-  for (const s of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.012, 5, 4),
-      0x1d1620,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.028, 0.082, 0.074] }
-    ));
-  }
+
   // Boina / gorra de llaurador amb visera cap avant
   afegir('cap', prepararPeca(
     new THREE.SphereGeometry(0.088, 7, 5),
@@ -189,10 +184,15 @@ function construirPlantillaLlauro(variantIdx) {
   // Braços arromangats agafant el volant
   for (const [nomOs, s] of [['bracEsq', -1], ['bracDret', 1]]) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.024, 0.16, 5),
+      tubCorbat([[0, 0, 0], [s * 0.013, -0.084, -0.024], [-s * 0.036, -0.159, 0.024]],
+        [0.033, 0.027, 0.02], 6, 8),
       0xd19872,
       CELDA_ATLES.PELL,
-      { pos: [s * 0.006, -0.075, 0.01] }
+      { ombraBaix: 0.21 }
+    ));
+    afegir(nomOs, prepararPeca(
+      new THREE.SphereGeometry(0.028, 8, 5), 0xd19872, CELDA_ATLES.PELL,
+      { pos: [-s * 0.036, -0.159, 0.024] }
     ));
   }
 
@@ -200,6 +200,19 @@ function construirPlantillaLlauro(variantIdx) {
   for (let i = -3; i <= 3; i++) {
     afegir('xassis', prepararPeca(new THREE.BoxGeometry(0.009, 0.091, 0.008), 0xc8c9bf, CELDA_ATLES.METALL,
       { pos: [i * 0.023, 0.11, 0.264], ombraBaix: 0.13, rot: [0, 0, 0] }));
+  }
+
+  const { relleu, traç, faccions } = taller(afegir);
+  faccions(0.028, 0.082, 0.078, 0.011, 0xcd885c, 0x472722, -0.18);
+  for (const s of [-1, 1]) {
+    traç('cap', [[0, 0.058, 0.09], [s * 0.018, 0.056, 0.088],
+      [s * 0.041, 0.06, 0.074]], [0.009, 0.011, 0.001], 0x472722, CELDA_ATLES.PEL);
+  }
+  relleu('cap', [0, -0.003, 0], [0.046, 0.051, 0.044], 0xc07d51);
+  for (const s of [-1, 1]) {
+    traç('cos', [[s * 0.085, 0.224, -0.05], [s * 0.074, 0.251, 0.024],
+      [s * 0.058, 0.17, 0.09], [s * 0.064, 0.067, 0.089]], [0.012, 0.016, 0.013], 0x563526);
+    relleu('cos', [s * 0.06, 0.145, 0.1], [0.013, 0.014, 0.005], 0xf6b850, CELDA_ATLES.METALL);
   }
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.

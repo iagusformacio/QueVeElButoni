@@ -212,7 +212,7 @@ export function construirGeometriaContorn(geomBase, especOssos, opcions = {}) {
   const bb = geomBase.boundingBox;
   const alcadaModel = Math.max(0.25, bb.max.y - bb.min.y);
   const trisBase = posBase.count / 3;
-  const maxTrisContorn = Math.max(180, 1980 - trisBase);
+  const maxTrisContorn = opcions.conservarIndex ? trisBase : Math.max(180, 1980 - trisBase);
   const nOssos = Math.max(1, especOssos.length);
 
   // En una figura menuda, soldar a 3 cm unia el nas amb els ulls i els peus

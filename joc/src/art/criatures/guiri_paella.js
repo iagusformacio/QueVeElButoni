@@ -11,6 +11,10 @@ import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -92,7 +96,7 @@ function construirPlantillaGuiri(variantIdx) {
   ));
   // Marca blanca còmica de les ulleres de sol + ulleres fosques
   afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.115, 0.032, 0.024),
+    new THREE.BoxGeometry(0.032, 0.009, 0.024),
     0x181622,
     CELDA_ATLES.METALL,
     { pos: [0, 0.092, 0.078] }
@@ -103,14 +107,6 @@ function construirPlantillaGuiri(variantIdx) {
     CELDA_ATLES.PELL,
     { rot: [Math.PI / 2, 0, 0], pos: [0, 0.072, 0.092] }
   ));
-  // Somriure innocent de turista orgullós de l'atemptat culinari
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.052, 0.014, 0.016),
-    0xffffff,
-    CELDA_ATLES.OS,
-    { pos: [0, 0.042, 0.08], ombraBaix: 0 }
-  ));
-
   // Barret de palla de souvenir amb cinta roja i groga (arriba a y ≈ 0,80 m)
   afegir('cap', prepararPeca(
     new THREE.CylinderGeometry(0.165, 0.172, 0.014, 10),
@@ -187,19 +183,15 @@ function construirPlantillaGuiri(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.034, 0.03, 0.125, 5),
-      pal.pellGamba,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.008, -0.06, 0] }
+      membre(0.034, [s * 0.015, -0.12, 0.02], 'muscle'),
+      pal.pellGamba, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.025, 0.115, 5),
-      pal.pellGamba,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.055, 0.008] }
+      membre(0.028, [0, -0.115, 0.016], 'puny'),
+      pal.pellGamba, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.026, 0),
+      maTancada(0.026, s),
       pal.pellGamba,
       CELDA_ATLES.PELL,
       { pos: [0, -0.115, 0.018] }
@@ -209,10 +201,8 @@ function construirPlantillaGuiri(variantIdx) {
   // 5. CAMES ROJES AMB CALCETINS BLANCS ALTS I SANDÀLIES MARRONS! (sola a y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.038, 0.032, 0.13, 6),
-      pal.pellGamba,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.115, 0] }
+      membre(0.038, [0, -0.18, 0], 'cama'),
+      pal.pellGamba, CELDA_ATLES.PELL, { ombraBaix: 0.25 }
     ));
     // Calcetí blanc pujat fins a mitja canyella!
     afegir(nomOs, prepararPeca(
@@ -223,13 +213,13 @@ function construirPlantillaGuiri(variantIdx) {
     ));
     // Sandàlia marró de tires deixant veure el calcetí blanc per davant!
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.068, 0.024, 0.128),
+      calcer(0.068, 0.024, 0.128),
       0x6b3e22,
       CELDA_ATLES.PELL,
       { pos: [0, -0.278, 0.022], ombraBaix: 0.2 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.058, 0.028, 0.095),
+      calcer(0.058, 0.028, 0.095),
       0xf5f5fa,
       CELDA_ATLES.TELA,
       { pos: [0, -0.262, 0.02], ombraBaix: 0.05 }
@@ -249,6 +239,19 @@ function construirPlantillaGuiri(variantIdx) {
     afegir('cos', prepararPeca(new THREE.OctahedronGeometry(0.026), 0x26bcb6, CELDA_ATLES.TELA,
       { pos: [costat * 0.035, 0.15, 0.115], ombraBaix: 0.13, escala: [1, 1, 0.4] }));
   }
+
+  // Somriure innocent de turista orgullós de l'atemptat culinari
+  const { relleu, traç } = taller(afegir);
+  for (const s of [-1, 1]) {
+    relleu('cap', [s * 0.035, 0.092, 0.082], [0.038, 0.028, 0.012], 0x321727);
+    relleu('cap', [s * 0.035, 0.092, 0.089], [0.034, 0.023, 0.009], 0x136971, CELDA_ATLES.METALL);
+    traç('cap', [[s * 0.035 - 0.015, 0.087, 0.098], [s * 0.035, 0.102, 0.097]],
+      [0.002, 0.004], 0x9fe5dc);
+    traç('cap', [[s * 0.066, 0.092, 0.081], [s * 0.084, 0.092, 0]],
+      [0.005, 0.003], 0x321727);
+  }
+  traç('cap', [[-0.037, 0.054, 0.071], [0, 0.04, 0.084], [0.036, 0.057, 0.071]],
+    [0.002, 0.009, 0.002], 0xfff0cc, CELDA_ATLES.OS);
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
   for (const { os, geom } of peces) {

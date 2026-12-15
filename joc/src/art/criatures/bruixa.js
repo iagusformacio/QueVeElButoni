@@ -11,6 +11,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -192,19 +196,15 @@ function construirPlantillaBruixa(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.025, 0.105, 5),
-      pal.falda,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.006, -0.05, 0] }
+      membre(0.028, [s * 0.015, -0.1, 0.02], 'muscle'),
+      pal.falda, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.023, 0.02, 0.095, 5),
-      0xdab092,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.046, 0.01] }
+      membre(0.023, [0, -0.095, 0.016], 'puny'),
+      0xdab092, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.024, 0),
+      maTancada(0.024, s),
       0xdab092,
       CELDA_ATLES.PELL,
       { escala: [0.9, 0.85, 1.2], pos: [0, -0.095, 0.02] }
@@ -255,7 +255,7 @@ function construirPlantillaBruixa(variantIdx) {
       ));
     }
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.052, 0.032, 0.096),
+      calcer(0.052, 0.032, 0.096),
       0x241d26,
       CELDA_ATLES.TELA,
       { pos: [0, -0.144, 0.018], ombraBaix: 0.25 }
@@ -269,6 +269,23 @@ function construirPlantillaBruixa(variantIdx) {
     afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.012), 0x51d5ab, CELDA_ATLES.METALL,
       { pos: [costat * 0.069, 0.042, 0.055], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
   }
+
+  const { relleu, traç } = taller(afegir);
+  // Manolls d'espart que s'obrin a la punta de la granera.
+  for (let i = -3; i <= 3; i++) {
+    traç('granera', [[-0.049, -0.07, 0.042], [-0.062 + i * 0.009, -0.149, 0.079],
+      [-0.084 + i * 0.02, -0.215 - i * 0.005, 0.09 - i * i * 0.003]],
+      [0.005, 0.009, 0.007], i % 2 ? 0xb47b38 : 0xe9bb61, CELDA_ATLES.PALLA);
+  }
+  relleu('cap', [-0.028, 0.085, 0.095], [0.006, 0.011, 0.004], 0x142522);
+  relleu('cap', [0.024, 0.089, 0.089], [0.004, 0.004, 0.003], 0xffebbe);
+  for (const s of [-1, 1]) {
+    traç('cap', [[s * 0.01, 0.057, 0.088], [s * 0.03, 0.056, 0.078],
+      [s * 0.052, 0.069, 0.061]], [0.001, 0.004, 0.001], 0xa2654b);
+    traç('cos', [[s * 0.09, 0.206, 0.044], [s * 0.078, 0.155, 0.081],
+      [0, 0.098, 0.11]], [0.015, 0.012, 0.006], 0x714773);
+  }
+  relleu('cos', [0, 0.098, 0.112], [0.016, 0.021, 0.009], 0xe7ab46, CELDA_ATLES.METALL);
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
   for (const { os, geom } of peces) {

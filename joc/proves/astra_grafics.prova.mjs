@@ -78,3 +78,47 @@ test('Una redimensió fallida recupera el llenç i permet el dibuix directe', as
     post.destruir();
   }
 });
+
+test('Les extremitats arriben al pivot i les plantilles compartixen els vèrtexs', async () => {
+  const { membre } = await import('../src/art/esquelet.js');
+  const extrem = new T.Vector3(-0.012, -0.075, 0.015);
+  const g = membre(0.023, extrem.toArray(), 'muscle');
+  const triangle = new T.Triangle();
+  let maxim = 0;
+  const eix = extrem.clone().normalize();
+  for (let i = 0; i < g.index.count; i += 3) {
+    triangle.setFromAttributeAndIndices(g.attributes.position, g.index.getX(i),
+      g.index.getX(i + 1), g.index.getX(i + 2));
+    assert.ok(triangle.getArea() > 1e-10);
+    maxim = Math.max(maxim, triangle.a.dot(eix), triangle.b.dot(eix), triangle.c.dot(eix));
+  }
+  assert.ok(maxim > extrem.length());
+  g.dispose();
+
+  for (const nom of ['dimoni_xicotet', 'home_dels_nassos', 'president_falla', 'xiquet_carabassa']) {
+    const modul = await import(`../src/art/criatures/${nom}.js`);
+    const sufix = nom.split('_').map(part => part[0].toUpperCase() + part.slice(1)).join('');
+    const crear = modul['crear' + sufix];
+    const parella = [crear(), crear()];
+    try {
+      const [a, b] = parella.map(model => model.objecte.getObjectByProperty('isSkinnedMesh', true));
+      assert.equal(a.geometry, b.geometry);
+      assert.ok(a.geometry.index.count > a.geometry.attributes.position.count);
+      assert.notEqual(a.skeleton, b.skeleton);
+      for (const os of ['camaEsq', 'camaDreta']) {
+        const pivot = a.skeleton.getBoneByName(os);
+        const index = a.skeleton.bones.indexOf(pivot);
+        const { position, skinIndex } = a.geometry.attributes;
+        let alt = -Infinity;
+        for (let i = 0; i < position.count; i++) {
+          if (skinIndex.getX(i) === index) alt = Math.max(alt, position.getY(i));
+        }
+        const origen = new T.Vector3().setFromMatrixPosition(a.skeleton.boneInverses[index].clone().invert());
+        assert.ok(alt > origen.y, nom + ' · ' + os);
+      }
+    } finally {
+      parella.forEach(model => model.destruir());
+      modul['alliberar' + sufix]();
+    }
+  }
+});

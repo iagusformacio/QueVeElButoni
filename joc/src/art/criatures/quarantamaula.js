@@ -11,6 +11,9 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -154,7 +157,7 @@ function construirPlantillaQuarantamaula(variantIdx) {
   ));
   for (const s of [-1, 1]) {
     afegir('becInf', prepararPeca(
-      new THREE.SphereGeometry(0.024, 19, 14),
+      new THREE.SphereGeometry(0.024, 12, 8),
       pal.cresta,
       CELDA_ATLES.PELL,
       { escala: [0.65, 1.45, 0.85], pos: [s * 0.022, -0.034, 0.015] }
@@ -164,7 +167,7 @@ function construirPlantillaQuarantamaula(variantIdx) {
   // Ulls ferotges d'au nocturna (emissius grocs amb cella fosca)
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.026, 19, 14),
+      new THREE.SphereGeometry(0.026, 12, 8),
       0xffffff,
       CELDA_ATLES.ULL_GROC,
       {
@@ -216,19 +219,15 @@ function construirPlantillaQuarantamaula(variantIdx) {
       { escala: [1.1, 0.95, 1.05], pos: [s * 0.01, -0.015, 0] }
     ));
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.054, 0.046, 0.18, 16),
-      pal.pell,
-      CELDA_ATLES.PELL,
-      { pos: [s * 0.022, -0.095, 0.01], soroll: 0.003, llavor: 61 }
+      membre(0.054, [s * 0.04, -0.17, 0.03], 'muscle'),
+      pal.pell, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.048, 0.062, 0.185, 16),
-      pal.pell,
-      CELDA_ATLES.PELL,
-      { pos: [0, -0.09, 0.02], soroll: 0.003, llavor: 67 }
+      membre(0.048, [0, -0.185, 0.035], 'puny'),
+      pal.pell, CELDA_ATLES.PELL, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.058, 1),
+      maTancada(0.058, s),
       pal.pell,
       CELDA_ATLES.PELL,
       { escala: [1.12, 0.85, 1.15], pos: [0, -0.18, 0.035] }
@@ -252,7 +251,7 @@ function construirPlantillaQuarantamaula(variantIdx) {
   for (const [nomOs, s] of [['camaEsq', -1], ['camaDreta', 1]]) {
     // Cuixa emplomada
     afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.072, 19, 14),
+      new THREE.SphereGeometry(0.072, 12, 8),
       pal.plomaFosca,
       CELDA_ATLES.PEL,
       { escala: [0.95, 1.25, 1.05], pos: [0, -0.075, 0] }
@@ -294,6 +293,24 @@ function construirPlantillaQuarantamaula(variantIdx) {
       { pos: [costat * 0.161, 0.281, 0.037], ombraBaix: 0.13, rot: [-0.25, 0, costat * 2.5] }));
     afegir('cos', prepararPeca(new THREE.ConeGeometry(0.049, 0.173, 6), pal.plomaRoja, CELDA_ATLES.PEL,
       { pos: [costat * 0.177, 0.281, -0.019], ombraBaix: 0.13, rot: [-0.25, 0, costat * 2.5] }));
+  }
+
+  const { relleu } = taller(afegir);
+  // Tres filades de plomes solapades seguint la panxa.
+  for (let fila = 0; fila < 3; fila++) {
+    for (let i = -3; i <= 3; i++) {
+      const angle = i * 0.37 + (fila % 2) * 0.15;
+      const r = [0.177, 0.205, 0.183][fila];
+      const ploma = new THREE.SphereGeometry(1, 6, 4);
+      afegir('cos', prepararPeca(ploma, (i + fila) % 2 ? 0xb46332 : 0x894327, CELDA_ATLES.PEL, {
+        escala: [0.052, 0.081, 0.023], rot: [-0.38, angle, 0],
+        pos: [1.1 * r * Math.sin(angle), 0.119 + fila * 0.074, 0.99 * r * Math.cos(angle)],
+        deformar: (x, y, z) => [x * (1 + y * 0.42), y, z], ombraBaix: 0.44,
+      }));
+    }
+  }
+  for (const s of [-1, 1]) {
+    relleu('cap', [s * 0.078, 0.095, 0.082], [0.008, 0.014, 0.006], 0x2d161e);
   }
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.

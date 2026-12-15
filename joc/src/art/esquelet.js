@@ -145,6 +145,99 @@ export function tubCorbat(punts, radis, segLlarg = 8, segTall = 6) {
   return g;
 }
 
+// Detalls que queden soldats a la malla de cada variant, sense materials nous.
+export function taller(afegir) {
+  function relleu(os, pos, radis, color, celda = CELDA_ATLES.PELL, rot = null) {
+    const g = new THREE.SphereGeometry(1, 7, 4);
+    g.userData.senseContorn = true;
+    afegir(os, prepararPeca(g, color, celda, { pos, escala: radis, rot, ombraBaix: 0.26 }));
+  }
+
+  function traç(os, punts, radis, color, celda = CELDA_ATLES.TELA) {
+    const g = tubCorbat(punts, radis, Math.max(3, punts.length + 1), 5);
+    g.userData.senseContorn = true;
+    afegir(os, prepararPeca(g, color, celda, { ombraBaix: 0.25 }));
+  }
+
+  function faccions(x, y, z, r, pell, cabell, gest = 0) {
+    // L'arc de la cella i el plec de la galta canvien amb el gest.
+    for (const s of [-1, 1]) {
+      const ull = s * x;
+      relleu('cap', [ull, y, z], [r * 1.24, r * 1.35, r * 0.87], 0xffe6c6);
+      relleu('cap', [ull - s * r * 0.09, y, z + r * 0.64], [r * 0.88, r * 1.06, r * 0.56], 0x31192a);
+      relleu('cap', [ull - r * 0.29, y + r * 0.38, z + r * 1.16], [r * 0.24, r * 0.28, r * 0.15], 0xfff9df, CELDA_ATLES.OS);
+      traç('cap', [[ull - s * r, y + (1.45 + gest) * r, z + r * 0.45],
+        [ull, y + r * 1.9, z + r * 0.35], [ull + s * r * 1.48, y + 1.45 * r, z - r * 0.76]],
+      [0.26 * r, 0.41 * r, 0.05 * r], cabell, CELDA_ATLES.PEL);
+      relleu('cap', [s * x * 1.32, y - 1.55 * r, z - 0.87 * r],
+        [1.32 * r, 0.77 * r, 0.82 * r], pell);
+    }
+    relleu('cap', [0, y - r, z + 0.23 * r], [r * 0.9, r * 1.11, r * 1.12], pell);
+  }
+
+  return { relleu, traç, faccions };
+}
+
+// Puny tancat. El polze sobresurt pel costat interior i els artells
+// queden en la mateixa superfície que la palma.
+export function maTancada(radi, costat) {
+  const g = new THREE.SphereGeometry(radi, 10, 6);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) / radi, y = p.getY(i) / radi, z = p.getZ(i) / radi;
+    const polze = Math.exp(-5 * ((x + costat * 0.62) ** 2 + (y - 0.24) ** 2 + (z - 0.68) ** 2));
+    const dit = (0.05 + 0.1 * Math.cos(10 * x)) * Math.max(0, z - y);
+    p.setXYZ(i, radi * (x - costat * polze * 0.24), radi * (y - dit * 0.5),
+      radi * (z + polze * 0.43 + dit * 0.48));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+// Perfil de revolució amb extrems arredonits. La mànega seguix el desplaçament
+// real del colze, inclús quan l'avantbraç gira per a alçar un objecte.
+export function membre(radi, extrem, tipus) {
+  const [x, y, z] = extrem;
+  const llarg = Math.hypot(x, y, z);
+  const perfils = {
+    muscle: [[0, -0.93], [0.85, -0.59], [1.12, 0], [1.03, 0.42], [0.85, 0.88], [0.8, 1], [0, 1.7]],
+    puny: [[0, -0.88], [0.85, -0.51], [1, 0.12], [1.04, 0.35], [0.79, 0.89], [0.82, 1], [0, 1.18]],
+    cama: [[0, -1.32], [0.95, -0.78], [1.12, 0.16], [0.9, 0.52], [0.96, 0.68], [0.75, 1], [0, 1.2]],
+  };
+  const perfil = perfils[tipus].map(([r, t]) =>
+    new THREE.Vector2(r * radi, t < 0 ? t * radi : t > 1 ? llarg + (t - 1) * radi : llarg * t));
+  const g = new THREE.LatheGeometry(perfil, 8);
+  // Als pols del perfil, dos punts consecutius coincidixen.
+  // Només un dels dos triangles de cada quadrilàter té superfície.
+  const index = g.index.array;
+  const cares = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const fila = index[i] % perfil.length;
+    const altra = index[i + 1] % perfil.length;
+    if (fila === altra && (fila === 0 || fila === perfil.length - 1)) continue;
+    cares.push(index[i], index[i + 1], index[i + 2]);
+  }
+  g.setIndex(cares);
+  return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y, z).normalize()));
+}
+
+// La puntera és més ampla que el taló. La pala baixa fins a la sola
+// sense canviar l'altura de recolzament que usa cada cicle de caminar.
+export function calcer(ample, alt, fons) {
+  const perfil = [[0, -0.5], [0.93, -0.5], [1, -0.35], [1, -0.22],
+    [0.94, -0.17], [0.89, 0.21], [0.63, 0.49], [0, 0.54]];
+  const g = new THREE.LatheGeometry(perfil.map(([r, h]) => new THREE.Vector2(r, h)), 10);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const z = p.getZ(i), h = p.getY(i);
+    const empenya = THREE.MathUtils.smoothstep(h, 0.1, 0.54);
+    p.setXYZ(i, p.getX(i) * ample * (0.51 + 0.07 * z),
+      alt * (h + empenya * (0.12 - 0.26 * z)), fons * (0.52 * z - 0.19 * empenya));
+  }
+  return g;
+}
+
 /**
  * Prepara una peça geomètrica: deformació orgànica sense obrir costures, mapatge a l'atles 64x64,
  * ombrejat de vèrtexs d'estil 1999 i transformació local a l'os.
@@ -312,7 +405,7 @@ function construirOssos(especOssos) {
  * @param {boolean} conservarIndex Manté els índexs de les peces en la pell.
  * @returns {{ geometria: THREE.BufferGeometry, especOssos: Array }}
  */
-export function compilarPlantillaRigida(especOssos, peces, conservarIndex = false) {
+export function compilarPlantillaRigida(especOssos, peces, conservarIndex = true) {
   const { llista, mapa, arrel } = construirOssos(especOssos);
   arrel.updateMatrixWorld(true);
 
@@ -354,15 +447,27 @@ export function compilarPlantillaRigida(especOssos, peces, conservarIndex = fals
     // Els flocs fins no projecten una segona silueta per damunt del pèl.
     const index = geometria.index;
     const visibles = [];
+    // Per al contorn triem peces senceres. Llevar triangles solts deixava
+    // taques flotants a les soles i als colzes quan la càmera es movia.
+    const pecesContorn = [];
     let inici = 0;
     for (const g of geomsPreparades) {
       const fi = inici + g.index.count;
       if (!g.userData.senseContorn) {
-        for (let i = inici; i < fi; i++) visibles.push(index.getX(i));
+        g.computeBoundingBox();
+        const mida = g.boundingBox.getSize(new THREE.Vector3());
+        const area = mida.x * mida.y + mida.x * mida.z + mida.y * mida.z;
+        pecesContorn.push({ inici, fi, area });
       }
       inici = fi;
     }
-    geometria.setIndex(visibles);
+    pecesContorn.sort((a, b) => b.area - a.area);
+    const pressupost = Math.max(270, Math.min(540, 7500 - index.count / 3));
+    for (const p of pecesContorn) {
+      if (visibles.length + p.fi - p.inici > pressupost * 3) continue;
+      for (let i = p.inici; i < p.fi; i++) visibles.push(index.getX(i));
+    }
+    if (visibles.length) geometria.setIndex(visibles);
     baseContorn = geometria.toNonIndexed();
     geometria.setIndex(index);
   }

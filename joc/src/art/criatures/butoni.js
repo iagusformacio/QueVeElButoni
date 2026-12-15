@@ -9,6 +9,7 @@ import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
   prepararPeca,
+  membre,
   tubCorbat,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
@@ -361,6 +362,8 @@ function construirPlantillaButoni(idxVariant) {
       muscle.setX(i, muscle.getX(i) - signe * t * 0.008);
       muscle.setY(i, muscle.getY(i) + t * 0.009);
     }
+    // El colze compartix el centre amb el pivot de l'avantbraç.
+    pel(brac, new THREE.SphereGeometry(0.022, 7, 4).translate(signe * 0.012, -0.05, 0.008));
     pel(brac, superior);
     pel(avant, inferior);
     pentinar(brac, superior, 27, 0.014, 53 + signe);
@@ -375,14 +378,14 @@ function construirPlantillaButoni(idxVariant) {
           [0.002, y - 0.002, z + 0.001]]
         : [[0.009, -0.052, z * 0.86], [0.016, -0.067, z], [0.008, -0.078, z],
           [-0.008, -0.076, z]];
-      detall(avant, tubCorbat(dit, [0.009, 0.0075, 0.0068, 0.006, 0.005, 0.0008], 6, 6),
+      detall(avant, tubCorbat(dit, [0.009, 0.0075, 0.0068, 0.006, 0.005, 0.0008], 5, 5),
         0x734023, CELDA_ATLES.PELL, { ombraBaix: 0.32 });
     }
     detall(avant, tubCorbat([[-signe * 0.006, -0.052, 0.015],
       [-signe * 0.014, -0.059, 0.024], [-signe * 0.011, -0.071, 0.028]],
-    [0.009, 0.0085, 0.007, 0.005, 0.0007], 6, 6), 0x754224, CELDA_ATLES.PELL);
+    [0.009, 0.0085, 0.007, 0.005, 0.0007], 5, 5), 0x754224, CELDA_ATLES.PELL);
 
-    pel(cama, new THREE.CylinderGeometry(0.024, 0.015, 0.069, 10).translate(0, -0.009, 0));
+    pel(cama, membre(0.025, [0, -0.052, 0.002], 'cama'));
     detall(cama, new THREE.CylinderGeometry(0.032, 0.033, 0.013, 14), 0xc48b50,
       CELDA_ATLES.ESPART, { escala: [0.94, 1, 1.49], pos: [0, -0.0655, 0.019] });
     detall(cama, new THREE.TorusGeometry(0.0305, 0.0017, 3, 16), 0x80502e,
@@ -397,7 +400,7 @@ function construirPlantillaButoni(idxVariant) {
     }
     afegir(cama, sabata);
     for (const gir of [-0.33, 0.33]) {
-      detall(cama, new THREE.TorusGeometry(0.017, 0.0021, 4, 10), pal.veta,
+      detall(cama, new THREE.TorusGeometry(0.022, 0.0021, 3, 9), pal.veta,
         CELDA_ATLES.TELA, { rot: [Math.PI / 2 + gir, 0, 0], pos: [0, -0.029, 0] });
     }
   }

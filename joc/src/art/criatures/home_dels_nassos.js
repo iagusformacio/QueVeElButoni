@@ -10,6 +10,10 @@ import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -130,7 +134,7 @@ function construirPlantillaHomeNassos(variantIdx) {
   for (let i = 0; i < nassosExtra.length; i++) {
     const [nx, ny, nz, rx, ry, esc] = nassosExtra[i];
     afegir('grupNassos', prepararPeca(
-      new THREE.ConeGeometry(0.021 * esc, 0.054 * esc, 4),
+      new THREE.SphereGeometry(0.022 * esc, 6, 4).scale(0.84, 1.64, 0.88),
       i % 2 === 0 ? 0xd16854 : pal.nas,
       CELDA_ATLES.PELL,
       {
@@ -172,19 +176,15 @@ function construirPlantillaHomeNassos(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.034, 0.03, 0.11, 5),
-      pal.abric,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.006, -0.05, 0] }
+      membre(0.034, [s * 0.015, -0.1, 0.02], 'muscle'),
+      pal.abric, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.026, 0.095, 5),
-      pal.abric,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.045, 0.008] }
+      membre(0.028, [0, -0.095, 0.016], 'puny'),
+      pal.abric, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.025, 0),
+      maTancada(0.025, s),
       pal.pell,
       CELDA_ATLES.PELL,
       { pos: [0, -0.096, 0.016] }
@@ -207,13 +207,11 @@ function construirPlantillaHomeNassos(variantIdx) {
   // 4. CAMES CURTES AMB POLAINES I SABATES ARRAN DE TERRA (y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.036, 0.03, 0.135, 6),
-      0x2e2a36,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.088, 0] }
+      membre(0.036, [0, -0.1555, 0], 'cama'),
+      0x2e2a36, CELDA_ATLES.TELA, { ombraBaix: 0.25 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.062, 0.042, 0.108),
+      calcer(0.062, 0.042, 0.108),
       0x241b18,
       CELDA_ATLES.PELL,
       { pos: [0, -0.169, 0.02], ombraBaix: 0.24 }
@@ -224,6 +222,14 @@ function construirPlantillaHomeNassos(variantIdx) {
   for (let i = 0; i < 3; i++) {
     afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.019), i === 2 ? 0xf2bc43 : 0x3daba2, CELDA_ATLES.TELA,
       { pos: [0.088 + i * 0.009, 0.172 + i * 0.022, 0.032], ombraBaix: 0.13, escala: [0.77, 1.44, 0.5] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  for (const s of [-1, 1]) {
+    traç('cap', [[s * 0.018, 0.112, 0.093], [s * 0.04, 0.119, 0.082],
+      [s * 0.065, 0.105, 0.068]], [0.006, 0.009, 0.001], 0x452a24, CELDA_ATLES.PEL);
+    relleu('cap', [s * 0.033, 0.1, 0.101], [0.004, 0.005, 0.003], 0xfff1cf);
+    relleu('nasGran', [s * 0.016, -0.015, 0.073], [0.006, 0.004, 0.004], 0x6a2f28);
   }
 
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
