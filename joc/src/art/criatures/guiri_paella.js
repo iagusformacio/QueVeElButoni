@@ -55,15 +55,15 @@ function construirPlantillaGuiri(variantIdx) {
     new THREE.Vector2(0.045, 0.275),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilTors, 8),
-    pal.tirants,
-    CELDA_ATLES.TELA,
+    new THREE.LatheGeometry(perfilTors, 16),
+    0x4cd6d1,
+    CELDA_ATLES.BATA_FLORS,
     { escala: [1.06, 1, 0.94], ombraBaix: 0.16 }
   ));
 
   // Espatles i escot cremats pel sol («roig com una gamba!»)
   afegir('cos', prepararPeca(
-    new THREE.CylinderGeometry(0.118, 0.122, 0.065, 8),
+    new THREE.CylinderGeometry(0.118, 0.122, 0.065, 12),
     pal.pellGamba,
     CELDA_ATLES.PELL,
     { escala: [1.14, 1, 0.88], pos: [0, 0.238, 0] }

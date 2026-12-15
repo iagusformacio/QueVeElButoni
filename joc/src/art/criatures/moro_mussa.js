@@ -213,6 +213,15 @@ function construirPlantillaMoro(variantIdx) {
     CELDA_ATLES.TELA,
     { pos: [0, -0.055, 0] }
   ));
+  // Plecs de seda creuats i robí central.
+  for (let i = 0; i < 3; i++) {
+    afegir('turbant', prepararPeca(new THREE.TorusGeometry(0.181 - i * 0.011, 0.022, 6, 22),
+      i === 1 ? IVORI : BLANC, CELDA_ATLES.TELA,
+      { pos: [0, -0.023 + i * 0.032, 0], rot: [Math.PI / 2, 0, (i - 1) * 0.12] }));
+  }
+  afegir('turbant', prepararPeca(new THREE.OctahedronGeometry(0.036), 0xce2447,
+    CELDA_ATLES.METALL, { pos: [0, -0.012, 0.196], escala: [0.85, 1.38, 0.64] }));
+
   // Cim del turbant: un pinacle d'or que puja fins a la mitja lluna. No és
   // decoració gratuïta: sense ell l'arc quedaria flotant i de lluny es veuria
   // un forat (un model trencat).

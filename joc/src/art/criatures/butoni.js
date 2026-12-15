@@ -19,9 +19,9 @@ const ALCADA_CANONICA = 0.35;
 
 /** Tres variants cromàtiques naturals de pèl i panxa per a donar varietat a la colla d'obrers. */
 const VARIANTS_BUTONI = [
-  { pel: 0x6e4c33, pelFosc: 0x5a3e2b, panxa: 0x8a6240, orella: 0x5a3e2b, veta: 0x2a1a12 },
-  { pel: 0x7a5437, pelFosc: 0x5f432e, panxa: 0x96704a, orella: 0x5f432e, veta: 0x2a1a12 },
-  { pel: 0x835a3b, pelFosc: 0x66472f, panxa: 0xa07a52, orella: 0x66472f, veta: 0x2a1a12 },
+  { pel: 0x8c512e, pelFosc: 0x5a3e2b, panxa: 0xe3aa64, orella: 0xc36a4c, veta: 0x2a1a12 },
+  { pel: 0x7a5437, pelFosc: 0x5f432e, panxa: 0xe7b578, orella: 0xb95d4b, veta: 0x2a1a12 },
+  { pel: 0x835a3b, pelFosc: 0x66472f, panxa: 0xf3bd7b, orella: 0xd38158, veta: 0x2a1a12 },
 ];
 
 const ESPEC_OSSOS = [
@@ -61,9 +61,9 @@ function construirPlantillaButoni(idxVariant) {
   const perfilPera = [
     new THREE.Vector2(0.001, -0.022),
     new THREE.Vector2(0.068, -0.014),
-    new THREE.Vector2(0.095, 0.016),
-    new THREE.Vector2(0.098, 0.048),
-    new THREE.Vector2(0.082, 0.086),
+    new THREE.Vector2(0.079, 0.016),
+    new THREE.Vector2(0.081, 0.048),
+    new THREE.Vector2(0.072, 0.086),
     new THREE.Vector2(0.062, 0.116),
     new THREE.Vector2(0.036, 0.132),
     new THREE.Vector2(0.001, 0.136),
@@ -83,10 +83,10 @@ function construirPlantillaButoni(idxVariant) {
 
   // Panxa clara rodanxona ben visible al davant
   afegir('cos', prepararPeca(
-    new THREE.SphereGeometry(0.068, 22, 16),
+    new THREE.SphereGeometry(0.059, 16, 11),
     pal.panxa,
     CELDA_ATLES.PEL,
-    { escala: [1.04, 1.08, 0.72], pos: [0, 0.036, 0.076], ombraBaix: 0.14 }
+    { escala: [1, 1.22, 0.48], pos: [0, 0.047, 0.075], modeUV: 'planarZ', ombraBaix: 0.22 }
   ));
 
   // Tres flocs de pèl eriçat a l'esquena per a reforçar la silueta peluda
@@ -101,83 +101,68 @@ function construirPlantillaButoni(idxVariant) {
 
   // 2. CAP GRAN, EXPRESSIU I ESCULPIT AMB CORBES SUAUS
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.067, 24, 19),
+    new THREE.SphereGeometry(0.067, 19, 14),
     pal.pel,
     CELDA_ATLES.PEL,
     { escala: [1.16, 0.92, 1.02], pos: [0, 0.046, 0.004], ombraBaix: 0.16 }
   ));
 
-  // Galtes peludes laterals i floc de pèl al cim del cap
-  for (const signe of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.ConeGeometry(0.024, 0.042, 14),
-      pal.pel,
-      CELDA_ATLES.PEL,
-      { rot: [0, 0, -signe * 1.35], pos: [signe * 0.072, 0.03, 0.012] }
-    ));
+  // Serrell asimètric, pentinat des de les banyes cap al front.
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 0.013;
+    const alt = 0.115 - Math.abs(i) * 0.005;
+    const metxa = tubCorbat([[x, alt - 0.023, 0.008], [x, alt - 0.011, 0.036],
+      [x + 0.012, alt - 0.024 + (i % 2) * 0.005, 0.062]], [0.009, 0.014, 0.0007], 5, 5);
+    afegir('cap', prepararPeca(metxa, i % 2 ? pal.pel : 0xb37237, CELDA_ATLES.PEL));
   }
-  afegir('cap', prepararPeca(
-    new THREE.ConeGeometry(0.018, 0.034, 14),
-    pal.pelFosc,
-    CELDA_ATLES.PEL,
-    { rot: [0.25, 0.4, 0], pos: [0, 0.104, 0.012] }
-  ));
 
   // Morret clar i nasset xato
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.038, 19, 14),
+    new THREE.SphereGeometry(0.038, 13, 9),
     pal.panxa,
     CELDA_ATLES.PELL,
-    { escala: [1.28, 0.65, 0.65], pos: [0, 0.024, 0.05], ombraBaix: 0.15 }
+    { escala: [1.28, 0.65, 0.65], pos: [0, 0.022, 0.057], ombraBaix: 0.15 }
   ));
   afegir('cap', prepararPeca(
     new THREE.IcosahedronGeometry(0.013, 1),
     0x2a1a12,
     CELDA_ATLES.PELL,
-    { escala: [1.25, 0.85, 0.9], pos: [0, 0.035, 0.073] }
+    { escala: [1.25, 0.85, 0.9], pos: [0, 0.034, 0.085] }
   ));
 
   // Boca ampla riallera amb dues dentetes blanques eixint cap amunt
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.068, 0.016, 0.022),
-    0x1a1024,
-    CELDA_ATLES.PELL,
-    {
-      pos: [0, 0.017, 0.062],
-      deformar: (x, y, z) => [x, y + (x * x) * 3.2, z - (x * x) * 2.5],
-      ombraBaix: 0,
-    }
-  ));
+  const somriure = tubCorbat([[-0.044, 0.022, 0.074], [-0.025, 0.012, 0.084],
+    [0, 0.009, 0.086], [0.024, 0.013, 0.084], [0.044, 0.026, 0.074]],
+    [0.002, 0.007, 0.008, 0.007, 0.002], 12, 6);
+  afegir('cap', prepararPeca(somriure, 0x250e18, CELDA_ATLES.PELL));
   for (const signe of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.ConeGeometry(0.0085, 0.02, 14),
-      0xfff4dc,
-      CELDA_ATLES.OS,
-      { rot: [0.18, 0, -signe * 0.12], pos: [signe * 0.022, 0.021, 0.069], ombraBaix: 0.05 }
-    ));
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.006, 0.015, 8),
+      0xfff4dc, CELDA_ATLES.OS, { rot: [0, 0, Math.PI + signe * 0.14],
+        pos: [signe * 0.026, 0.012, 0.09], ombraBaix: 0.04 }));
+    const orbita = new THREE.SphereGeometry(0.029, 12, 8);
+    afegir('cap', prepararPeca(orbita, 0x46251d, CELDA_ATLES.PEL,
+      { escala: [1, 1.07, 0.59], pos: [signe * 0.032, 0.054, 0.057] }));
   }
 
   // ULLS GROCS ENORMES QUE BRILLEN + celles peludes amb expressió de malifeta
   for (const signe of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.024, 19, 14),
+      new THREE.SphereGeometry(0.021, 16, 11),
       0xffffff,
       CELDA_ATLES.ULL_GROC,
       {
         escala: [1.22, 1.3, 0.72],
         rot: [0, signe * 0.16, 0],
-        pos: [signe * 0.032, 0.053, 0.057],
+        pos: [signe * 0.032, 0.054, 0.066],
         modeUV: 'planarZ',
         margeUV: 0.5 / 64,
         ombraBaix: 0,
       }
     ));
-    afegir('cap', prepararPeca(
-      new THREE.BoxGeometry(0.036, 0.011, 0.018),
-      pal.pelFosc,
-      CELDA_ATLES.PEL,
-      { rot: [0.12, signe * 0.18, -signe * 0.24], pos: [signe * 0.032, 0.077, 0.058] }
-    ));
+    const cella = tubCorbat([[signe * 0.009, 0.079, 0.069],
+      [signe * 0.031, 0.085, 0.067], [signe * 0.062, 0.071, 0.054]],
+      [0.004, 0.008, 0.002], 7, 5);
+    afegir('cap', prepararPeca(cella, pal.pelFosc, CELDA_ATLES.PEL));
   }
 
   // DUES BANYETES CORBES DE COLOR OS (coronades fins a l'alçada exacta 0,35)
@@ -189,9 +174,9 @@ function construirPlantillaButoni(idxVariant) {
         [signe * 0.066, 0.122, 0.016],
         [signe * 0.052, 0.136, 0.024],
       ],
-      (t) => 0.017 * (1 - t * 0.82),
-      5,
-      4
+      (t) => 0.019 * (1 - t * 0.94),
+      9,
+      8
     );
     afegir('cap', prepararPeca(banya, 0xede3d1, CELDA_ATLES.OS, { ombraBaix: 0.2 }));
   }
@@ -207,7 +192,7 @@ function construirPlantillaButoni(idxVariant) {
   for (const [nomOs, signe] of [['orellaEsq', -1], ['orellaDreta', 1]]) {
     const gir = [0, signe * 0.22, signe * -0.78];
     afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.052, 22, 16),
+      new THREE.SphereGeometry(0.052, 14, 9),
       pal.pel,
       CELDA_ATLES.PEL,
       {
@@ -219,19 +204,19 @@ function construirPlantillaButoni(idxVariant) {
     ));
     // Interior: més rogenc, més menut i un poc per davant, perquè es lligga l'orella.
     afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.040, 22, 14),
+      new THREE.SphereGeometry(0.040, 12, 9),
       pal.orella,
       CELDA_ATLES.PELL,
       {
-        escala: [0.96, 0.28, 0.54],
+        escala: [1.04, 0.32, 0.48],
         rot: gir,
-        pos: [signe * 0.027, -0.020, 0.017],
+        pos: [signe * 0.029, -0.022, 0.027],
         ombraBaix: 0.05,
       }
     ));
     // Arrel rodona: tapa el forat entre orella i cap sense fer cantó.
     afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.025, 19, 14),
+      new THREE.SphereGeometry(0.025, 10, 7),
       pal.pel,
       CELDA_ATLES.PEL,
       { escala: [1.1, 0.95, 1.0], pos: [signe * 0.004, 0.002, 0.002] }
@@ -251,13 +236,13 @@ function construirPlantillaButoni(idxVariant) {
       { escala: [1.05, 0.95, 1.05], pos: [signe * 0.004, -0.004, 0] }
     ));
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.018, 0.020, 0.054, 16),
+      new THREE.CylinderGeometry(0.021, 0.024, 0.064, 12),
       pal.pel,
       CELDA_ATLES.PEL,
-      { pos: [signe * 0.007, -0.027, 0.004], soroll: 0.0025, llavor: 61 }
+      { pos: [signe * 0.014, -0.027, 0.004], soroll: 0.0025, llavor: 61 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.019, 0.024, 0.052, 16),
+      new THREE.CylinderGeometry(0.019, 0.022, 0.0572, 16),
       pal.pel,
       CELDA_ATLES.PEL,
       { pos: [0, -0.024, 0.004], soroll: 0.0025, llavor: 67 }
@@ -274,7 +259,7 @@ function construirPlantillaButoni(idxVariant) {
   // Pic xicotet d'obrer empunyat a la mà dreta (mànec de fusta + ferro corbat a la punta)
   afegir('avantbracDret', prepararPeca(
     new THREE.CylinderGeometry(0.0068, 0.0082, 0.124, 16),
-    0x8a6240,
+    0xe3aa64,
     CELDA_ATLES.FUSTA,
     { rot: [1.24, 0, 0], pos: [0, -0.062, 0.040] }
   ));
@@ -312,7 +297,7 @@ function construirPlantillaButoni(idxVariant) {
     ));
     // Careta blanca de tela a la puntera
     afegir(nomOs, prepararPeca(
-      new THREE.SphereGeometry(0.029, 19, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      new THREE.SphereGeometry(0.029, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
       0xede3d1,
       CELDA_ATLES.TELA,
       { escala: [0.92, 0.78, 1.22], pos: [signe * 0.002, -0.058, 0.028], ombraBaix: 0.08 }
@@ -328,21 +313,50 @@ function construirPlantillaButoni(idxVariant) {
 
   // 6. La fitxa aprovada no té cua: no es dibuixa cap peça (l’os es conserva).
 
-  // Metxes de galta i reflex de mel davall de les orelles.
+  // El pèl dibuixa la galta i continua sobre el pit i els braços.
   for (const costat of [-1, 1]) {
-    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.016, 0.042, 6), pal.panxa, CELDA_ATLES.PEL,
-      { pos: [costat * 0.064, 0.031, 0.039], ombraBaix: 0.13, rot: [-0.18, 0, costat * 2.48] }));
-    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.016, 0.042, 6), pal.pel, CELDA_ATLES.PEL,
-      { pos: [costat * 0.055, 0.016, 0.039], ombraBaix: 0.13, rot: [-0.18, 0, costat * 2.48] }));
-    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.016, 0.042, 6), pal.pelFosc, CELDA_ATLES.PEL,
-      { pos: [costat * 0.045, 0.006, 0.039], ombraBaix: 0.13, rot: [-0.18, 0, costat * 2.48] }));
+    for (let i = 0; i < 4; i++) {
+      const x = costat * (0.058 - i * 0.004);
+      const y = 0.05 - i * 0.014;
+      const floc = tubCorbat([[x, y, 0.034], [x * 1.18, y - 0.008, 0.045],
+        [x * 1.3, y - 0.024, 0.051]], [0.013, 0.012, 0.001], 4, 5);
+      afegir('cap', prepararPeca(floc, i % 2 ? pal.pel : 0xb37442, CELDA_ATLES.PEL));
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = costat * (0.048 - i * 0.008);
+      const y = 0.112 - i * 0.006;
+      const floc = tubCorbat([[x, y, 0.05], [x, y - 0.009, 0.086 + i * 0.004],
+        [x * 1.28, y - 0.036, 0.092 + i * 0.004]], [0.012, 0.014, 0.001], 4, 5);
+      afegir('cos', prepararPeca(floc, i % 2 ? pal.panxa : 0xcc8546, CELDA_ATLES.PEL));
+    }
+    for (let i = -1; i <= 1; i++) {
+      afegir(costat < 0 ? 'avantbracEsq' : 'avantbracDret',
+        prepararPeca(new THREE.SphereGeometry(0.008, 7, 5), 0xaa693b, CELDA_ATLES.PELL,
+          { escala: [1, 1.75, 1], pos: [i * 0.013, -0.063, 0.031] }));
+    }
   }
 
   // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
   for (const { os, geom } of peces) {
-    if (os === 'cap') geom.scale(1.055, 1, 1.055);
+    if (os === 'cap') geom.scale(1.105, 1, 1.105);
   }
-  return compilarPlantillaRigida(ESPEC_OSSOS, peces);
+  const plantilla = compilarPlantillaRigida(ESPEC_OSSOS, peces);
+  // Desplaçament relatiu de l’iris cap al centre de la parpella.
+  // El guarda la plantilla i cada individu només anima un pes.
+  const g = plantilla.geometria;
+  const { position: pos, uv } = g.attributes;
+  const tancar = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+  const centre = ESPEC_OSSOS.filter(os => ['maluc', 'cos', 'cap'].includes(os.nom))
+    .reduce((y, os) => y + os.pos[1], 0.054);
+  for (let i = 0; i < pos.count; i++) {
+    if (uv.getX(i) < 0.25 && uv.getY(i) > 0.25 && uv.getY(i) < 0.5) {
+      tancar.setXYZ(i, 0, (centre - pos.getY(i)) * 0.99, -0.009);
+    }
+  }
+  tancar.name = 'parpelleig';
+  g.morphAttributes.position = [tancar];
+  g.morphTargetsRelative = true;
+  return plantilla;
 }
 
 /* ── utilitats dels clips d'una tirada (acte 2) ────────────────────────── */
@@ -365,9 +379,11 @@ const ANIMS_BUTONI = {
     const curios = Math.sin(t * 1.5);
     p.pos('maluc', 0, Math.abs(resp) * 0.006, 0);
     p.rot('cos', 0.04 + resp * 0.03, curios * 0.08, 0);
-    p.rot('cap', -0.05 + Math.sin(t * 2.4) * 0.05, curios * 0.18, Math.sin(t * 1.9) * 0.07);
-    p.rot('orellaEsq', 0, 0, Math.sin(t * 3.2 - 0.6) * 0.08);
-    p.rot('orellaDreta', 0, 0, -Math.sin(t * 3.2 - 0.6) * 0.08);
+    p.rot('cap', -0.17 + Math.sin(t * 2.4) * 0.06, curios * 0.18, Math.sin(t * 1.9) * 0.07);
+    // Para l’orella un instant i la deixa tornar a caure amb retard.
+    const alerta = Math.pow(Math.max(0, Math.cos(t * 1.51)), 18);
+    p.rot('orellaEsq', 0, alerta * 0.18, Math.sin(t * 3.2 - 0.6) * 0.08 - alerta * 0.48);
+    p.rot('orellaDreta', 0, -alerta * 0.12, -Math.sin(t * 3.2 - 0.9) * 0.08 + alerta * 0.26);
     p.rot('bracEsq', Math.sin(t * 2.5) * 0.08, 0, 0.06);
     p.rot('bracDret', -0.08 + Math.sin(t * 2.5 + 1) * 0.08, 0, -0.06);
     p.rot('cua', Math.sin(t * 4.2) * 0.1, Math.cos(t * 3.6) * 0.28, 0);

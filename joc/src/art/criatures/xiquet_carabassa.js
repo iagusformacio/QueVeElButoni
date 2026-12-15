@@ -32,7 +32,7 @@ const ESPEC_OSSOS = [
   { nom: 'bracEsq', pare: 'cos', pos: [-0.095, 0.145, 0], rot: [-0.25, 0.15, 0.22] },
   { nom: 'avantbracEsq', pare: 'bracEsq', pos: [-0.012, -0.075, 0.015], rot: [-0.65, 0.25, 0.1] },
   { nom: 'bracDret', pare: 'cos', pos: [0.095, 0.145, 0], rot: [-0.38, -0.1, -0.2] },
-  { nom: 'avantbracDret', pare: 'bracDret', pos: [0.012, -0.075, 0.015], rot: [-0.72, 0, -0.1] },
+  { nom: 'avantbracDret', pare: 'bracDret', pos: [0.012, -0.075, 0.015], rot: [-0.72, 0.44, -0.1] },
   { nom: 'camaEsq', pare: 'maluc', pos: [-0.05, -0.015, 0] },
   { nom: 'camaDreta', pare: 'maluc', pos: [0.05, -0.015, 0] },
 ];
@@ -112,20 +112,20 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       new THREE.ConeGeometry(0.025, 0.036, 3),
       0xffe042,
       CELDA_ATLES.ULL_GROC,
-      { escala: [1, 1, 0.35], rot: [0.15, s * 0.25, 0], pos: [s * 0.042, 0.078, 0.12], ombraBaix: 0 }
+      { escala: [1, 1, 0.35], rot: [0.15, s * 0.44, -s * 0.16], pos: [s * 0.042, 0.078, 0.123], ombraBaix: 0 }
     ));
   }
   afegir('cap', prepararPeca(
     new THREE.ConeGeometry(0.014, 0.022, 3),
     0x1c1018,
     CELDA_ATLES.TELA,
-    { escala: [1, 1, 0.35], pos: [0, 0.056, 0.122], ombraBaix: 0 }
+    { escala: [1, 1, 0.35], pos: [0, 0.056, 0.139], ombraBaix: 0 }
   ));
   afegir('cap', prepararPeca(
     new THREE.BoxGeometry(0.082, 0.022, 0.016),
     0x1c1018,
     CELDA_ATLES.TELA,
-    { pos: [0, 0.03, 0.115], ombraBaix: 0 }
+    { pos: [0, 0.03, 0.128], ombraBaix: 0 }
   ));
   // Dentetes taronges del somriure de la carabassa
   for (const dx of [-0.022, 0.022]) {
@@ -133,7 +133,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       new THREE.BoxGeometry(0.014, 0.012, 0.018),
       pal.casc,
       CELDA_ATLES.PELL,
-      { pos: [dx, 0.034, 0.117], ombraBaix: 0 }
+      { pos: [dx, 0.034, 0.13], ombraBaix: 0 }
     ));
   }
 
@@ -199,10 +199,10 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
   // 4. PANTALONS TEXANS I ESPORTIVES ARRAN DE TERRA (y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.024, 0.11, 5),
+      new THREE.CylinderGeometry(0.032, 0.024, 0.15, 5),
       pal.pantalo,
       CELDA_ATLES.TELA,
-      { pos: [0, -0.068, 0] }
+      { pos: [0, -0.048, 0] }
     ));
     afegir(nomOs, prepararPeca(
       new THREE.BoxGeometry(0.054, 0.034, 0.095),

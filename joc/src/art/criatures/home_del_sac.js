@@ -113,10 +113,10 @@ function construirPlantillaHomeSac(variantIdx) {
   // Celles espesses grises i ulls profunds que brillen tènuement
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.016, 5, 4),
+      new THREE.SphereGeometry(0.019, 8, 6),
       0xffffff,
       CELDA_ATLES.ULL_GROC,
-      { pos: [s * 0.034, 0.098, 0.078], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
+      { pos: [s * 0.034, 0.098, 0.089], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
     ));
     afegir('cap', prepararPeca(
       new THREE.BoxGeometry(0.038, 0.015, 0.026),
@@ -140,9 +140,16 @@ function construirPlantillaHomeSac(variantIdx) {
     }
   ));
 
+  for (let i = -3; i <= 3; i++) {
+    const x = 0.019 * i;
+    const barba = tubCorbat([[x, 0.048, 0.084], [x, 0.003, 0.122 - Math.abs(x) * 0.41],
+      [x * 0.76, -0.095 + Math.abs(x), 0.114]], [0.009, 0.018, 0.001], 5, 5);
+    afegir('cap', prepararPeca(barba, i % 2 ? pal.barba : 0xd5c4a8, CELDA_ATLES.PEL));
+  }
+
   // Barret d'ala ampla vell, tort i amb un forat oscat a l'ala i la copa (arriba a y ≈ 0,85 m)
   afegir('cap', prepararPeca(
-    new THREE.CylinderGeometry(0.185, 0.195, 0.016, 10),
+    new THREE.CylinderGeometry(0.146, 0.156, 0.016, 16),
     pal.barret,
     CELDA_ATLES.TELA,
     {
@@ -151,7 +158,7 @@ function construirPlantillaHomeSac(variantIdx) {
         // Osca d'ala trencada al costat dret i ondulació gastada
         const osca = (x > 0.08 && z > 0.04) ? 0.68 : 1;
         const ona = Math.sin(Math.atan2(z, x) * 3) * 0.014;
-        return [x * osca, y + ona, z * osca];
+        return [x * osca, y + ona + Math.max(0, z) * 0.27, z * osca];
       },
     }
   ));

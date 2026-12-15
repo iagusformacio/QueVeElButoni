@@ -118,7 +118,8 @@ export function tubCorbat(punts, radis, segLlarg = 8, segTall = 6) {
       const b = (i + 1) * fila + j;
       const c = (i + 1) * fila + (j + 1);
       const d = i * fila + (j + 1);
-      indexs.push(a, b, d, b, c, d);
+      // El producte vectorial de la volta pel tangent apunta cap a fora.
+      indexs.push(a, d, b, b, d, c);
     }
   }
 
@@ -252,7 +253,11 @@ export function prepararPeca(geom, colorHex, celda = CELDA_ATLES.PEL, opcions = 
     if (rot[2]) geom.rotateZ(rot[2]);
   }
   if (pos) geom.translate(pos[0], pos[1], pos[2]);
-  geom.computeVertexNormals();
+  // Els icosaedres tenen vèrtexs duplicats per cara. Recalcular-los dona
+  // facetes planes fins i tot a les galtes. Conservem la normal radial de Three.
+  if (geom.type !== 'IcosahedronGeometry' || !geom.parameters.detail || deformar) {
+    geom.computeVertexNormals();
+  }
 
   // Eliminar atributs extres perquè mergeGeometries sempre tinga l'esquema exacte
   for (const nomAttr of Object.keys(geom.attributes)) {
@@ -433,6 +438,7 @@ export function crearControladorVisual({
   });
   const mapaEstat = Object.fromEntries(estatOssos.map((e) => [e.nom, e]));
   let tempsVida = 0;
+  const parpelleig = malla?.morphTargetDictionary?.parpelleig;
   const faseRespir = hashPos3D(serialRespir++, 0, 0, 13) * Math.PI * 2;
   if (grup?.userData?.mallaContorn && malla) {
     grup.userData.mallaContorn.scale.copy(malla.scale);
@@ -537,6 +543,11 @@ export function crearControladorVisual({
       const fn = anims[animActual] || anims[ANIM.REPOS];
       if (fn) fn(tempsAnim, posador, entitat);
       respirar(dtSegur, demanada);
+      if (parpelleig !== undefined) {
+        const fase = (tempsVida + faseRespir) % 4.7;
+        const tancar = Math.max(0, 1 - Math.abs(fase - 0.11) / 0.11);
+        malla.morphTargetInfluences[parpelleig] = tancar * tancar * (3 - 2 * tancar);
+      }
 
       if (transicio < 1) {
         transicio = Math.min(1, transicio + dtSegur / DURADA_TRANSICIO);
