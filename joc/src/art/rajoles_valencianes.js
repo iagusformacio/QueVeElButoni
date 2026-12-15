@@ -309,7 +309,7 @@ export function crearSolSala(tipus, { mida = 1024, rajoles = 4, llavor = 1 } = {
   for (let j = 0; j < rajoles; j++) {
     for (let i = 0; i < rajoles; i++) {
       const x = i * costat; const y = j * costat;
-      const clar = (i + j) % 2 === 0;
+      const clar = tipus === 'monstres' ? r() < 0.55 : (i + j) % 2 === 0;
       const to = clar ? P.fons : P.fons2;
       ctx.fillStyle = to;
       ctx.fillRect(x, y, costat, costat);
@@ -329,7 +329,7 @@ export function crearSolSala(tipus, { mida = 1024, rajoles = 4, llavor = 1 } = {
     for (let i = 0; i < rajoles; i++) {
       const cx = i * costat + costat / 2; const cy = j * costat + costat / 2;
       ctx.save();
-      ctx.globalAlpha = 0.86 + r() * 0.14;          // cap rajola és igual d'intensa
+      ctx.globalAlpha = tipus === 'monstres' ? 0.12 + r() * 0.36 : 0.86 + r() * 0.14;          // cap rajola és igual d'intensa
       if (P.motiu !== 'brasa') {
         motiu(ctx, cx, cy, costat * 0.38, P, r);
       } else {
@@ -444,18 +444,22 @@ export function crearPassadis({ mida = 1024, llavor = 3 } = {}) {
   const r = rng(llavor + 71);
 
   ctx.fillStyle = '#3f3c42'; ctx.fillRect(0, 0, mida, mida);   // morter
-  const n = 6; const pas = mida / n;
+  const n = 8; const pas = mida / n;
   for (let j = -1; j <= n; j++) {
     for (let i = -1; i <= n; i++) {
       if (r() < 0.12) continue;                                  // forat
       const cx = i * pas + pas / 2 + (r() - 0.5) * pas * 0.3;
       const cy = j * pas + pas / 2 + (r() - 0.5) * pas * 0.3;
-      const w = pas * (0.42 + r() * 0.34);
-      const h = pas * (0.42 + r() * 0.34);
+      const w = pas * (0.64 + r() * 0.48);
+      const h = pas * (0.48 + r() * 0.50);
       const rot = (r() - 0.5) * 0.7;
       ctx.save();
       ctx.translate(cx, cy); ctx.rotate(rot);
-      ctx.fillStyle = r() < 0.5 ? P.fons : P.fons2;
+      const pedra = r() < 0.5 ? P.fons : P.fons2;
+      const to = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      to.addColorStop(0, mescla(pedra, '#e6caaa', 0.14));
+      to.addColorStop(1, mescla(pedra, '#322839', 0.6));
+      ctx.fillStyle = to;
       ctx.beginPath();
       const punts = 5;
       for (let k = 0; k < punts; k++) {
@@ -501,14 +505,14 @@ export function crearPassadis({ mida = 1024, llavor = 3 } = {}) {
  * @param {object} [opcions] `{ repeticions = 1, guardar = new Map() }`
  * @returns {{canviats: number, tipus: string[]}}
  */
-export function aplicarRajoles(escena, THREE, { repeticions = 1 } = {}) {
+export function aplicarRajoles(escena, THREE, { repeticions = 1, mida = 1024 } = {}) {
   const out = { canviats: 0, tipus: [] };
   let malles = 0;
   if (!escena?.traverse || !THREE?.CanvasTexture) return out;
   const textures = new Map();         // una sola textura per tipus, compartida per tots els materials
   const texturaDe = (tipus) => {
     if (!textures.has(tipus)) {
-      const llenç = tipus === 'passadis' ? crearPassadis() : crearSolSala(tipus);
+      const llenç = tipus === 'passadis' ? crearPassadis({ mida }) : crearSolSala(tipus, { mida });
       if (!llenç) { textures.set(tipus, null); return null; }
       const tex = new THREE.CanvasTexture(llenç);
       tex.wrapS = THREE.RepeatWrapping;
@@ -535,7 +539,27 @@ export function aplicarRajoles(escena, THREE, { repeticions = 1 } = {}) {
     if (!tex) return;
     mat.map = tex;
     mat.color?.setHex(0xffffff);
-    mat.roughness = 0.92;
+    if (tipus === 'monstres' || tipus === 'passadis') {
+      // Un únic dibuix travessa diverses caselles sense canviar la geometria ni el recompte de crides.
+      const anterior = mat.onBeforeCompile;
+      mat.customProgramCacheKey = () => 'paviment-continu-r23';
+      mat.onBeforeCompile = (programa, motor) => {
+        anterior?.call(mat, programa, motor);
+        programa.vertexShader = programa.vertexShader.replace('#include <uv_vertex>', `
+          #include <uv_vertex>
+          #if defined(USE_INSTANCING) && defined(USE_MAP)
+            vec2 terra = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xz;
+            vMapUv = terra * vec2(0.39, -0.39);
+            #ifdef USE_BUMPMAP
+              vBumpMapUv = vMapUv;
+            #endif
+          #endif`);
+      };
+      mat.normalMap = null;
+      mat.bumpMap = tex;
+      mat.bumpScale = 0.028;
+    }
+    mat.roughness = tipus === 'passadis' ? 0.91 : 0.71;
     mat.metalness = 0;
     mat.emissive?.setHex(0x000000);
     mat.userData = { ...(mat.userData ?? {}), r23Rajola: true };

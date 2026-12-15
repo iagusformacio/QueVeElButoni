@@ -510,10 +510,10 @@ const CACHE_PARTS = new WeakMap();
  */
 export function crearMaterialRic(THREE, clau, repeticions = 1) {
   if (!THREE?.CanvasTexture || !CLAUS_AMB_DIBUIX.includes(clau)) return null;
-  const tex = (nom, canvas, srgb) => {
+  const tex = (nom, crear, srgb) => {
     const cau = `${nom}|${repeticions}`;
     if (!CACHE_TEXTURES.has(cau)) {
-      const t = new THREE.CanvasTexture(canvas);
+      const t = new THREE.CanvasTexture(crear({ mida: 512 }));
       t.wrapS = THREE.RepeatWrapping;
       t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repeticions, repeticions);
@@ -525,18 +525,18 @@ export function crearMaterialRic(THREE, clau, repeticions = 1) {
   };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: false });
   if (clau === 'coure') {
-    mat.map = tex('coure', crearCoure(), true);
-    mat.roughnessMap = tex('coure_rugos', crearCoureRugos(), false);
+    mat.map = tex('coure', crearCoure, true);
+    mat.roughnessMap = tex('coure_rugos', crearCoureRugos, false);
     mat.metalness = 1;
     mat.roughness = 0.74;      // el mapa encara matisa: 0,74 × mapa
     mat.envMapIntensity = 2.10; // sense reflexos el coure viu es veu negre
   } else if (clau === 'almivar') {
-    mat.map = tex('almivar', crearAlmivar(), true);
+    mat.map = tex('almivar', crearAlmivar, true);
     mat.roughness = 0.22;
     mat.metalness = 0.05;
     mat.envMapIntensity = 0.7;
   } else {
-    mat.map = tex('aigua', crearVortex(), true);
+    mat.map = tex('aigua', crearVortex, true);
     mat.roughness = 0.10;
     mat.metalness = 0.25;
     mat.envMapIntensity = 1.35;

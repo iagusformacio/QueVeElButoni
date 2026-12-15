@@ -180,12 +180,52 @@ export function crearMapa3d(ctx, escenaCtl) {
   const materials = new Map();
   const maxAniso = escenaCtl?.renderer?.capabilities?.getMaxAnisotropy?.() ?? 16;
 
+  // Una sola superfície òptica per a totes les instàncies. El Pou conserva el seu vòrtex.
+  const tempsAigua = { value: 0 };
+  function crearAigua() {
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.26, metalness: 0.04 });
+    mat.name = 'mat_aigua_canal';
+    mat.onBeforeCompile = (programa) => {
+      programa.uniforms.tempsAigua = tempsAigua;
+      programa.vertexShader = 'varying vec2 puntCanal;\n' + programa.vertexShader.replace(
+        '#include <project_vertex>', `
+          vec4 punt = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            punt = instanceMatrix * punt;
+          #endif
+          puntCanal = (modelMatrix * punt).xz;
+          #include <project_vertex>`);
+      programa.fragmentShader = 'varying vec2 puntCanal; uniform float tempsAigua;\n' + programa.fragmentShader
+        .replace('#include <map_fragment>', `
+          vec2 p = puntCanal;
+          float t = tempsAigua;
+          float corrent = sin(dot(p, vec2(2.4, 1.3)) - t * 0.83);
+          float deriva = sin(p.y * 3.2 + p.x * 4.8 + corrent - t * 0.67);
+          float ona = sin(p.y * 11.6 + corrent * 1.8 + p.x * 2.2 - t * 1.7);
+          float arrissada = sin(p.x * 8.1 - p.y * 6.8 + deriva * 2.0 + t * 1.13);
+          float fil = sin(p.y * 29.0 + p.x * 5.3 + arrissada * 1.5 + ona - t * 2.5);
+          float reflex = smoothstep(0.56, 1.0, fil) * smoothstep(0.3, 1.8, ona + deriva);
+          vec3 fons = mix(vec3(0.009, 0.048, 0.092), vec3(0.023, 0.27, 0.24),
+            0.49 + 0.23 * corrent + 0.12 * ona + 0.09 * arrissada + 0.065 * fil);
+          diffuseColor.rgb *= fons + vec3(0.15, 0.32, 0.31) * reflex;
+          totalEmissiveRadiance += fons * 0.19 + vec3(0.04, 0.11, 0.12) * reflex;`)
+        .replace('#include <normal_fragment_maps>', `
+          normal = normalize(normal + mat3(viewMatrix) * vec3(0.095 * arrissada, 0.0, 0.13 * ona));`);
+    };
+    return mat;
+  }
+
   /**
    * Material amb filtratge trilineal, mipmaps i anisotropia màxima (V-02b).
    */
   function material(nom) {
     const cache = materials.get(nom);
     if (cache) return cache;
+    if (nom === 'aigua') {
+      const canal = crearAigua();
+      materials.set(nom, canal);
+      return canal;
+    }
     const tex = texturaTerreny(nom, ctx);
     let mat;
     if (tex) {
@@ -198,15 +238,14 @@ export function crearMapa3d(ctx, escenaCtl) {
       tex.anisotropy = maxAniso;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
-      const esAigua = nom === 'aigua';
       const esVeta = nom === 'veta' || nom === 'torro';
       mat = new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: esAigua ? 0.24 : (esVeta ? 0.52 : 0.86),
+        roughness: esVeta ? 0.52 : 0.86,
         metalness: esVeta ? 0.16 : 0.03,
       });
       // R11.2-2b · relleu fi de pedra: la llum de les torxes el fa parlar.
-      if (nom !== 'aigua') {
+      if (!nom.startsWith('sol') && !['roca', 'terra', 'terra_dalt'].includes(nom)) {
         mat.normalMap = normalsPedra(nom, nom === 'mur_fort' ? 2.8 : 2.2);
         mat.normalScale.set(1.35, 1.35);
       }
@@ -303,18 +342,18 @@ export function crearMapa3d(ctx, escenaCtl) {
     if (!vist) {
       // Roca per descobrir: pedra fosca (no un pla morat) però amb gra, que la
       // cara de dalt i el flanc no siguen el mateix to.
-      _color.setHex(esCaraDalt ? 0x7a6f80 : 0x3b3446).multiplyScalar(0.86 + (variacio - 1) * 2.1);
+      _color.setHex(esCaraDalt ? 0xa699ab : 0x83748b).multiplyScalar(0.91 + (variacio - 1) * 0.68);
       return _color;
     }
     if (t === TERRENY.VETA || t === TERRENY.TORRO) {
       _color.setHex(esCaraDalt ? 0xf6eefb : 0xe9dcf3).multiplyScalar(variacio);
     } else if (t === TERRENY.MUR_FORT) {
       // Mur fort: pedra picada, més grisa i més dura que la roca del cau.
-      _color.setHex(esCaraDalt ? 0x9a948c : 0x625d57).multiplyScalar(variacio);
+      _color.setHex(esCaraDalt ? 0xd3c7b9 : 0xa59a90).multiplyScalar(variacio);
     } else {
       // R11.2-2b · pedra càlida: la cara de dalt més clara (rep la llum), els
       // flancs més foscos (fan volum) i un pèl de violeta per a la paleta.
-      _color.setHex(esCaraDalt ? 0xa89aa2 : 0x6e626f).multiplyScalar(variacio);
+      _color.setHex(esCaraDalt ? 0xead8ca : 0xb9a7a5).multiplyScalar(variacio);
     }
     if (typeof mapa.marcat === 'function' && mapa.marcat(x, z)) _color.lerp(_color2.setHex(COLOR_MARCAT), 0.45);
     const salut = typeof mapa.salut === 'function' ? mapa.salut(x, z) : 1;
@@ -354,7 +393,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     }
     if (clau === 'sol') {
       // Passadís excavat: en penombra però clarament visible.
-      _color.setHex(0xbab0c4).multiplyScalar(variacio);
+      _color.setHex(0xc5b9c9).multiplyScalar(0.8 + 0.2 * variacio);
       return _color;
     }
     _color.setHex(0xf2edf8);
@@ -583,7 +622,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     if (!art || typeof art.texturaTerreny !== 'function') return;
     materialsAmbArt = true;
     for (const [nom, mat] of materials) {
-      if (nom === 'marca' || !mat?.isMaterial) continue;
+      if (nom === 'marca' || nom === 'aigua' || mat?.userData?.r23Rajola || !mat?.isMaterial) continue;
       const nova = texturaTerreny(nom, ctx);
       if (nova && nova !== mat.map) {
         mat.map = nova;
@@ -595,6 +634,7 @@ export function crearMapa3d(ctx, escenaCtl) {
   function actualitzar(dt) {
     const d = Number.isFinite(dt) ? dt : 0;
     temps += d;
+    tempsAigua.value = temps;
     actualitzarTextures(d);
     provarMaterialsArt();
     processarCua();

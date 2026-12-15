@@ -124,15 +124,28 @@ export function crearEscena(ctx) {
    * Mesura el contenidor i redimensiona el buffer intern i el canvas CSS.
    */
   function redimensionar() {
+    pendent = false;
     const rect = contenidor.getBoundingClientRect();
     const amplada = Math.max(1, Math.round(rect.width || window.innerWidth));
     const alcada = Math.max(1, Math.round(rect.height || window.innerHeight));
+    // La càmera necessita l'aspecte anterior per conservar el zoom en caselles.
+    const aspecte = amplada / alcada;
+    if (cameraRef.three && cameraRef.three.aspect !== aspecte) {
+      if (cameraRef.ctl?.actualitzaAspecte) cameraRef.ctl.actualitzaAspecte(aspecte);
+      else {
+        cameraRef.three.aspect = aspecte;
+        cameraRef.three.updateProjectionMatrix();
+      }
+    }
     estat.amplada = amplada;
     estat.alcada = alcada;
-    renderer.setPixelRatio(estat.qualitat === 'retro' ? 1 : dpr());
+    const densitat = estat.qualitat === 'retro' ? 1 : dpr();
+    if (renderer.getPixelRatio() !== densitat) renderer.setPixelRatio(densitat);
     const ampleIntern = Math.max(1, Math.round(amplada * estat.escala));
     const altIntern = Math.max(1, Math.round(alcada * estat.escala));
-    renderer.setSize(ampleIntern, altIntern, false); // false: el CSS el portem nosaltres
+    if (llenç.width !== Math.floor(ampleIntern * densitat) || llenç.height !== Math.floor(altIntern * densitat)) {
+      renderer.setSize(ampleIntern, altIntern, false);
+    }
     llenç.style.width = `${amplada}px`;
     llenç.style.height = `${alcada}px`;
   }
@@ -228,6 +241,7 @@ export function crearEscena(ctx) {
    * `render()` d'ací no s'executa mai).
    */
   function prepararFotograma() {
+    if (pendent) redimensionar();
     const sm = renderer.shadowMap;
     if (!sm?.enabled || OMBRES_CADA_FOTOGRAMES <= 1) return;
     sm.autoUpdate = false;
@@ -245,23 +259,10 @@ export function crearEscena(ctx) {
   // La càmera l'assigna `camera.js` (és el motor qui decidix quan i com).
   const cameraRef = { three: null, ctl: null };
 
-  let pendent = 0;
-  /** Redimensiona com a molt una vegada per fotograma. */
-  function demanarRedimensio() {
-    if (pendent) return;
-    pendent = requestAnimationFrame(() => {
-      pendent = 0;
-      redimensionar();
-    });
-  }
-
+  // Canviar la mida del llenç l'esborra. Esperem fins que el motor el torne a pintar.
+  let pendent = false;
   function enRedimensio() {
-    demanarRedimensio();
-    if (cameraRef.ctl) {
-      cameraRef.three.aspect = estat.amplada / estat.alcada;
-      cameraRef.three.updateProjectionMatrix();
-      cameraRef.ctl.actualitzaAspecte?.(estat.amplada / estat.alcada);
-    }
+    pendent = true;
   }
   window.addEventListener('resize', enRedimensio);
   let observador = null;
@@ -276,7 +277,6 @@ export function crearEscena(ctx) {
   function destruir() {
     window.removeEventListener('resize', enRedimensio);
     observador?.disconnect();
-    if (pendent) cancelAnimationFrame(pendent);
     renderer.dispose();
     llenç.remove();
   }

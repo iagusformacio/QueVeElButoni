@@ -34,13 +34,11 @@ export const VERSIO_BELLESA = `23.${VERSIO_RAJOLES.split('.')[0]}-${VERSIO_ROCA}
  */
 export function aplicarBellesaR23(escena, { qualitat = 'alta' } = {}) {
   if (!escena?.traverse) return null;
-  // M-01 · En qualitat baixa o retro (o quan el motor baixa sol per FPS) només
-  // fem les dos passades que més es vegen i més barates són: rajola i roca.
-  // Entre les quatre passades es creen ~100 MB de textures a memòria de vídeo;
-  // en un mòbil això és la diferència entre anar i no anar.
+  // Una textura cobreix poques caselles al zoom de joc. Reservem el detall per als primers plans.
   const lleuger = qualitat === 'baixa' || qualitat === 'retro';
-  const rajoles = aplicarRajoles(escena, THREE, { repeticions: 1 });
-  const roca = aplicarRoca(escena, THREE);
+  const mida = lleuger ? 256 : 512;
+  const rajoles = aplicarRajoles(escena, THREE, { repeticions: 1, mida });
+  const roca = aplicarRoca(escena, THREE, { mida, repeticions: 1 });
   // R23-3 (23.3.1): carreu dels murs, flama i cera de les torxes. Va ABANS dels
   // metalls: `aplicarMetalls` treballa per nom de malla i no ha de vore murs repintats.
   const murs = lleuger ? { canviats: 0 } : aplicarMursTorxes(escena, THREE, { repeticions: 2 });

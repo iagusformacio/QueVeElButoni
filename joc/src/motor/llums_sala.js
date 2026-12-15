@@ -93,21 +93,21 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
   // Ara la nit continua sent nit, però cada cosa llig amb els seus colors: menys
   // morat a l'ambient i a l'hemisferi i més farciment càlid (0xffc890).
   if (llumsBase.ambient) {
-    llumsBase.ambient.color?.setHex?.(0x4e3a70);
+    llumsBase.ambient.color?.setHex?.(0x665584);
     llumsBase.ambient.intensity = 1.75;
   }
   if (llumsBase.hemisferi) {
-    llumsBase.hemisferi.color?.setHex?.(0x8f7ac0);
-    llumsBase.hemisferi.groundColor?.setHex?.(0x453164);
+    llumsBase.hemisferi.color?.setHex?.(0xa59bd5);
+    llumsBase.hemisferi.groundColor?.setHex?.(0x64415a);
     llumsBase.hemisferi.intensity = 0.85;
   }
   if (llumsBase.freda) {
     llumsBase.freda.color?.setHex?.(0xc2cdf6);
-    llumsBase.freda.intensity = 0.95;
+    llumsBase.freda.intensity = 1.18;
   }
   if (llumsBase.farciment) {
     llumsBase.farciment.color?.setHex?.(0xffc890);
-    llumsBase.farciment.intensity = 0.78;
+    llumsBase.farciment.intensity = 0.91;
   }
   if (escenaCtl.escena?.fog && 'density' in escenaCtl.escena.fog) {
     escenaCtl.escena.fog.color?.setHex?.(0x4a3a66);

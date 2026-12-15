@@ -309,10 +309,9 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
     const alt = Math.max(1, Math.round((escenaCtl.alcada || 360) * (escenaCtl.escala || 1)));
     sincronitzarUniforms(ample, alt);
     if (ample === midaAnterior.x && alt === midaAnterior.y) return;
-    midaAnterior = { x: ample, y: alt };
+    // El compositor ja redimensiona totes les passades, incloses GTAO i floració.
     composer.setSize(ample, alt);
-    bloom?.setSize?.(ample, alt);
-    gtao?.setSize?.(ample, alt);
+    midaAnterior = { x: ample, y: alt };
   }
 
   function esQualitatBaixa() {
@@ -327,7 +326,6 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
    */
   function render(dt) {
     if (!muntat || !volgut || esQualitatBaixa()) return false;
-    ajustarMida();
     const info = renderer?.info ?? null;
     const autoPrev = info ? info.autoReset : undefined;
     if (info) {
@@ -335,7 +333,14 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
       info.reset?.();
     }
     try {
+      ajustarMida();
       composer.render(Math.min(0.1, Math.max(0, dt || 0.016)));
+    } catch (error) {
+      // Si falla la reserva de memòria, el motor dibuixa directament este fotograma.
+      volgut = false;
+      renderer.setRenderTarget(null);
+      ctx.log?.('motor', `Postprocessament desactivat: ${error.message}`);
+      return false;
     } finally {
       if (info && autoPrev !== undefined) info.autoReset = autoPrev;
     }

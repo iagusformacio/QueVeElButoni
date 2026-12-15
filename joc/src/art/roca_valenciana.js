@@ -495,6 +495,64 @@ export function crearTextures({ mida = MIDES.roca, repeticions = 2 } = {}) {
 /** Què considera roca o terra el hook (per nom de malla o de material). */
 // La Barraca perduda (R23.6) porta la seua pròpia terra i la seua pedra: si li pegàrem
 // la roca de fora, la calç blanca del seu sòcol es tornaria cingle. Es queda fora del hook.
+// Fractures periòdiques: els mateixos vèrtexs donen color i profunditat a cada llosa.
+// Les files desplaçades i els cantells trencats eviten seguir la quadrícula del mapa.
+function tallarLloses(canvas, variant, relleu) {
+  if (!canvas) return null;
+  const g = canvas.getContext('2d');
+  const r = rng(731 + variant);
+  const files = 8;
+  const columnes = 5;
+  const ample = canvas.width / columnes;
+  const alt = canvas.height / files;
+  const punts = Array.from({ length: files }, (_, j) =>
+    Array.from({ length: columnes }, (_, i) => [
+      (i + (j % 2) * 0.48 + (r() - 0.5) * 0.54) * ample,
+      (j + (r() - 0.5) * 0.58) * alt,
+    ]));
+  function punt(i, j) {
+    const [x, y] = punts[j % files][i % columnes];
+    return [x + Math.floor(i / columnes) * canvas.width, y + Math.floor(j / files) * canvas.height];
+  }
+  g.save();
+  g.lineJoin = 'round';
+  for (let j = 0; j < files; j++) {
+    for (let i = 0; i < columnes; i++) {
+      const extrems = [punt(i, j), punt(i + 1, j), punt(i + 1, j + 1), punt(i, j + 1)];
+      const to = r();
+      for (const dx of [-canvas.width, 0, canvas.width]) {
+        for (const dy of [-canvas.height, 0, canvas.height]) {
+          const x = extrems[0][0] + dx;
+          const y = extrems[0][1] + dy;
+          if (x < -2 * ample || y < -2 * alt || x > canvas.width + ample || y > canvas.height + alt) continue;
+          const pendent = g.createLinearGradient(x, y, x + ample * 0.19, y + alt);
+          pendent.addColorStop(0, relleu ? '#eeeeee' : '#f8d7ac');
+          pendent.addColorStop(1, relleu ? '#595959' : '#25182b');
+          g.beginPath();
+          for (const [px, py] of extrems) g.lineTo(px + dx, py + dy);
+          g.closePath();
+          g.globalAlpha = relleu ? 0.58 : 0.18 + to * 0.28;
+          g.fillStyle = pendent;
+          g.fill();
+          g.globalAlpha = relleu ? 0.55 : 0.27;
+          g.strokeStyle = relleu ? '#222222' : '#241624';
+          g.lineWidth = alt * 0.055;
+          g.stroke();
+          g.beginPath();
+          g.moveTo(x, y + alt * 0.05);
+          g.lineTo(extrems[1][0] + dx, extrems[1][1] + dy + alt * 0.05);
+          g.strokeStyle = relleu ? '#ffffff' : '#ffdcaa';
+          g.lineWidth = alt * 0.042;
+          g.stroke();
+        }
+      }
+    }
+  }
+  g.restore();
+  return canvas;
+}
+
+const texturesPerEscena = new WeakMap();
 export const EXCLOSOS = /barraca/i;
 
 export const REGLES = Object.freeze([
@@ -508,18 +566,22 @@ export const REGLES = Object.freeze([
  *
  * @param {import('three').Object3D} escena
  * @param {typeof import('three')} THREE
- * @param {{repeticions?: number, bumpScale?: number, clonar?: boolean, regles?: ReadonlyArray}} [opcions]
+ * @param {{mida?: number, repeticions?: number, bumpScale?: number, clonar?: boolean, regles?: ReadonlyArray}} [opcions]
  * @returns {{canviats: number, variants: number[], noms: string[], perMalla: Array<{nom:string,clau:string,variant:number}>}}
  */
 export function aplicarRoca(escena, THREE, {
-  repeticions = 2, bumpScale = 0.045, clonar = true, regles = REGLES,
+  mida = MIDES.roca, repeticions = 2, bumpScale = 0.068, clonar = true, regles = REGLES,
 } = {}) {
   const out = { canviats: 0, variants: [], noms: [], perMalla: [] };
   if (!escena?.traverse || !THREE?.CanvasTexture) return out;
 
-  const cache = new Map();
-  const tex = (clau, canvas, gris) => {
+  const cache = texturesPerEscena.get(escena) ?? new Map();
+  texturesPerEscena.set(escena, cache);
+  const tex = (nom, crear, gris) => {
+    const clau = `${nom}|${mida}|${repeticions}`;
     if (!cache.has(clau)) {
+      const canvas = crear();
+      if (!canvas) return null;
       const t = new THREE.CanvasTexture(canvas);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.repeat.set(repeticions, repeticions);
@@ -546,19 +608,43 @@ export function aplicarRoca(escena, THREE, {
 
     const variant = k % VARIANTS.length;
     k++;
-    const albedo = regla.clau === 'terra' ? crearTerra(variant) : crearRoca(variant);
+    const crear = regla.clau === 'terra' ? crearTerra : crearRoca;
+    const terreny = /^(caixes|sostres)_/.test(obj.name);
+    const acabat = terreny ? 'lloses' : 'natural';
+    const tallar = (canvas, gris) => terreny ? tallarLloses(canvas, variant, gris) : canvas;
+    const albedo = tex(`${acabat}_${regla.clau}_${variant}`, () => tallar(crear(variant, { mida }), false), false);
     if (!albedo) return;
-    const relleu = crearRocaRelleu(variant);
+    const relleu = tex(`${acabat}_bump_${variant}`,
+      () => tallar(crearRocaRelleu(variant, { mida: Math.min(MIDES.relleu, mida) }), true), true);
 
     const matNou = clonar ? (mat.clone ? mat.clone() : mat) : mat;
     matNou.userData = { ...(matNou.userData ?? {}) };
-    matNou.map = tex(`${regla.clau}_${variant}`, albedo, false);
+    matNou.map = albedo;
     if (relleu) {
-      matNou.bumpMap = tex(`bump_${variant}`, relleu, true);
+      // En Three.js el mapa de normals genèric anul·la el relleu de les fissures.
+      matNou.normalMap = null;
+      matNou.bumpMap = relleu;
       matNou.bumpScale = bumpScale;
     }
     matNou.color?.setHex?.(0xffffff);
-    matNou.roughness = 0.98;
+    if (terreny) {
+      // Projectem els estrats en el pla de cada cara i compartim les coordenades del relleu.
+      matNou.onBeforeCompile = (programa) => {
+        programa.vertexShader = programa.vertexShader.replace('#include <uv_vertex>', `
+          #include <uv_vertex>
+          #if defined(USE_INSTANCING) && defined(USE_MAP)
+            vec3 lloc = (instanceMatrix * vec4(position, 1.0)).xyz;
+            vec2 tall = abs(normal.y) > 0.7 ? lloc.xz : vec2(lloc.x + lloc.z, -lloc.y);
+            // Deformació suau al vèrtex, compartida pels blocs veïns.
+            tall += 0.165 * sin(tall.yx * vec2(0.93, 1.17) + tall * 0.61);
+            vMapUv = mat2(0.285, 0.076, 0.076, -0.285) * tall;
+            #ifdef USE_BUMPMAP
+              vBumpMapUv = vMapUv;
+            #endif
+          #endif`);
+      };
+    }
+    matNou.roughness = 0.84;
     matNou.metalness = 0;
     matNou.userData.r23Roca = `${regla.clau}_${variant}`;
     matNou.needsUpdate = true;
