@@ -54,3 +54,9 @@ Mesura reproduïble: `joc/mesures/equilibri_antigravity_20261215.json` (`200` ll
 ## Procedència dels nous recursos pintats (`joc/recursos_v1/`, 2026-12-15)
 
 Generats amb Nano Banana el 15/12/2026 (sense material extern de tercers) i convertits a WebP optimitzat (`< 400 KB` per fitxer) dins de `joc/recursos_v1/` per a no alterar el recompte històric dels 230 fitxers de `joc/recursos/`: `pantalles/pant_mapa_terreta.webp`, `retrats/retrat_papa_luna.webp`, `retrats/retrat_tombatossals.webp`, `retrats/retrat_pasqualet.webp`, `intro/intro_morella.webp`, `intro/intro_peniscola.webp` i `intro/intro_castello.webp`.
+
+## Anti-bloqueig d'especialistes al Pou i verificació E2E dels 5 nivells (2026-12-15)
+
+- **Problema trobat (soft-lock en partides lentes de Castelló / Vila-real):** si el jugador bastix Cau/Forn abans de reunir els `2.250` caramels necessaris per a la Sala de Rondalles (`250 × 9`) o el Taller de Pirotècnia, el Pou pot omplir `maximMonstres = 20` només amb `bubota`/`quarantamaula`. Com que no existix cap botó per despatxar monstres, quedava bloquejada per sempre l'entrada de la `bruixa` (investigació del Taller) i del `dimoni_xicotet` (fabricació de plànols), fent impossible acabar Castelló o Vila-real.
+- **Solució mínima (`joc/src/jugabilitat/pou.js`):** dins `Pou.tick(dt)`, quan `comptarMonstres() >= maximMonstres`, si hi ha un candidat indispensable sense cap exemplar actiu (`bruixa` o `dimoni_xicotet`), el Pou en deixa entrar un primer exemplar amb `arribar(tipus, true)` (mantenint el filtre de campanya `_permes()` i sense duplicats addicionals).
+- **Verificació end-to-end:** `joc/proves/e2e_cinc_nivells.prova.mjs` simula una partida real completa fins a `JOC_FI` (`resultat === 'victoria'`) en tots 5 nivells (`nivell1`, `morella`, `peniscola`, `castello`, `vilareal`).
