@@ -508,7 +508,42 @@ const modul = {
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);
     this.boto(g, 'menu.ajuda', () => this.servei.mostrar('ajuda'), true);
+    this._afegirBotoInstallar(g);
     this.linia(ac, 'ajuda.tecles');
+  },
+
+  /** Botó discret d'instal·lació PWA: només apareix quan el navegador ofereix instal·lar. */
+  _afegirBotoInstallar(contenidor) {
+    const win = typeof window !== 'undefined' ? window : null;
+    const bInstall = this.doc.createElement('button');
+    bInstall.type = 'button';
+    bInstall.id = 'fets-menu-installar';
+    bInstall.className = 'secundari';
+    bInstall.textContent = 'Instal·la l’app';
+    bInstall.hidden = !win?.__butoniInstallPrompt;
+    bInstall.addEventListener('click', async () => {
+      const peticio = win?.__butoniInstallPrompt;
+      if (!peticio?.prompt) { bInstall.hidden = true; return; }
+      try {
+        await peticio.prompt();
+        await peticio.userChoice;
+      } catch { /* cancel·lada o no suportada */ }
+      if (win) win.__butoniInstallPrompt = null;
+      bInstall.hidden = true;
+    });
+    contenidor.appendChild(bInstall);
+
+    if (win?.addEventListener && !this._installOient) {
+      this._installOient = true;
+      win.addEventListener('butoni:install-disponible', () => {
+        const node = this.doc?.getElementById?.('fets-menu-installar');
+        if (node) node.hidden = false;
+      });
+      win.addEventListener('butoni:install-completada', () => {
+        const node = this.doc?.getElementById?.('fets-menu-installar');
+        if (node) node.hidden = true;
+      });
+    }
   },
 
   pintarPausa(cos, t) {

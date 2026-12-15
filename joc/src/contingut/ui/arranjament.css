@@ -257,3 +257,12 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   #fets-objectiu:has(br) ~ .fets-recerca-hud[data-lloc="dalt"],
   #ui:has(#fets-objectiu br) .fets-recerca-hud[data-lloc="dalt"] { top: 84px !important; }
 }
+
+/* PWA mòbil v1 · assegura que els botons ràpids de Perola i música encaixen nets
+   al HUD superior en 412×915 i conserven àrea tàctil >= 44 px quan cal. */
+@media (max-width: 620px) {
+  #ui .fets-hud .fets-hud-item.interactiu { gap: .25rem; flex-wrap: nowrap; }
+  #ui .fets-hud #fets-hud-perola,
+  #ui .fets-hud #fets-hud-musica { padding: .15rem .35rem; font-size: .9rem; }
+  #ui .fets-hud-delta { margin-left: -.2rem; font-size: .72rem; }
+}

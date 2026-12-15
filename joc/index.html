@@ -9,7 +9,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d0812">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Que ve el Butoni!">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" sizes="192x192" href="./recursos/icones/pwa_icona_192.png">
+  <link rel="apple-touch-icon" href="./recursos/icones/pwa_icona_192.png">
   <title>Que ve el Butoni!</title>
   <meta name="description" content="Un joc d'estratègia de monstres valencians la Nit de Tots Sants.">
   <!-- Three.js r170 servit des de la carpeta vendor: funciona sense Internet -->
@@ -37,6 +41,16 @@
   <div id="ui"></div>
   <div id="carregant">Carregant el cau…</div>
   <script>
+    window.__butoniInstallPrompt = null;
+    addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      window.__butoniInstallPrompt = ev;
+      dispatchEvent(new CustomEvent('butoni:install-disponible'));
+    });
+    addEventListener('appinstalled', () => {
+      window.__butoniInstallPrompt = null;
+      dispatchEvent(new CustomEvent('butoni:install-completada'));
+    });
     if ('serviceWorker' in navigator) {
       addEventListener('load', () => {
         const clauReload = 'butoni.sw.recarregat';
