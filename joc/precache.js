@@ -446,6 +446,7 @@ self.BUTONI_PRECACHE_RECURSOS = Object.freeze([
   "./recursos_v1/intro/intro_castello.webp",
   "./recursos_v1/intro/intro_morella.webp",
   "./recursos_v1/intro/intro_peniscola.webp",
+  "./recursos_v1/intro/intro_vilareal.webp",
   "./recursos_v1/pantalles/pant_mapa_terreta.webp",
   "./recursos_v1/retrats/retrat_papa_luna.webp",
   "./recursos_v1/retrats/retrat_pasqualet.webp",

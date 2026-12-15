@@ -9,4 +9,5 @@ Fitxers inclosos:
 - intro/intro_morella.webp (1280×720)
 - intro/intro_peniscola.webp (1280×720)
 - intro/intro_castello.webp (1280×720)
-Nota: `intro_vilareal.webp` ha quedat pendent per límit temporal de quota d'imatges (es pot reutilitzar `recursos/pantalles/pant_vilareal.webp` o generar-la quan es restablisca la quota).
+- intro/intro_vilareal.webp (1280×720)
+Sèrie v1.0 completa (8/8 il·lustracions en WebP optimitzat < 400 KB).

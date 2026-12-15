@@ -53,10 +53,18 @@ Mesura reproduïble: `joc/mesures/equilibri_antigravity_20261215.json` (`200` ll
 
 ## Procedència dels nous recursos pintats (`joc/recursos_v1/`, 2026-12-15)
 
-Generats amb Nano Banana el 15/12/2026 (sense material extern de tercers) i convertits a WebP optimitzat (`< 400 KB` per fitxer) dins de `joc/recursos_v1/` per a no alterar el recompte històric dels 230 fitxers de `joc/recursos/`: `pantalles/pant_mapa_terreta.webp`, `retrats/retrat_papa_luna.webp`, `retrats/retrat_tombatossals.webp`, `retrats/retrat_pasqualet.webp`, `intro/intro_morella.webp`, `intro/intro_peniscola.webp` i `intro/intro_castello.webp`.
+Generats amb Nano Banana el 15/12/2026 (sense material extern de tercers) i convertits a WebP optimitzat (`< 400 KB` per fitxer) dins de `joc/recursos_v1/` per a no alterar el recompte històric dels 230 fitxers de `joc/recursos/`: `pantalles/pant_mapa_terreta.webp`, `retrats/retrat_papa_luna.webp`, `retrats/retrat_tombatossals.webp`, `retrats/retrat_pasqualet.webp`, `intro/intro_morella.webp`, `intro/intro_peniscola.webp`, `intro/intro_castello.webp` i `intro/intro_vilareal.webp`.
 
 ## Anti-bloqueig d'especialistes al Pou i verificació E2E dels 5 nivells (2026-12-15)
 
 - **Problema trobat (soft-lock en partides lentes de Castelló / Vila-real):** si el jugador bastix Cau/Forn abans de reunir els `2.250` caramels necessaris per a la Sala de Rondalles (`250 × 9`) o el Taller de Pirotècnia, el Pou pot omplir `maximMonstres = 20` només amb `bubota`/`quarantamaula`. Com que no existix cap botó per despatxar monstres, quedava bloquejada per sempre l'entrada de la `bruixa` (investigació del Taller) i del `dimoni_xicotet` (fabricació de plànols), fent impossible acabar Castelló o Vila-real.
 - **Solució mínima (`joc/src/jugabilitat/pou.js`):** dins `Pou.tick(dt)`, quan `comptarMonstres() >= maximMonstres`, si hi ha un candidat indispensable sense cap exemplar actiu (`bruixa` o `dimoni_xicotet`), el Pou en deixa entrar un primer exemplar amb `arribar(tipus, true)` (mantenint el filtre de campanya `_permes()` i sense duplicats addicionals).
 - **Verificació end-to-end:** `joc/proves/e2e_cinc_nivells.prova.mjs` simula una partida real completa fins a `JOC_FI` (`resultat === 'victoria'`) en tots 5 nivells (`nivell1`, `morella`, `peniscola`, `castello`, `vilareal`).
+
+## Cobertura T2 ampliada en el simulador (`OC-04`, 2026-12-15)
+
+Mesura reproduïble d’OpenCode abans d’integrar el pegat de `combat.js`: `joc/mesures/equilibri_complet_t2.json` (`5` llavors × `4` perfils = `20` partides per nivell fins a `600 s`, amb cobertura dels `5` nivells: `micalet`, `morella`, `peniscola`, `castello`, `vilareal`).
+
+- **Peníscola:** `20/20` (`100 %`, objectiu `75 %`, mitjana `317,87 s`).
+- **Castelló / Vila-real (`taller_pirotecnia`):** `4/20` (`20 %`) i `5/20` (`25 %`) sobre els `4` perfils perquè només el perfil `taller_pirotecnia` bastix Taller/pirotècnia.
+- **Morella i Micalet (pre-pegat):** `6/20` (`30 %`, `13` sense fi en `600 s` abans de `segonsImmunitatFerit`) i `0/20` sense excavació/defensa completa (cobert posteriorment en la prova `joc/proves/e2e_cinc_nivells.prova.mjs`).
