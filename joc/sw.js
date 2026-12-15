@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v4-20261212-t3-flux-mapa';
+const VERSIO = 'butoni-v5-20261215-v1-art-e2e';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 
@@ -52,6 +52,12 @@ function xarxaAmbTemps(req, ms) {
     );
   });
 }
+
+self.addEventListener('message', (ev) => {
+  if (ev?.data === 'SALTAR_ESPERA' || ev?.data?.tipus === 'SALTAR_ESPERA') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (ev) => {
   ev.waitUntil((async () => {

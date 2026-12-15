@@ -191,9 +191,18 @@ export class Pou {
     this._temps -= dt;
     if (this._temps > 0) return;
     this._temps = ctx.dades.equilibri.pou?.segonsEntreArribades ?? 25;
-    if (this.comptarMonstres() >= (ctx.dades.equilibri.pou?.maximMonstres ?? 20)) return;
     const candidats = this.candidats();
     if (!candidats.length) return;
+    if (this.comptarMonstres() >= (ctx.dades.equilibri.pou?.maximMonstres ?? 20)) {
+      // Evita bloqueig en campanya (Castelló/Vila-real): si el límit de monstres ja és ple
+      // amb combatents bàsics abans de bastir Rondalles/Taller, deixem entrar un primer
+      // especialista indispensable (Bruixa o Dimoni Xicotet) quan encara no n'hi ha cap.
+      const especialistes = [MONSTRE.BRUIXA, MONSTRE.DIMONI].filter((tipus) =>
+        candidats.includes(tipus)
+        && !ctx.entitats.perTipus(tipus).some((e) => !e.dades?.estabornit));
+      if (especialistes.length) this.arribar(especialistes[0], true);
+      return;
+    }
     this.arribar(ctx.atzar.triar(candidats));
   }
 }
