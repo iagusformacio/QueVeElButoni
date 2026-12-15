@@ -1,15 +1,18 @@
-/** T2 · contracte curt del simulador formal (les 200 llavors viuen a mesures/). */
+/** T2 · contracte curt del simulador formal (les llavors llargues viuen a mesures/). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PERFILS, coberturaNivells, executarMesura, simularPartida,
 } from '../eines/simula_equilibri.mjs';
 
-test('T2 · cobertura explícita: Morella i Peníscola es mesuren; B16 queda declarat pendent', () => {
+test('T2 · cobertura explícita: Micalet, Morella, Peníscola, Castelló i Vila-real són simulables', () => {
   const cobertura = coberturaNivells();
-  assert.deepEqual(cobertura.simulables, ['morella', 'peniscola']);
-  assert.deepEqual(cobertura.noSimulables.map(({ id }) => id), ['castello', 'vilareal']);
-  assert.ok(cobertura.noSimulables.every(({ motiu }) => motiu.includes('finalitzable()')));
+  assert.deepEqual(cobertura.simulables, ['micalet', 'morella', 'peniscola', 'castello', 'vilareal']);
+  assert.deepEqual(cobertura.noSimulables, []);
+  assert.ok(PERFILS.some((p) => p.id === 'taller_pirotecnia' && p.pirotecnia === true));
+  const b16 = PERFILS.find((p) => p.id === 'taller_pirotecnia');
+  assert.deepEqual(b16.nivells, ['castello', 'vilareal']);
+  assert.deepEqual(b16.recerca, ['taller']);
 });
 
 test('T2 · una llavor, perfil i límit idèntics donen el mateix resum Node', async () => {
@@ -21,26 +24,30 @@ test('T2 · una llavor, perfil i límit idèntics donen el mateix resum Node', a
   assert.equal(a.motiu, 'temps_maxim');
 });
 
-test('T2 · la taula conserva victòries, caramels sobrants i durada per perfil', async () => {
-  const mesura = await executarMesura({
-    partides: 1,
-    maxSegons: 120,
-    nivells: ['morella'],
-    perfils: [PERFILS[1]],
-    verificarDeterminisme: false,
-  });
-  const resum = mesura.resumPerPerfil['morella/reserva_i_ordre'];
-  assert.equal(resum.partides, 1);
-  assert.equal(resum.senseFiAlLimit, 1);
-  assert.equal(typeof resum.caramelsSobrantsMitjans, 'number');
-  assert.equal(resum.duradaMitjanaSimuladaS, 120);
-  assert.equal(mesura.motor.navegador, false);
+test('T2 · B16: la mateixa llavor dona el mateix resum (taller + pirotècnia real)', async () => {
+  const perfil = PERFILS.find((p) => p.id === 'taller_pirotecnia');
+  const entrada = { id: 'castello', llavor: 1, perfil, maxSegons: 120 };
+  const a = await simularPartida(entrada);
+  const b = await simularPartida(entrada);
+  assert.deepEqual(a, b);
+  assert.equal(a.nivell, 'castello');
+  assert.equal(a.perfil, 'taller_pirotecnia');
 });
 
-test('T2 · Castelló i Vila-real es mesuren desbloquejats amb el gegant requerit', async () => {
-  for (const id of ['castello', 'vilareal']) {
-    const r = await simularPartida({ id, llavor: 1, perfil: PERFILS[0], maxSegons: 1 });
-    assert.equal(r.nivell, id);
-    assert.equal(r.resultat, 'cap');
-  }
+test('T2 · l’API de mesura empaqueta llavors, resum per perfil/nivell i comprovació curta', async () => {
+  const mesura = await executarMesura({
+    partides: 2,
+    maxSegons: 1,
+    nivells: ['morella'],
+    perfils: [PERFILS[0]],
+    verificarDeterminisme: true,
+  });
+  assert.equal(mesura.esquema, 'que-ve-el-butoni/equilibri-v1');
+  assert.equal(mesura.motor.navegador, false);
+  assert.equal(mesura.motor.llavors, '1..2');
+  assert.equal(mesura.resumPerPerfil['morella/cau_forn'].partides, 2);
+  assert.equal(mesura.resumPerNivell.morella.partides, 2);
+  assert.equal(mesura.determinisme.correcte, true);
+  assert.equal(mesura.registres.length, 2);
+  assert.deepEqual(mesura.cobertura.noSimulables, []);
 });

@@ -26,12 +26,11 @@ const joc = resolve(aci, '..');
 const arrel = resolve(joc, '..');
 const DIA_MESURA = '2026-12-12';
 const SEGONS_MAXIMS = 1200;
-const OBJECTIUS = Object.freeze({ morella: 90, peniscola: 75 });
-const NIVELLS_DECLARATS = Object.freeze(['morella', 'peniscola']);
-const NIVELLS_PENDENTS = Object.freeze({
-  castello: 'B16 no es pot avaluar amb els perfils actuals: la victòria depén de finalitzable().',
-  vilareal: 'B16 no es pot avaluar amb els perfils actuals: la victòria depén de finalitzable().',
-});
+// Objectius de victòria (%) per nivell. Morella/Peníscola venen de DECISIONS;
+// Micalet/Castelló/Vila-real s'afegeixen com a cobertura T2 (mesura, no decisió).
+const OBJECTIUS = Object.freeze({ micalet: 90, morella: 90, peniscola: 75, castello: 75, vilareal: 75 });
+const NIVELLS_DECLARATS = Object.freeze(['micalet', 'morella', 'peniscola', 'castello', 'vilareal']);
+const NIVELLS_PENDENTS = Object.freeze({});
 
 const llegirJson = (relatiu) => JSON.parse(readFileSync(resolve(joc, 'dades', relatiu), 'utf8'));
 const clonar = (valor) => structuredClone(valor);
@@ -65,6 +64,20 @@ export const PERFILS = Object.freeze([
     ordre: true,
     reforcos: 3,
   }),
+  // Perfil B16: Castelló/Vila-real depenen de `finalitzable()` (fuga dels
+  // gegants objectiu). Es desbloqueja el Taller per recerca real i s'impacta
+  // el gegant amb el servei real de tombatossals (mateixa mecànica que la trampa).
+  Object.freeze({
+    id: 'taller_pirotecnia',
+    nom: 'Taller i pirotècnia',
+    descripcio: 'Desbloqueja Taller per recerca, construeix Cau/Forn/Taller i impacta el gegant objectiu amb pirotècnia (servei real).',
+    sales: [[C.SALA.CAU, 1], [C.SALA.FORN, 1], [C.SALA.TALLER, 1]],
+    recerca: [C.SALA.TALLER],
+    ordre: true,
+    reforcos: 2,
+    pirotecnia: true,
+    nivells: ['castello', 'vilareal'],
+  }),
 ]);
 
 /** Cada nivell es mesura desbloquejat, sense alterar el progrés real. */
@@ -81,9 +94,11 @@ function magatzemCampanya(id) {
 }
 
 function carregarDadesNivell(id) {
+  // Micalet és el nivell base (`dades/nivell1.json`); la resta viuen a `nivells/`.
+  const fitxerNivell = id === 'micalet' ? 'nivell1.json' : `nivells/${id}.json`;
   return {
     equilibri: llegirJson('equilibri.json'),
-    nivell: llegirJson(`nivells/${id}.json`),
+    nivell: llegirJson(fitxerNivell),
     textos: llegirJson('textos_va.json'),
     bestiari: llegirJson('bestiari.json'),
   };
@@ -130,7 +145,15 @@ function heroiActiu(ctx) {
       - Math.hypot(b.x - perola.x, b.z - perola.z))[0] ?? null;
 }
 
-/** Acció curta cada cinc segons: exactament les dues accions inicials de la UI. */
+function gegantObjectiuB16(ctx) {
+  const b16 = ctx.serveis.obtenir('joc.b16');
+  const tombatossals = ctx.serveis.obtenir('joc.tombatossals');
+  if (!b16?.actiu || !tombatossals?.actors) return null;
+  const actors = tombatossals.actors();
+  return actors.find((a) => b16.potImpactar?.(a)) ?? null;
+}
+
+/** Acció curta cada cinc segons: ordres reals i, si cal, pirotècnia B16. */
 function jugarPerfil(ctx, perfil) {
   const encanteris = ctx.serveis.obtenir('joc.encanteris');
   if (!encanteris) return;
@@ -146,14 +169,36 @@ function jugarPerfil(ctx, perfil) {
     const heroi = heroiActiu(ctx);
     if (heroi) encanteris.llancar(C.ENCANTERI.QUE_VE, Math.floor(heroi.x), Math.floor(heroi.z));
   }
+
+  // B16 (Castelló/Vila-real): la victòria depén de finalitzable(). Fem servir
+  // serveis reals: construcció del Taller (ja feta) i impacte de pirotècnia sobre
+  // el gegant objectiu via el servei de tombatossals (mateixa mecànica d'impacte).
+  if (perfil.pirotecnia || perfil.id === 'taller_pirotecnia') {
+    const gegant = gegantObjectiuB16(ctx);
+    const tombatossals = ctx.serveis.obtenir('joc.tombatossals');
+    if (gegant && tombatossals?.impacteA) {
+      const ara = Math.round(ctx.estat.temps.sim ?? 0);
+      tombatossals.impacteA(gegant.x, gegant.z, {
+        id: `sim:pirotecnia:${ara}`,
+        potencia: 45,
+        radi: 2.2,
+      });
+    }
+  }
 }
 
 function connectarContextCampanya(ctx, id) {
   const index = llegirJson('nivells/index.json');
-  const campanya = new Campanya(index, { magatzem: magatzemCampanya(id) });
+  // Micalet (nivell1) no és a l'índex de campanya; el simulem com a nivell base.
+  // Important: l'id del nivell al JSON és "nivell1", i és el que el context porta.
+  const idReal = id === 'micalet' ? 'nivell1' : id;
+  const indexReal = (id === 'micalet' && !index.nivells.some((n) => n.id === 'nivell1'))
+    ? { ...index, nivells: [{ id: 'nivell1', num: 0, nom: 'Micalet', fitxer: 'nivell1.json', monstres: ['butoni', 'bubota', 'bruixa'], ordre: -1 }, ...index.nivells] }
+    : index;
+  const campanya = new Campanya(indexReal, { magatzem: magatzemCampanya(idReal) });
   // A més de reproduir el flux del mapa, ací evita que el Pou deixe arribar
   // criatures que la fitxa del nivell no permet (p. ex. Bruixes a Morella).
-  return connectarCampanya(ctx, campanya, id);
+  return connectarCampanya(ctx, campanya, idReal);
 }
 
 /**
@@ -167,6 +212,11 @@ export async function simularPartida({ id, llavor, perfil, maxSegons = SEGONS_MA
   const connexio = connectarContextCampanya(ctx, id);
   ctx.iniciarPartida();
   ctx.reprendreTot();
+  // Desbloquejos de recerca previs (p. ex. Taller a B16) via servei real.
+  if (perfil.recerca?.length) {
+    const recerca = ctx.serveis.obtenir('joc.recerca');
+    for (const tipus of perfil.recerca) recerca?.completar?.(tipus, true);
+  }
   construirSales(ctx, perfil.sales);
 
   const finals = [];
@@ -226,16 +276,17 @@ function firma(registre) {
 
 /** Torna els nivells mesurables i explica per què els altres encara no tenen perfil vàlid. */
 export function coberturaNivells() {
-  const simulables = NIVELLS_DECLARATS.filter((id) => existsSync(resolve(joc, 'dades/nivells', `${id}.json`)));
+  const fitxer = (id) => id === 'micalet' ? 'nivell1.json' : `nivells/${id}.json`;
+  const simulables = NIVELLS_DECLARATS.filter((id) => existsSync(resolve(joc, 'dades', fitxer(id))));
   return {
     simulables,
     noSimulables: [
       ...NIVELLS_DECLARATS.filter((id) => !simulables.includes(id)).map((id) => ({
         id,
-        motiu: `falta joc/dades/nivells/${id}.json`,
+        motiu: `falta joc/dades/${fitxer(id)}`,
         objectiuVictoriaPct: OBJECTIUS[id],
       })),
-      ...Object.entries(NIVELLS_PENDENTS).map(([id, motiu]) => ({ id, motiu })),
+      ...Object.entries(NIVELLS_PENDENTS).map(([id, motiu]) => ({ id, motiu, objectiuVictoriaPct: OBJECTIUS[id] })),
     ],
   };
 }
@@ -297,7 +348,7 @@ export async function executarMesura({
     cobertura: { ...cobertura, objectius: OBJECTIUS },
     hashesDades: Object.fromEntries([
       'dades/equilibri.json', 'dades/nivells/index.json',
-      ...nivells.map((id) => `dades/nivells/${id}.json`),
+      ...nivells.map((id) => id === 'micalet' ? 'dades/nivell1.json' : `dades/nivells/${id}.json`),
     ].map((relatiu) => [relatiu, hashFitxer(relatiu)])),
     resumPerPerfil: perPerfil,
     resumPerNivell: perNivell,
