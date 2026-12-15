@@ -466,11 +466,13 @@ export class TargetaPresentacio {
     const q = (s) => this.capa.querySelector(s);
     this._pintaImatge(q('.fets-targeta__iaia'), urlIaiaExplicant(''),
       () => svgIaia('explicant', 150));
-    const retratRuta = RETRATS_V1.has(tipus) && this.recursos === 'recursos/'
-      ? urlRetratPintat(tipus, 'recursos_v1/')
-      : (this.recursos + urlRetratPintat(tipus, ''));
-    this._pintaImatge(q('.fets-targeta__retrat'), retratRuta,
-      () => svgRetrat(tipus, 132), true);
+    if (RETRATS_V1.has(tipus) && this.recursos === 'recursos/') {
+      this._pintaImatge(q('.fets-targeta__retrat'), urlRetratPintat(tipus, 'recursos_v1/'),
+        () => svgRetrat(tipus, 132), true);
+    } else {
+      this._pintaImatge(q('.fets-targeta__retrat'), urlRetratPintat(tipus, ''),
+        () => svgRetrat(tipus, 132));
+    }
     q('.fets-targeta__etiqueta').textContent = cls === 'monstre' ? TEXT.etiquetaMonstre : TEXT.etiquetaXiquet;
     q('.fets-targeta-nom, .fets-targeta__nom').textContent = dades.nom ?? this.nom(tipus);
     const cos = q('.fets-targeta__text');
