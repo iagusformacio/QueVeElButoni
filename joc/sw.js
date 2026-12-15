@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v5-20261215-v1-ui-fx';
+const VERSIO = 'butoni-v5-20261215-v1-qol';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 

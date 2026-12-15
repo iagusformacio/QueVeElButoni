@@ -984,3 +984,49 @@
   }
   #ui .fets-fx-capa { display: none !important; }
 }
+
+/* === Millores QoL HUD (deltes, avisos econòmics i estreles finals) === */
+#ui .fets-hud-delta {
+  font-size: .78rem;
+  font-weight: bold;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .22s ease, transform .22s ease;
+  pointer-events: none;
+  margin-left: -.45rem;
+}
+#ui .fets-hud-delta.visible {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+#ui .fets-hud-delta.positiu { color: #9ef0a8; text-shadow: 0 0 8px rgba(158, 240, 168, 0.45); }
+#ui .fets-hud-delta.negatiu { color: #ffb36b; text-shadow: 0 0 8px rgba(255, 179, 107, 0.45); }
+#ui #fets-hud-caramels.ple b,
+#ui #fets-hud-caramels.ple { color: #ffe38a; text-shadow: 0 0 8px rgba(255, 227, 138, 0.4); }
+#ui #fets-hud-caramels.baix b,
+#ui #fets-hud-caramels.baix { color: #ff8b6b; }
+
+#ui .fets-final-estrelles {
+  display: flex;
+  justify-content: center;
+  gap: .55rem;
+  margin: .35rem 0 .45rem;
+}
+#ui .fets-final-estrela {
+  font-size: 1.85rem;
+  line-height: 1;
+  color: rgba(237, 227, 209, 0.25);
+}
+@keyframes fets-estrela-pop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+  70% { opacity: 1; transform: scale(1.18) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+#ui .fets-final-estrela.aconseguida {
+  color: #ffd56b;
+  text-shadow: 0 0 14px rgba(255, 196, 66, 0.65);
+  animation: fets-estrela-pop .42s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ui .fets-final-estrela.aconseguida { animation: none !important; }
+}

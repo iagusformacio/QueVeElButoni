@@ -7,7 +7,7 @@
  * <link> local (sense cap recurs de xarxa). No cal importar res de MOTOR:
  * la velocitat i la pausa es demanen a ctx.posarVelocitat() i ctx.pausar().
  */
-import { CATEGORIA, MONSTRE, VERSIO_CONTRACTE } from '../../nucli/contracte.js';
+import { EV, CATEGORIA, MONSTRE, VERSIO_CONTRACTE } from '../../nucli/contracte.js';
 
 const ID_ESTILS = 'fets-estils-l3';
 /** Segons reals entre repintats del HUD; és presentació, no joc. */
@@ -30,6 +30,7 @@ function carregarEstils(doc) {
 
 const MARC = `
 <div class="fets-hud-item" id="fets-hud-caramels"></div>
+<span class="fets-hud-delta" id="fets-hud-caramels-delta" aria-hidden="true"></span>
 <div class="fets-hud-item" id="fets-hud-capacitat"></div>
 <div class="fets-hud-item" id="fets-hud-por"></div>
 <div class="fets-barra" id="fets-hud-barra-por"><span></span></div>
@@ -40,6 +41,8 @@ const MARC = `
 <div class="fets-barra" id="fets-hud-barra-recerca"><span></span></div>
 <div class="fets-hud-separador"></div>
 <div class="fets-hud-item interactiu">
+  <button class="fets-boto-mini" id="fets-hud-perola" type="button">🏠</button>
+  <button class="fets-boto-mini" id="fets-hud-musica" type="button">🔊</button>
   <button class="fets-boto-mini" id="fets-hud-velocitat-mes" type="button"></button>
   <button class="fets-boto-mini" id="fets-hud-velocitat-menys" type="button"></button>
   <span id="fets-hud-velocitat"></span>
@@ -87,6 +90,7 @@ const modul = {
     const per = (id) => this.doc?.getElementById?.(id);
     this.el = {
       caramels: per('fets-hud-caramels'),
+      caramelsDelta: per('fets-hud-caramels-delta'),
       capacitat: per('fets-hud-capacitat'),
       por: per('fets-hud-por'),
       porValor: per('fets-hud-por-valor'),
@@ -95,6 +99,8 @@ const modul = {
       butonis: per('fets-hud-butoris'),
       recerca: per('fets-hud-recerca'),
       barraRecerca: per('fets-hud-barra-recerca')?.firstElementChild,
+      perola: per('fets-hud-perola'),
+      musica: per('fets-hud-musica'),
       mes: per('fets-hud-velocitat-mes'),
       menys: per('fets-hud-velocitat-menys'),
       velocitat: per('fets-hud-velocitat'),
@@ -103,6 +109,26 @@ const modul = {
     };
     if (!this.el.caramels) return;
     const t = (clau, params) => ctx.t(clau, params);
+    this._caramelsAnteriors = null;
+    this._deltaRestant = 0;
+
+    if (this.el.perola) {
+      const etPerola = 'Centra la càmera a la Perola (H)';
+      this.el.perola.title = etPerola;
+      this.el.perola.setAttribute?.('aria-label', etPerola);
+      this.el.perola.addEventListener?.('click', () => {
+        const p = ctx.dades?.nivell?.perola;
+        if (p) ctx.bus?.emit?.(EV.CAMERA_ANAR, { x: p.x + 0.5, z: p.z + 0.5, suau: true });
+      });
+    }
+    if (this.el.musica) {
+      this._actualitzarBotoMusica(false, t);
+      this.el.musica.addEventListener?.('click', () => {
+        const so = ctx.serveis?.obtenir?.('so');
+        const silenciat = !!so?.alternarMusica?.();
+        this._actualitzarBotoMusica(silenciat, t);
+      });
+    }
     // El signe visible el posa estils.css amb ::before; açò és l'etiqueta accessible.
     this.el.mes.title = t('ui.velocitat.mes');
     this.el.mes.setAttribute('aria-label', t('ui.velocitat.mes'));
@@ -118,6 +144,16 @@ const modul = {
     this.el.pausa.addEventListener('click', () => ctx.pausar());
     this.acumulat = 0;
     this.pintar();
+  },
+
+  _actualitzarBotoMusica(silenciat, t) {
+    const boto = this.el?.musica;
+    if (!boto) return;
+    boto.textContent = silenciat ? '🔇' : '🔊';
+    boto.classList?.toggle?.('actiu', !!silenciat);
+    const etiqueta = t(silenciat ? 'so.silenciat' : 'so.actiu');
+    boto.title = etiqueta;
+    boto.setAttribute?.('aria-label', etiqueta);
   },
 
   /** I7: barra i text de recerca. Sense #ui no peta. */
@@ -155,9 +191,24 @@ const modul = {
     const hora = Math.floor(tm.hora ?? 0) % 24;
     const minut = Math.floor(tm.minut ?? 0);
 
-    escriure(el.caramels, t('ui.caramels', { n: Math.floor(r.caramels ?? 0) }));
+    const actualCar = Math.floor(r.caramels ?? 0);
+    const maxCap = Math.floor(cap);
+    escriure(el.caramels, t('ui.caramels', { n: actualCar }));
+    el.caramels.classList?.toggle?.('ple', maxCap > 0 && actualCar >= maxCap);
+    el.caramels.classList?.toggle?.('baix', actualCar < 200);
+    if (this._caramelsAnteriors !== null && el.caramelsDelta) {
+      const diff = actualCar - this._caramelsAnteriors;
+      if (diff !== 0) {
+        el.caramelsDelta.textContent = diff > 0 ? `+${diff}` : String(diff);
+        el.caramelsDelta.classList?.remove?.('positiu', 'negatiu');
+        el.caramelsDelta.classList?.add?.('visible', diff > 0 ? 'positiu' : 'negatiu');
+        this._deltaRestant = 1.2;
+      }
+    }
+    this._caramelsAnteriors = actualCar;
+
     escriure(el.capacitat, cap ? t('ui.caramels_capacitat', {
-      n: Math.floor(r.caramels ?? 0), max: Math.floor(cap),
+      n: actualCar, max: maxCap,
     }) : '');
     escriure(el.por, t('ui.por'));
     escriure(el.porValor, pm ? t('ui.caramels_capacitat', {
@@ -170,6 +221,9 @@ const modul = {
     escriure(el.monstres, `${t('ui.monstres')}: ${comptaMonstres(ctx)}`);
     escriure(el.butonis, `${t('ui.butonis')}: ${comptaMonstres(ctx, MONSTRE.BUTONI)}`);
     this._pintarRecerca(t);
+    const so = ctx.serveis?.obtenir?.('so');
+    const estatSilenci = so?.silenciat ?? so?.musicaSilenciada;
+    if (typeof estatSilenci === 'boolean') this._actualitzarBotoMusica(estatSilenci, t);
     escriure(el.velocitat, t('ui.velocitat', { v: tm.velocitat ?? 1 }));
     escriure(el.rellotge, t('ui.hora', {
       h: String(hora).padStart(2, '0'), m: String(minut).padStart(2, '0'),
@@ -184,6 +238,13 @@ const modul = {
   /** @param {number} dt @param {object} ctx */
   frame(dt) {
     if (!this.el?.caramels) return;
+    if (this._deltaRestant > 0) {
+      this._deltaRestant -= dt;
+      if (this._deltaRestant <= 0) {
+        this._deltaRestant = 0;
+        this.el.caramelsDelta?.classList?.remove?.('visible');
+      }
+    }
     this.acumulat = (this.acumulat ?? 0) + dt;
     if (this.acumulat < PERIODE) return;
     this.acumulat = 0;

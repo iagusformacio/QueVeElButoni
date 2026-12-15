@@ -229,6 +229,13 @@ const base = {
       }
       return;
     }
+    if (codi === 'KeyH' || codi === 'Home') {
+      const perola = ctx.dades?.nivell?.perola;
+      if (perola) {
+        ctx.bus.emit(EV.CAMERA_ANAR, { x: perola.x + 0.5, z: perola.z + 0.5, suau: true });
+      }
+      return;
+    }
   },
 
   /** Fallback de pestanya mentre panells.js no ha mutat el servei. */
