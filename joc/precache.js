@@ -452,4 +452,7 @@ self.BUTONI_PRECACHE_RECURSOS = Object.freeze([
   "./recursos_v1/retrats/retrat_papa_luna.webp",
   "./recursos_v1/retrats/retrat_pasqualet.webp",
   "./recursos_v1/retrats/retrat_tombatossals.webp",
+  "./src/art/estrats_cau.webp",
+  "./src/art/lloses_cau.webp",
+  "./src/art/pel_butoni.webp",
 ]);

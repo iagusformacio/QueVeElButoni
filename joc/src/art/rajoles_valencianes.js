@@ -686,7 +686,7 @@ export function aplicarRajoles(escena, THREE, { repeticions = 1, mida = 1024 } =
       mat.bumpMap = tex;
       mat.bumpScale = 0.028;
     }
-    mat.roughness = tipus === 'passadis' ? 0.91 : 0.71;
+    mat.roughness = tipus === 'passadis' ? 0.94 : 0.90;
     mat.metalness = 0;
     mat.emissive?.setHex(0x000000);
     mat.userData = { ...(mat.userData ?? {}), r23Rajola: true };

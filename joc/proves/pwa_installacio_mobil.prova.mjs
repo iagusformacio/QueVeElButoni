@@ -80,3 +80,11 @@ test('PWA · menus.js crea #fets-menu-installar ocult per defecte i crida prompt
     delete globalThis.window;
   }
 });
+
+test('PWA · precache inclou les textures 3D d’Astra dins src/art/', () => {
+  const precache = llig('precache.js');
+  for (const textura of ['src/art/estrats_cau.webp', 'src/art/lloses_cau.webp', 'src/art/pel_butoni.webp']) {
+    assert.ok(existsSync(new URL(textura, arrel)), `Falta textura d'art 3D: ${textura}`);
+    assert.ok(precache.includes(`./${textura}`), `precache.js ha d'incloure ./${textura}`);
+  }
+});

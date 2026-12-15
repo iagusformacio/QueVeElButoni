@@ -32,7 +32,10 @@ const codi = [
 ].sort();
 const recursosBase = await fitxers(join(arrel, 'recursos'));
 const recursosV1 = existsSync(join(arrel, 'recursos_v1')) ? await fitxers(join(arrel, 'recursos_v1')) : [];
-const recursos = [...new Set([...recursosBase, ...recursosV1])].sort();
+const recursosArt = existsSync(join(arrel, 'src', 'art'))
+  ? await fitxers(join(arrel, 'src', 'art'), (f) => /\.(?:webp|png|jpg|jpeg|glb|gltf)$/i.test(f))
+  : [];
+const recursos = [...new Set([...recursosBase, ...recursosV1, ...recursosArt])].sort();
 
 const llista = (nom, valors) => `self.${nom} = Object.freeze([\n${valors.map((v) => `  ${JSON.stringify(v)},`).join('\n')}\n]);`;
 const contingut = `/**\n * Precache generada amb \`node joc/eines/genera_precache.mjs\`.\n * No l'edites a mà: és el manifest offline de tots els fitxers de joc.\n */\n${llista('BUTONI_PRECACHE_ESTATIC', codi)}\n\n${llista('BUTONI_PRECACHE_RECURSOS', recursos)}\n`;
