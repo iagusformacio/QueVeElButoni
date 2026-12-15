@@ -113,6 +113,41 @@ export function crearMobles(ctx, { escenaCtl }) {
     return suplent;
   }
 
+  // La mateixa passada del moble anima el sucre i els reflexos. La tria
+  // de l'almívar es fa al vèrtex, abans de mesclar els colors de l'atles.
+  const tempsSucre = { value: 0 };
+  function materialPerola(base) {
+    const mat = base.clone();
+    materialsPropis.set('almivar_animat', mat);
+    mat.customProgramCacheKey = () => 'almivar-coure-1';
+    mat.onBeforeCompile = programa => {
+      programa.uniforms.tempsSucre = tempsSucre;
+      const dades = 'varying vec3 bany; uniform float tempsSucre;\n';
+      programa.vertexShader = dades + programa.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        float flor = float(uv.x > 0.75 && uv.y < 0.25 && position.y > 0.98);
+        float xarop = flor * float(color.b > color.r && color.g < 0.2 && length(position.xz) < 1.04);
+        bany = vec3(position.xz, xarop);
+        float fase = tempsSucre * 2.2 + position.x * 5.0 - position.z * 3.2;
+        transformed.y += flor * 0.012 * sin(fase);`);
+      programa.fragmentShader = dades + programa.fragmentShader.replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        if (bany.z > 0.5) {
+          float radi = length(bany.xy);
+          float angle = atan(bany.y, bany.x + 0.00001);
+          float volta = angle * 3.0 - radi * 14.0 + tempsSucre * 1.23;
+          float veta = sin(volta + 0.56 * sin(5.0 * angle + radi * 7.0 - tempsSucre));
+          float crema = smoothstep(0.65, 1.0, veta);
+          float foc = 1.0 - smoothstep(0.08, 0.83, radi);
+          vec3 to = mix(vec3(0.118, 0.009, 0.142), vec3(0.86, 0.063, 0.24), 0.46 + veta * 0.27 + foc * 0.27);
+          vec3 nacre = vec3(1.0, 0.39, 0.132) * (crema * 0.48 + foc * 0.7);
+          diffuseColor.rgb = to * (0.32 + 0.48 * foc);
+          totalEmissiveRadiance = (to * 0.46 + nacre) * (1.0 - 0.83 * smoothstep(0.81, 1.02, radi));
+        }`);
+    };
+    return mat;
+  }
+
   /**
    * Pila d'instàncies per a un moble instanciable.
    * @param {string} nom
@@ -122,9 +157,10 @@ export function crearMobles(ctx, { escenaCtl }) {
   function obtenirPila(nom, malla) {
     const vella = piles.get(nom);
     if (vella) return vella;
+    const base = Array.isArray(malla.material) ? malla.material[0] : malla.material;
     const pila = new PilaInstancies({
       geometria: malla.geometry,
-      material: Array.isArray(malla.material) ? malla.material[0] : malla.material,
+      material: nom === 'perola' && base.vertexColors ? materialPerola(base) : base,
       capacitat: CAPACITAT_PILA,
       pare: grup,
       nom: `moble_${nom}`,
@@ -287,6 +323,7 @@ export function crearMobles(ctx, { escenaCtl }) {
     const d = Math.min(0.1, Math.max(0, dt || 0));
 
     // Si l'ART apareix després, es refan les sales amb els models de veritat.
+    tempsSucre.value += d;
     reintentArt += d;
     if (reintentArt >= RETRET_ART) {
       reintentArt = 0;

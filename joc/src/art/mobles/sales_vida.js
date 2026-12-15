@@ -54,22 +54,25 @@ export function construirGeometriaJacPalla() {
     { escala: [1.08, 0.38, 0.88], pos: [0, 0.19, 0.02], soroll: 0.012, ombraBaix: 0.10 }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.46, 0.11, 0.23),
+    new THREE.SphereGeometry(1, 10, 6).scale(0.267, 0.079, 0.154),
     PALETA.paper,
     CELDA_ATLES.TELA,
     { rot: [0.16, 0, 0], pos: [0, 0.27, -0.17], ombraBaix: 0.05 }
   ));
+  const plec = (x, z) => -0.13 * (x / 0.37) ** 4 + 0.013 * Math.sin(x * 29 + z * 7);
   af(prepararPeca(
-    new THREE.BoxGeometry(0.74, 0.10, 0.34),
+    new THREE.BoxGeometry(0.74, 0.10, 0.34, 10, 1, 3),
     PALETA.monstre,
     CELDA_ATLES.TELA,
-    { pos: [0, 0.21, 0.14], ombraBaix: 0.08 }
+    { pos: [0, 0.265, 0.14], ombraBaix: 0.19, deformar: (x, y, z) => [
+      x, y + 0.035 + plec(x, z), z,
+    ] }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.75, 0.04, 0.08),
+    new THREE.BoxGeometry(0.75, 0.04, 0.08, 10, 1, 1),
     PALETA.magia,
     CELDA_ATLES.TELA,
-    { pos: [0, 0.25, 0.0], ombraBaix: 0 }
+    { pos: [0, 0.339, 0.0], ombraBaix: 0.12, deformar: (x, y, z) => [x, y + plec(x, z), z] }
   ));
 
     // V-12 · el Cau és un dormitori de veritat: tres detalls més, damunt del jaç.
@@ -78,13 +81,13 @@ export function construirGeometriaJacPalla() {
     new THREE.CylinderGeometry(0.055, 0.055, 0.52, 8),
     PALETA.morat_fosc,
     CELDA_ATLES.TELA,
-    { rot: [0, 0, Math.PI / 2], pos: [0, 0.30, 0.27], soroll: 0.004, ombraBaix: 0.10 }
+    { rot: [0, 0, Math.PI / 2], pos: [0, 0.379, 0.27], soroll: 0.004, ombraBaix: 0.10 }
   ));
   af(prepararPeca(
     new THREE.TorusGeometry(0.058, 0.010, 4, 10),
     PALETA.or,
     CELDA_ATLES.METALL,
-    { rot: [0, 0, Math.PI / 2], pos: [0.16, 0.30, 0.27] }
+    { rot: [0, Math.PI / 2, 0], pos: [0.16, 0.379, 0.27] }
   ));
   // 2) Coixinet extra recolzat al capçal, amb rivet de caramel.
   af(prepararPeca(
@@ -114,10 +117,16 @@ export function construirGeometriaJacPalla() {
   ));
 
   // Ratlles de la manta morellana que giren pel peu del jaç.
-  for (const x of [-0.294, -0.25, 0.25, 0.294]) {
-    af(prepararPeca(new THREE.BoxGeometry(0.019, 0.104, 0.345),
+  for (const x of [-0.276, -0.24, 0.24, 0.276]) {
+    af(prepararPeca(new THREE.BoxGeometry(0.016, 0.11, 0.345, 1, 1, 3),
       Math.abs(x) > 0.26 ? PALETA.foc_palid : PALETA.paper, CELDA_ATLES.TELA,
-      { pos: [x, 0.21, 0.14] }));
+      { pos: [x, 0.30, 0.14], deformar: (u, y, z) => {
+        // Seguim les cares planes entre dos plecs perquè el rivet no s'enfonse.
+        const pas = 0.074;
+        const inici = Math.floor((x + u) / pas) * pas;
+        const fraccio = (x + u - inici) / pas;
+        return [u, y + THREE.MathUtils.lerp(plec(inici, z), plec(inici + pas, z), fraccio), z];
+      } }));
   }
 
   return normalitzarBase(fusionarGeometries(p));

@@ -662,6 +662,26 @@ export function aplicarRoca(escena, THREE, {
     if (!out.noms.includes(regla.clau)) out.noms.push(regla.clau);
     out.perMalla.push({ nom: pistes.trim(), clau: regla.clau, variant });
   });
+  // El mateix llenç dona gra als carreus, sense duplicar la textura en memòria.
+  const estrats = cache.get(`lloses|${mida}|${repeticions}`);
+  const relleu = escena.getObjectByName?.('paisatge_cingle')?.material;
+  if (estrats && relleu && !relleu.userData.r23Estrats) {
+    relleu.userData.r23Estrats = true;
+    relleu.map = estrats;
+    relleu.bumpMap = estrats;
+    relleu.bumpScale = 0.024;
+    relleu.onBeforeCompile = programa => {
+      programa.vertexShader = programa.vertexShader.replace('#include <uv_vertex>', `
+        #include <uv_vertex>
+        vMapUv = uv * 0.43 + instanceMatrix[3].xz * 0.217;
+        vBumpMapUv = vMapUv;`);
+      programa.fragmentShader = programa.fragmentShader.replace('#include <map_fragment>', `
+        vec3 estrat = texture2D(map, vMapUv).rgb;
+        float gra = dot(estrat, vec3(0.33, 0.53, 0.14));
+        diffuseColor.rgb *= clamp(0.44 + gra * 3.2, 0.49, 1.68);`);
+    };
+    relleu.needsUpdate = true;
+  }
   return out;
 }
 

@@ -632,13 +632,32 @@ export function aplicarRajoles(escena, THREE, { repeticions = 1, mida = 1024 } =
       mat.bumpScale = 0.012;
       tex.repeat.set(1 / 3, -1 / 3);
       tex.offset.set(0.5 - centre.x / 3, 0.5 + centre.z / 3);
+      // Fora del cercle torna la pedra del corredor, amb la mateixa projecció.
+      const exterior = texturaDe('monstres');
+      if (exterior && !exterior.userData?.pintat) {
+        exterior.userData ??= {};
+        exterior.userData.pintat = true;
+        pintarTerreny(exterior, 'lloses_cau.webp');
+      }
       mat.customProgramCacheKey = () => 'mosaic-perola';
       mat.onBeforeCompile = (programa) => {
         programa.vertexShader = programa.vertexShader.replace('#include <uv_vertex>', `
           #include <uv_vertex>
           vec2 lloc = (instanceMatrix * vec4(position, 1.0)).xz;
           vMapUv = (mapTransform * vec3(lloc, 1.0)).xy;
-          vBumpMapUv = vMapUv;`);
+          vBumpMapUv = vMapUv;
+          posMosaic = lloc;`);
+        programa.vertexShader = 'varying vec2 posMosaic;\n' + programa.vertexShader;
+        programa.uniforms.llosesExterior = { value: exterior };
+        programa.fragmentShader = 'varying vec2 posMosaic; uniform sampler2D llosesExterior;\n' + programa.fragmentShader
+          .replace('#include <map_fragment>', `
+            #include <map_fragment>
+            vec2 disc = vMapUv - 0.5;
+            float radi = length(disc);
+            vec3 pedra = texture2D(llosesExterior, posMosaic * vec2(0.245, -0.245)).rgb;
+            float ombra = 0.56 + 0.44 * smoothstep(0.497, 0.541, radi);
+            vec3 empedrat = pedra * vec3(0.83, 0.61, 0.4) * ombra;
+            diffuseColor.rgb = mix(diffuseColor.rgb, empedrat, smoothstep(0.493, 0.501, radi));`);
       };
     }
     if (tipus === 'monstres' || tipus === 'passadis') {
@@ -657,7 +676,11 @@ export function aplicarRajoles(escena, THREE, { repeticions = 1, mida = 1024 } =
             #endif
           #endif`);
       };
-      pintarTerreny(tex, 'lloses_cau.webp');
+      if (!tex.userData?.pintat) {
+        tex.userData ??= {};
+        tex.userData.pintat = true;
+        pintarTerreny(tex, 'lloses_cau.webp');
+      }
       mat.color?.setHex(tipus === 'monstres' ? 0xeacdac : 0x9ab8cd);
       mat.normalMap = null;
       mat.bumpMap = tex;

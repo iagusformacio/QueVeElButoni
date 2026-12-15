@@ -140,6 +140,22 @@ export function construirGeometriaPerola() {
       CELDA_ATLES.LLUM_MAGICA, { ombraBaix: 0.04 }));
   }
 
+  // Un cordó de coure trenat i grans d'esmalt entre els dos llavis.
+  for (let i = 0; i < 24; i++) {
+    const angle = i * Math.PI / 12;
+    af(prepararPeca(new THREE.OctahedronGeometry(0.058), i % 2 ? 0xf1ba58 : 0x49b3a5,
+      CELDA_ATLES.METALL, { escala: [1.32, 0.93, 0.52], rot: [0, angle, 0],
+        pos: [1.075 * Math.sin(angle), 0.923, 1.075 * Math.cos(angle)] }));
+  }
+  for (const sentit of [-1, 1]) {
+    const volta = [];
+    for (let i = 0; i <= 96; i++) {
+      const a = i * Math.PI / 48, r = 1.067 + sentit * Math.cos(12 * a) * 0.016;
+      volta.push([r * Math.sin(a), 0.815 + sentit * Math.sin(12 * a) * 0.016, r * Math.cos(a)]);
+    }
+    af(prepararPeca(tubCorbat(volta, [0.018, 0.018], 96, 4), sentit > 0 ? PALETA.or : 0xa4552b, CELDA_ATLES.METALL));
+  }
+
   // Bunyol daurat central + caramels, massapans i bombolles brillants ben visibles per dalt!
   af(prepararPeca(
     new THREE.TorusGeometry(0.13, 0.058, 8, 16),
@@ -163,9 +179,9 @@ export function construirGeometriaPerola() {
     const dist2 = Math.min(0.85, (jx * jx + jz * jz) / (0.94 * 0.94));
     const ySup = 1.00 + 0.94 * 0.24 * Math.sqrt(Math.max(0.12, 1 - dist2)) + r * 0.42;
     af(prepararPeca(
-      new THREE.SphereGeometry(r, 9, 6),
+      new THREE.SphereGeometry(r, 10, 6),
       col,
-      cel,
+      r > 0.11 ? CELDA_ATLES.OS : cel,
       { escala: [1.18, 0.78, 1.0], pos: [jx, ySup, jz], ombraBaix: 0.02 }
     ));
     // Extrems de paper arrissat als quatre caramels grans.
@@ -277,6 +293,14 @@ export function construirGeometriaPou() {
     { rot: [Math.PI / 2, 0, 0], pos: [0, 0.72, 0], ombraBaix: 0.08 }
   ));
 
+  // Dovelles de ceràmica blava i blanca sobre el brocal, amb juntes radials.
+  for (let i = 0; i < 24; i++) {
+    const angle = i * Math.PI / 12;
+    const perfil = [[1.052, 0.76], [1.013, 0.828], [0.948, 0.861], [0.89, 0.861], [0.815, 0.809]];
+    const dovella = new THREE.LatheGeometry(perfil.map(([r, h]) => new THREE.Vector2(r, h)), 3,
+      angle + 0.009, Math.PI / 12 - 0.018);
+    af(prepararPeca(dovella, i % 2 ? 0x327b9b : 0xe9d9a8, CELDA_ATLES.PEDRA, { ombraBaix: 0.18 }));
+  }
   // Grapes daurades i segells de maragda en el brocal.
   for (let i = 0; i < 12; i++) {
     const angle = i * Math.PI / 6;

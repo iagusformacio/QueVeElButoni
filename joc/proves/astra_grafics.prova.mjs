@@ -122,3 +122,69 @@ test('Les extremitats arriben al pivot i les plantilles compartixen els vèrtexs
     }
   }
 });
+
+test('En excavar es retiren els arcs i es recalculen les ribes sense veure sales ocultes', async () => {
+  const { crearMapa3d } = await import('../src/motor/mapa3d.js');
+  const { EV, TERRENY } = await import('../src/nucli/contracte.js');
+  const avisos = new Map();
+  const textura = new T.Texture();
+  const escena = new T.Scene();
+  const terreny = new Uint8Array(49).fill(TERRENY.ROCA);
+  const sol = (x, z) => terreny[z * 7 + x];
+  const mapa = crearMapa3d({
+    dades: { nivell: { id: 'morella' } },
+    mapa: {
+      amplada: 7, alcada: 7, terreny: sol,
+      esSolid: (x, z) => sol(x, z) === TERRENY.ROCA,
+      revelat: (x, z) => sol(x, z) !== TERRENY.ROCA,
+    },
+    serveis: { obtenir: () => ({ texturaTerreny: () => textura }) },
+    bus: { on: (nom, fn) => { avisos.set(nom, fn); return () => avisos.delete(nom); } },
+  }, { escena });
+  function pintar() {
+    for (let i = 0; i < 10 && mapa.estadistiques().pendents; i++) mapa.actualitzar(0.016);
+    assert.equal(mapa.estadistiques().pendents, 0);
+  }
+  function visibles(nom) {
+    const malla = escena.getObjectByName(nom);
+    if (!malla) return 0;
+    const matriu = new T.Matrix4();
+    let n = 0;
+    for (let i = 0; i < malla.count; i++) {
+      malla.getMatrixAt(i, matriu);
+      if (matriu.determinant() > 0) n++;
+    }
+    return n;
+  }
+  function canviar(x, z, tipus) {
+    terreny[z * 7 + x] = tipus;
+    avisos.get(EV.MAPA_CANVI_LOT)({ caselles: [{ x, z }] });
+    pintar();
+  }
+  try {
+    pintar();
+    assert.equal(visibles('caixes_roca'), 24);
+    assert.equal(visibles('paisatge_arc'), 0);
+    canviar(3, 3, TERRENY.SOL);
+    assert.equal(visibles('caixes_roca'), 28);
+    assert.ok(visibles('paisatge_arc') > 0);
+    canviar(3, 2, TERRENY.AIGUA);
+    assert.equal(visibles('paisatge_sequia'), 1);
+    const programa = { uniforms: {}, vertexShader: '', fragmentShader: '' };
+    escena.getObjectByName('sols_aigua').material.onBeforeCompile(programa);
+    const vores = programa.uniforms.contactes.value.image.data;
+    assert.equal(vores[(2 * 7 + 3) * 4], 255);
+    canviar(3, 3, TERRENY.AIGUA);
+    assert.equal(visibles('paisatge_sequia'), 0);
+    assert.equal(vores[(2 * 7 + 3) * 4], 0);
+    canviar(3, 3, TERRENY.ROCA);
+    canviar(3, 2, TERRENY.ROCA);
+    assert.equal(visibles('paisatge_arc'), 0);
+    assert.equal(visibles('caixes_roca'), 24);
+  } finally {
+    mapa.destruir();
+    textura.dispose();
+  }
+  assert.equal(avisos.size, 0);
+  assert.equal(escena.children.length, 0);
+});
