@@ -343,14 +343,30 @@ export function compilarPlantillaRigida(especOssos, peces, conservarIndex = fals
   }
 
   const geometria = mergeGeometries(geomsPreparades, false);
-  for (const g of geomsPreparades) g.dispose();
   geometria.computeBoundingBox();
   geometria.computeBoundingSphere();
   if (geometria.boundingSphere) geometria.boundingSphere.radius *= 1.8;
 
   // El contorn recorre triangles consecutius. La pell pot conservar els vèrtexs
   // compartits i estalviar memòria d'ossos, normals, colors i parpelleig.
-  const baseContorn = conservarIndex ? geometria.toNonIndexed() : geometria;
+  let baseContorn = geometria;
+  if (conservarIndex) {
+    // Els flocs fins no projecten una segona silueta per damunt del pèl.
+    const index = geometria.index;
+    const visibles = [];
+    let inici = 0;
+    for (const g of geomsPreparades) {
+      const fi = inici + g.index.count;
+      if (!g.userData.senseContorn) {
+        for (let i = inici; i < fi; i++) visibles.push(index.getX(i));
+      }
+      inici = fi;
+    }
+    geometria.setIndex(visibles);
+    baseContorn = geometria.toNonIndexed();
+    geometria.setIndex(index);
+  }
+  for (const g of geomsPreparades) g.dispose();
   const geometriaContorn = construirGeometriaContorn(baseContorn, especOssos, { conservarIndex });
   if (conservarIndex) baseContorn.dispose();
   if (geometriaContorn) {
@@ -553,7 +569,7 @@ export function crearControladorVisual({
       respirar(dtSegur, demanada);
       if (parpelleig !== undefined) {
         const fase = (tempsVida + faseRespir) % 4.7;
-        const tancar = Math.max(0, 1 - Math.abs(fase - 0.11) / 0.11);
+        const tancar = demanada === ANIM.DORMIR ? 1 : Math.max(0, 1 - Math.abs(fase - 0.11) / 0.11);
         malla.morphTargetInfluences[parpelleig] = tancar * tancar * (3 - 2 * tancar);
       }
 

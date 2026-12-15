@@ -22,7 +22,7 @@ test('El mosaic i les lloses conserven projeccions diferents després del tint',
   assert.equal(actualitzarMaterialsRajola(escena), 0);
 });
 
-test('Dos Butonis comparteixen geometria i material però parpellegen per separat', () => {
+test('Dos Butonis comparteixen geometria i material però parpellegen per separat', async () => {
   const parella = [crearButoni(), crearButoni()];
   try {
     const [a, b] = parella.map(({ objecte }) => objecte.children.find(o => o.isSkinnedMesh));
@@ -38,6 +38,10 @@ test('Dos Butonis comparteixen geometria i material però parpellegen per separa
       parella[0].objecte.updateMatrixWorld(true);
       for (const os of a.skeleton.bones) assert.ok(os.matrixWorld.elements.every(Number.isFinite));
     }
+    const { ANIM } = await import('../src/nucli/contracte.js');
+    parella[0].actualitzar(0.1, { anim: ANIM.DORMIR });
+    assert.equal(a.morphTargetInfluences[a.morphTargetDictionary.parpelleig], 1);
+    assert.equal(b.morphTargetInfluences[b.morphTargetDictionary.parpelleig], 0);
     assert.notEqual(a.skeleton, b.skeleton);
     assert.ok(Number.isInteger(a.morphTargetDictionary.parpelleig));
     assert.notEqual(a.morphTargetInfluences, b.morphTargetInfluences);

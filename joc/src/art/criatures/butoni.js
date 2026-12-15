@@ -1,7 +1,7 @@
 /**
  * Model 3D procedural i animacions del Butoni («l'obrer del cau»).
  * Silueta de pera peluda amb banyes corbes, orelles caigudes, ulls grocs emissius,
- * dentetes, braços llargs fins a terra, espardenyes de careta, pic xicotet i cueta amb borla.
+ * dentetes, braços llargs fins a terra, espardenyes de careta, pic xicotet i orelles plegades.
  */
 import * as THREE from 'three';
 import { ANIM } from '../../nucli/contracte.js';
@@ -49,6 +49,68 @@ function obtenirMaterialButoni() {
   materialButoni = obtenirMaterialCriatura({ suau: true }).clone();
   materialButoni.name = 'material_butoni_r11';
   materialButoni.emissiveIntensity = 1.35;
+  // El pelatge comparteix una sola textura entre totes les variants i tots els obrers.
+  const mat = materialButoni;
+  const fibra = { value: mat.map };
+  const pintat = { value: false };
+  if (typeof Image !== 'undefined') {
+    const imatge = new Image();
+    const textura = new THREE.Texture();
+    textura.colorSpace = THREE.SRGBColorSpace;
+    imatge.onload = () => {
+      if (mat !== materialButoni) return;
+      textura.image = imatge;
+      textura.needsUpdate = true;
+      fibra.value = textura;
+      pintat.value = true;
+    };
+    imatge.src = new URL('../pel_butoni.webp', import.meta.url).href;
+    mat.addEventListener('dispose', () => textura.dispose());
+  }
+  mat.customProgramCacheKey = () => 'butoni-pel-i-iris';
+  mat.onBeforeCompile = programa => {
+    programa.uniforms.fibra = fibra;
+    programa.uniforms.pintat = pintat;
+    const gest = 'varying float vParpella;\n';
+    programa.vertexShader = gest + programa.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vParpella = morphTargetInfluences[0];`);
+    programa.fragmentShader = gest + 'uniform sampler2D fibra; uniform bool pintat;\n' +
+      programa.fragmentShader.replace('#include <map_fragment>', `
+        bool pelut = vMapUv.x < 0.25 && vMapUv.y > 0.75;
+        bool ull = vMapUv.x < 0.25 && vMapUv.y > 0.25 && vMapUv.y < 0.5;
+        vec2 mirada = (vMapUv - vec2(0.125, 0.375)) * 8.53;
+        float radiIris = length(mirada);
+        float obert = 1.0;
+        float pas = clamp(fwidth(radiIris), 0.012, 0.15);
+        if (pelut && pintat) {
+          vec2 coordenada = (vMapUv - vec2(0.03125, 0.78125)) / 0.1875;
+          vec3 floc = texture2D(fibra, coordenada).rgb;
+          diffuseColor.rgb *= floc * vec3(1.14, 1.60, 2.14);
+        } else if (ull) {
+          vec3 iris = mix(vec3(1.0, 0.75, 0.14), vec3(0.87, 0.32, 0.018),
+            smoothstep(0.32, 0.96, radiIris));
+          iris *= 1.0 - 0.88 * smoothstep(0.78, 1.0, radiIris);
+          iris *= 1.0 - 0.48 * smoothstep(0.28, 0.92, mirada.y);
+          iris = mix(vec3(0.014, 0.005, 0.012), iris, smoothstep(0.23-pas, 0.23+pas, radiIris));
+          float reflex = 1.0 - smoothstep(0.07, 0.14, length(mirada - vec2(-0.15, 0.21)));
+          // Les parpelles baixen en arc. La pupil·la conserva la forma.
+          float plec = mirada.y + 0.14 - 0.22 * mirada.x * mirada.x;
+          float marge = (1.0 - vParpella) * 1.28;
+          obert = 1.0 - smoothstep(marge - 0.045, marge + 0.015, abs(plec));
+          vec3 parpella = mix(vec3(0.028, 0.009, 0.006), vec3(0.21, 0.075, 0.025),
+            smoothstep(0.01, 0.16, abs(plec) - marge));
+          diffuseColor.rgb *= mix(parpella, iris + vec3(1.4) * reflex, obert);
+        } else {
+          #include <map_fragment>
+        }`).replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        if (ull) totalEmissiveRadiance = diffuseColor.rgb * (0.58 * obert);
+        if (pelut) {
+          float vora = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
+          totalEmissiveRadiance += vec3(0.085, 0.04, 0.016) * vora * vora * vora;
+        }`);
+  };
   return materialButoni;
 }
 
@@ -90,7 +152,7 @@ function construirPlantillaButoni(idxVariant) {
   // La taca de la panxa segueix la superfície del cos, sense una segona closca.
   const cos = prepararPeca(volum('cos'), pal.pel, CELDA_ATLES.PEL,
     { modeUV: 'planarZ', ombraBaix: 0.32 });
-  const clar = new THREE.Color(pal.panxa);
+  const clar = new THREE.Color(pal.panxa).multiplyScalar(1.26);
   const to = new THREE.Color();
   const { position, color } = cos.attributes;
   for (let i = 0; i < position.count; i++) {
@@ -101,28 +163,131 @@ function construirPlantillaButoni(idxVariant) {
     color.setXYZ(i, to.r, to.g, to.b);
   }
   afegir('cos', cos);
-  pel('cap', volum('cap'));
+  const cap = volum('cap');
+  pel('cap', cap);
 
-  // Metxes fines amb puntes alçades entre les banyes.
+  // Cada floc ix de la superfície de Blender. La punta es corba seguint la
+  // gravetat i la normal local. No cal transparència ni ordenar capes de pèl.
+  function pentinar(os, base, quantitat, llarg, llavor) {
+    const { position: pos, normal, color: tint } = base.attributes;
+    const punts = [], colors = [], normals = [], uvs = [], cares = [];
+    const atzar = () => {
+      llavor = (Math.imul(llavor, 1664525) + 1013904223) >>> 0;
+      return llavor / 4294967296;
+    };
+    const n = new THREE.Vector3(), origen = new THREE.Vector3(), lateral = new THREE.Vector3();
+    const caiguda = new THREE.Vector3(), p = new THREE.Vector3();
+    const colorBase = new THREE.Color();
+    const dalt = new THREE.Vector3(0, 1, 0);
+    for (let k = 0, intents = 0; k < quantitat && intents < quantitat * 8; intents++) {
+      const triangle = Math.floor(atzar() * base.index.count / 3) * 3;
+      const a = base.index.getX(triangle);
+      const b = base.index.getX(triangle + 1);
+      const c = base.index.getX(triangle + 2);
+      const pes = Math.sqrt(atzar()), vora = pes * atzar();
+      origen.fromBufferAttribute(pos, a).multiplyScalar(1 - pes)
+        .addScaledVector(p.fromBufferAttribute(pos, b), pes - vora)
+        .addScaledVector(p.fromBufferAttribute(pos, c), vora);
+      n.fromBufferAttribute(normal, a).multiplyScalar(1 - pes)
+        .addScaledVector(p.fromBufferAttribute(normal, b), pes - vora)
+        .addScaledVector(p.fromBufferAttribute(normal, c), vora).normalize();
+      const front = os === 'cap';
+      if (front && origen.z > 0.02 && Math.abs(origen.x) < 0.053 &&
+          origen.y > 0.004 && origen.y < 0.084) continue;
+      if (!front && n.y > 0.65) continue;
+      if (os === 'cos' && origen.y < -0.01) continue;
+      if (Math.abs(n.y) > 0.995) continue;
+      lateral.crossVectors(dalt, n).normalize();
+      const punta = front && origen.y > 0.084;
+      const longitud = llarg * (0.50 + 0.51 * atzar());
+      const ample = longitud * (0.075 + 0.105 * atzar());
+
+      caiguda.copy(n).multiplyScalar(punta ? 0.59 : 0.23);
+      caiguda.y += punta ? 0.45 : -1;
+      caiguda.x += punta ? 0.38 : (atzar() - 0.5) * 0.56;
+      caiguda.normalize();
+      colorBase.fromBufferAttribute(tint, a).multiplyScalar(0.83 + atzar() * 0.34);
+      const desplacament = (atzar() - 0.5) * 0.52;
+      const u = 0.044 + atzar() * 0.146;
+      const v = 0.845 + atzar() * 0.114;
+      const inici = punts.length / 3;
+      for (const [t, costat, altura, llum] of [[0, -1, -0.13, 0.73], [0, 1, -0.13, 0.73],
+        [0.48, -0.72, 0.13, 1.04], [0.48, 0.72, 0.13, 1.04], [1, 0, 0.08, 1.27]]) {
+        p.copy(origen).addScaledVector(caiguda, t * longitud)
+          .addScaledVector(n, altura * longitud)
+          .addScaledVector(lateral, costat * ample + desplacament * t * t * longitud);
+        punts.push(p.x, p.y, p.z);
+        colors.push(colorBase.r * llum, colorBase.g * llum, colorBase.b * llum);
+        normals.push(n.x, n.y, n.z);
+        uvs.push(u + costat * 0.006, v - t * 0.05);
+      }
+      const ordre = punta ? [0, 1, 2, 1, 3, 2, 2, 3, 4] : [0, 2, 1, 1, 2, 3, 2, 4, 3];
+      for (const idx of ordre) cares.push(inici + idx);
+      k++;
+    }
+    const flocs = new THREE.BufferGeometry();
+    flocs.setAttribute('position', new THREE.Float32BufferAttribute(punts, 3));
+    flocs.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    flocs.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    flocs.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    flocs.setIndex(cares);
+    flocs.userData.senseContorn = true;
+    afegir(os, flocs);
+  }
+  pentinar('cap', cap, 162, 0.015, 234);
+  pentinar('cos', cos, 76, 0.018, 127);
+
+  // El remolí de la coroneta creix des de darrere de les banyes.
   for (let i = -3; i <= 3; i++) {
-    const x = i * 0.011;
-    const alt = 0.11 - Math.abs(i) * 0.004;
-    pel('cap', tubCorbat([[x, alt - 0.023, 0.042], [x, alt - 0.007, 0.026],
-      [x + 0.013 + 0.007 * Math.sin(i * 3), alt + 0.011 + 0.005 * Math.cos(i * 2), 0.017]],
-    [0.009, 0.007, 0.0004], 4, 5), i % 2 ? pal.pel : 0xb57740);
+    const x = i * 0.006;
+    const y = 0.122 - Math.abs(i) * 0.002 + 0.002 * Math.sin(i * 2);
+    const floc = tubCorbat([[x, 0.093, 0.001], [x + 0.002, 0.110, 0.006],
+      [x + 0.005 + 0.012 * Math.cos(i * 2), y, 0.012]], [0.005, 0.003, 0.00015], 3, 4);
+    floc.userData.senseContorn = true;
+    pel('cap', floc, i % 2 ? pal.pel : 0xb57740);
   }
 
-  // Somriure arran del musell amb dentetes de llet a diferents alçades.
-  const corba = x => [x, 0.013 + 5.9 * x * x + 0.043 * x, 0.071 - 6.4 * x * x];
-  const punts = [-0.046, -0.032, -0.014, 0, 0.014, 0.032, 0.046].map(corba);
-  detall('cap', tubCorbat(punts, [0.0015, 0.005, 0.007, 0.008, 0.007, 0.005, 0.0015], 16, 7),
-    0x210f12, CELDA_ATLES.PELL);
-  for (const x of [-0.035, -0.024, -0.013, 0.009, 0.021, 0.034]) {
-    const [, y, z] = corba(x);
-    const r = Math.abs(x) > 0.029 ? 0.0032 : 0.004;
-    detall('cap', new THREE.SphereGeometry(r, 6, 4), 0xffe6b3, CELDA_ATLES.OS,
-      { escala: [0.93, 1.15 + 0.35 * Math.sin(x * 220), 0.73], rot: [0, 0, x * 10],
-        pos: [x, y + 0.0034, z + 0.006 - x * x * 1.1], ombraBaix: 0.08 });
+  // Mesurem la superfície de la malla de Blender una volta per plantilla.
+  const raig = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
+  const triangle = new THREE.Triangle();
+  const punt = new THREE.Vector3();
+  function pell(x, y) {
+    raig.origin.set(x, y, 0.15);
+    const idx = cap.index.array;
+    const pos = cap.attributes.position;
+    for (let i = 0; i < idx.length; i += 3) {
+      triangle.setFromAttributeAndIndices(pos, idx[i], idx[i + 1], idx[i + 2]);
+      if (raig.intersectTriangle(triangle.a, triangle.b, triangle.c, true, punt)) return punt.z;
+    }
+    return 0.035;
+  }
+
+  // La comissura puja més a un costat. Les dues vores es tanquen als extrems.
+  const somriure = x => 0.017 + 5.3 * x * x + 0.04 * x;
+  const llavi = (x, costat) => somriure(x) + costat * 0.0055 * (1 - (x / 0.045) ** 2);
+  const boca = new THREE.PlaneGeometry(1, 1, 24, 4);
+  const punts = boca.attributes.position;
+  for (let i = 0; i < punts.count; i++) {
+    const x = punts.getX(i) * 0.09;
+    const y = llavi(x, 2 * punts.getY(i));
+    punts.setXYZ(i, x, y, pell(x, y) + 0.0011);
+  }
+  detall('cap', boca, 0x1d0c0a, CELDA_ATLES.PELL);
+  for (const costat of [-1, 1]) {
+    const vora = Array.from({ length: 17 }, (_, i) => {
+      const x = 0.045 * (i / 8 - 1);
+      const y = llavi(x, costat);
+      return [x, y, pell(x, y) + 0.0018];
+    });
+    pel('cap', tubCorbat(vora, t => 0.0007 + 0.002 * Math.sin(t * Math.PI),
+      18, 5), costat > 0 ? 0x5e341d : 0x99572d);
+  }
+  for (const x of [-0.032, -0.023, -0.013, 0.004, 0.018, 0.032]) {
+    const y = llavi(x, 1) - 0.002;
+    const r = Math.abs(x) > 0.028 ? 0.0022 : 0.0031;
+    detall('cap', new THREE.SphereGeometry(r, 6, 4), 0xffe6bd, CELDA_ATLES.OS,
+      { escala: [0.93, 1.18 + 0.25 * Math.sin(x * 220), 0.72], rot: [0, 0, x * 10],
+        pos: [x, y, pell(x, y) + 0.00195], ombraBaix: 0.12 });
   }
 
   for (const signe of [-1, 1]) {
@@ -132,51 +297,97 @@ function construirPlantillaButoni(idxVariant) {
     const avant = esq ? 'avantbracEsq' : 'avantbracDret';
     const cama = esq ? 'camaEsq' : 'camaDreta';
     detall('cap', volum('banya', signe), 0xefd4a3, CELDA_ATLES.OS, { ombraBaix: 0.46 });
-    pel(orella, volum('orella', signe), pal.pelFosc);
-    detall(orella, volum('orella', signe), pal.orella, CELDA_ATLES.PELL,
-      { escala: [0.72, 0.78, 0.72], pos: [signe * 0.009, -0.007, 0.0065], ombraBaix: 0.4 });
+    // El plec i l'interior són la mateixa superfície, sense dues pells superposades.
+    const fulla = prepararPeca(volum('orella', signe), pal.pelFosc, CELDA_ATLES.PELL,
+      { modeUV: 'planarZ', ombraBaix: 0.22 });
+    const interior = new THREE.Color(pal.orella);
+    const atributs = fulla.attributes;
+    for (let i = 0; i < atributs.position.count; i++) {
+      const y = atributs.position.getY(i);
+      const x = signe * atributs.position.getX(i);
+      const desviacio = x - (0.016 - 0.47 * y);
+      const fondaria = 1 - (desviacio / 0.019) ** 2 - ((y + 0.032) / 0.046) ** 2;
+      const pes = THREE.MathUtils.smoothstep(fondaria, 0.1, 0.78) *
+        THREE.MathUtils.smoothstep(atributs.normal.getZ(i), 0.1, 0.7);
+      to.fromBufferAttribute(atributs.color, i).lerp(interior, pes);
+      atributs.color.setXYZ(i, to.r, to.g, to.b);
+    }
+    afegir(orella, fulla);
 
-    // Anell fosc i cella corbada al voltant de cada ull.
-    pel('cap', new THREE.SphereGeometry(0.028, 12, 7).scale(1, 1.09, 0.68)
-      .translate(signe * 0.03, 0.054, 0.051), 0x341e18);
-    detall('cap', new THREE.SphereGeometry(0.0215, 16, 10), 0xffffff, CELDA_ATLES.ULL_GROC,
-      { escala: [1, 1.1, 0.73], rot: [0, signe * 0.22, 0],
-        pos: [signe * 0.030, 0.054, 0.06], margeUV: 0.5 / 64, ombraBaix: 0 });
-    pel('cap', tubCorbat([[signe * 0.006, 0.07, 0.066], [signe * 0.023, 0.085, 0.06],
-      [signe * 0.042, 0.083, 0.051], [signe * 0.059, 0.067, 0.039]],
-    [0.003, 0.007, 0.007, 0.001], 9, 5), pal.pelFosc);
-    for (let i = 0; i < 4; i++) {
-      const x = signe * (0.052 - i * 0.004);
-      const y = 0.046 - i * 0.011;
-      pel('cap', tubCorbat([[x, y, 0.035], [x * 1.09, y - 0.01, 0.042],
-        [x * 1.2, y - 0.026, 0.047]], [0.011, 0.009, 0.0004], 4, 5),
-      i % 2 ? pal.pel : 0x99572d);
+    // La còrnia i l'anell comparteixen les vores. L'última fila s'enfonsa en la galta.
+    const ull = new THREE.PlaneGeometry(1, 1, 24, 5);
+    const parpella = new THREE.PlaneGeometry(1, 1, 24, 4);
+    for (let i = 0; i <= 24; i++) {
+      const angle = 2 * Math.PI * i / 24;
+      const u = Math.cos(angle), v = Math.sin(angle);
+      const x0 = signe * 0.028;
+      const x = x0 + u * 0.018;
+      const y = 0.054 + v * 0.0205;
+      const z = pell(x, y) + 0.003;
+      for (let j = 0; j <= 5; j++) {
+        const a = j / 5;
+        ull.attributes.position.setXYZ(j * 25 + i, x0 + u * a * 0.018, 0.054 + v * a * 0.0205,
+          THREE.MathUtils.lerp(0.064, z, a) + 0.006 * (1 - a * a));
+      }
+      for (let j = 0; j <= 4; j++) {
+        const amplada = [0, 0.0016, 0.004, 0.007, 0.011][j];
+        const xx = x + amplada * u, yy = y + amplada * v;
+        parpella.attributes.position.setXYZ(j * 25 + i, xx, yy,
+          pell(xx, yy) + [0.003, 0.005, 0.0058, 0.0035, -0.002][j]);
+      }
     }
-    // Metxes al coll i als colzes per a trencar el perfil de les unions.
-    for (let i = 0; i < 3; i++) {
-      const x = signe * (0.014 + 0.014 * i);
-      pel('cap', tubCorbat([[x, 0.014, 0.058 - i * 0.006], [x, 0.001, 0.057 - i * 0.005],
-        [x * 1.06, -0.019 + i * 0.004, 0.046 - i * 0.004]],
-      [0.01, 0.011, 0.0008], 4, 5), i === 1 ? 0x824826 : pal.pel);
-      pel(brac, tubCorbat([[0.021 * signe, -0.01 - i * 0.012, 0.004],
-        [0.028 * signe, -0.02 - i * 0.012, 0.007], [0.033 * signe, -0.033 - i * 0.012, 0.008]],
-      [0.009, 0.006, 0.0006], 3, 4));
+    detall('cap', ull, 0xffffff, CELDA_ATLES.ULL_GROC, { margeUV: 0.5 / 64, ombraBaix: 0 });
+    const marc = prepararPeca(parpella, pal.pel, CELDA_ATLES.PEL, { modeUV: 'planarZ' });
+    const colors = marc.attributes.color;
+    for (let i = 0; i < colors.count; i++) {
+      const pes = [0.065, 0.12, 0.62, 1.08, 1][Math.floor(i / 25)];
+      colors.setXYZ(i, colors.getX(i) * pes, colors.getY(i) * pes, colors.getZ(i) * pes);
     }
-    pel(brac, volum('brac', signe));
-    pel(avant, volum('avantbrac', signe));
+    afegir('cap', marc);
+    // Celles en arc, una lleugerament més alta, seguint el front.
+    const arc = [];
+    for (let i = 0; i <= 8; i++) {
+      const x = signe * (0.006 + 0.0063 * i);
+      const y = 0.068 + 0.018 * Math.sin(i * 0.41) + signe * 0.0025;
+      arc.push([x, y, pell(x, y) + 0.003]);
+    }
+    pel('cap', tubCorbat(arc, [0.001, 0.005, 0.0041, 0.0004], 9, 5), pal.pelFosc);
+    const superior = volum('brac', signe);
+    const inferior = volum('avantbrac', signe);
+    // Arredonim la transició al colze i acostem el muscle al coll.
+    const muscle = superior.attributes.position;
+    for (let i = 0; i < muscle.count; i++) {
+      const t = THREE.MathUtils.smoothstep(muscle.getY(i), -0.047, 0.014);
+      muscle.setX(i, muscle.getX(i) - signe * t * 0.008);
+      muscle.setY(i, muscle.getY(i) + t * 0.009);
+    }
+    pel(brac, superior);
+    pel(avant, inferior);
+    pentinar(brac, superior, 27, 0.014, 53 + signe);
+    pentinar(avant, inferior, 24, 0.012, 441 + signe);
+    // Els dits de la mà lliure cauen amb pesos diferents. Els de la dreta
+    // es tanquen al voltant del mànec, que va en l'eix Z de l'avantbraç.
     for (let i = -1; i <= 1; i++) {
-      const x = i * 0.013;
-      pel(avant, tubCorbat([[x, -0.059, 0.02], [x * 1.18, -0.075, 0.021],
-        [x - signe * 0.005, -0.083 + Math.abs(i) * 0.005, 0.012]],
-      [0.008, 0.007, 0.003], 4, 5), pal.pelFosc);
+      const z = 0.013 + i * 0.013;
+      const y = -0.084 + i * i * 0.004;
+      const dit = esq
+        ? [[-0.009, -0.054, z * 0.86], [-0.014, -0.074, z], [-0.012, y, z + 0.002],
+          [0.002, y - 0.002, z + 0.001]]
+        : [[0.009, -0.052, z * 0.86], [0.016, -0.067, z], [0.008, -0.078, z],
+          [-0.008, -0.076, z]];
+      detall(avant, tubCorbat(dit, [0.009, 0.0075, 0.0068, 0.006, 0.005, 0.0008], 6, 6),
+        0x734023, CELDA_ATLES.PELL, { ombraBaix: 0.32 });
     }
-    pel(avant, tubCorbat([[-signe * 0.018, -0.052, 0.016],
-      [-signe * 0.026, -0.061, 0.027], [-signe * 0.016, -0.07, 0.031]],
-    [0.009, 0.008, 0.004], 4, 5), 0x955734);
+    detall(avant, tubCorbat([[-signe * 0.006, -0.052, 0.015],
+      [-signe * 0.014, -0.059, 0.024], [-signe * 0.011, -0.071, 0.028]],
+    [0.009, 0.0085, 0.007, 0.005, 0.0007], 6, 6), 0x754224, CELDA_ATLES.PELL);
 
     pel(cama, new THREE.CylinderGeometry(0.024, 0.015, 0.069, 10).translate(0, -0.009, 0));
     detall(cama, new THREE.CylinderGeometry(0.032, 0.033, 0.013, 14), 0xc48b50,
       CELDA_ATLES.ESPART, { escala: [0.94, 1, 1.49], pos: [0, -0.0655, 0.019] });
+    detall(cama, new THREE.TorusGeometry(0.0305, 0.0017, 3, 16), 0x80502e,
+      CELDA_ATLES.ESPART, { rot: [Math.PI / 2, 0, 0], escala: [1, 1.56, 1],
+        pos: [0, -0.065, 0.019] });
     const sabata = prepararPeca(volum('espardenya'), 0xffcb76, CELDA_ATLES.TELA,
       { modeUV: 'planarY', ombraBaix: 0.17 });
     // Franja de ratlles reservada al marge superior de la tela.
@@ -186,14 +397,14 @@ function construirPlantillaButoni(idxVariant) {
     }
     afegir(cama, sabata);
     for (const gir of [-0.33, 0.33]) {
-      detall(cama, new THREE.TorusGeometry(0.017, 0.0024, 4, 10), pal.veta,
+      detall(cama, new THREE.TorusGeometry(0.017, 0.0021, 4, 10), pal.veta,
         CELDA_ATLES.TELA, { rot: [Math.PI / 2 + gir, 0, 0], pos: [0, -0.029, 0] });
     }
   }
 
   // Pic xicotet d'obrer empunyat a la mà dreta (mànec de fusta + ferro corbat a la punta)
   afegir('avantbracDret', prepararPeca(
-    new THREE.CylinderGeometry(0.0068, 0.0082, 0.124, 16),
+    new THREE.CylinderGeometry(0.0068, 0.0082, 0.124, 10),
     0xe3aa64,
     CELDA_ATLES.FUSTA,
     { rot: [1.24, 0, 0], pos: [0, -0.062, 0.040] }
@@ -221,7 +432,7 @@ function construirPlantillaButoni(idxVariant) {
   }
   const plantilla = compilarPlantillaRigida(ESPEC_OSSOS, peces, true);
   // Desplaçament relatiu de l’iris cap al centre de la parpella.
-  // El guarda la plantilla i cada individu només anima un pes.
+  // La plantilla conserva el desplaçament i cada individu només anima un pes.
   const g = plantilla.geometria;
   const { position: pos, uv } = g.attributes;
   const tancar = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
@@ -229,11 +440,7 @@ function construirPlantillaButoni(idxVariant) {
     .reduce((y, os) => y + os.pos[1], 0.054);
   for (let i = 0; i < pos.count; i++) {
     if (uv.getX(i) < 0.25 && uv.getY(i) > 0.25 && uv.getY(i) < 0.5) {
-      // La pupil·la del retrat és redona i menuda, amb un iris ample.
-      const u = uv.getX(i) - 0.125, v = uv.getY(i) - 0.375;
-      const centreIris = 1 - THREE.MathUtils.smoothstep(Math.hypot(u, v), 0.0, 0.115);
-      uv.setXY(i, 0.125 + u * (1 + 0.65 * centreIris), 0.375 + v * (1 + 1.15 * centreIris));
-      tancar.setXYZ(i, 0, (centre - pos.getY(i)) * 0.99, -0.009);
+      tancar.setXYZ(i, 0, (centre - pos.getY(i)) * 0.12, -0.0025);
     }
   }
   tancar.name = 'parpelleig';
@@ -605,6 +812,8 @@ export function crearButoni({ variant = 0 } = {}, equilibri = {}) {
 export function alliberarButoni() {
   for (const p of cachePlantilles.values()) p.geometria.dispose();
   cachePlantilles.clear();
+  materialButoni?.dispose();
+  materialButoni = null;
 }
 
 // Inici de les malles de Blender
