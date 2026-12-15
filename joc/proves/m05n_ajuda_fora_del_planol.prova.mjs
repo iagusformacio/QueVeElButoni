@@ -22,6 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const proves = [];
 const comprova = (nom, ok, detall = '') => proves.push({ nom, ok: !!ok, detall });
@@ -120,7 +121,7 @@ comprova('8 · el fitxer no ha guanyat accents invertits (el CSS viu dins d’un
 let importa = false, detallImp = '';
 try {
   execFileSync(process.execPath, ['--input-type=module', '-e',
-    `import('${PANTALLA.replace(/\\/g, '/')}').then(()=>process.exit(0)).catch(()=>process.exit(3))`],
+    `import(${JSON.stringify(pathToFileURL(PANTALLA).href)}).then(()=>process.exit(0)).catch(()=>process.exit(3))`],
   { stdio: 'pipe' });
   importa = true;
 } catch (e) { detallImp = `exit ${e.status}`; }

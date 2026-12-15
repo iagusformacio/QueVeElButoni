@@ -17,7 +17,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { register } from 'node:module';
 
 // `textures.js` importa `three`: el ganxo li diu on és `vendor/three/` (el mateix que fan servir
@@ -29,7 +29,7 @@ if (fs.existsSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '_reso
 const ARREL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 async function carrega(ruta) {
-  return import(path.join(ARREL, ruta));
+  return import(pathToFileURL(path.join(ARREL, ruta)).href);
 }
 
 test('1 · el nom de la rajola no porta extensió', async () => {
