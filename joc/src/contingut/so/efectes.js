@@ -73,6 +73,19 @@ const RECEPTES = Object.freeze({
   roncar: { i: 'soroll', f: 120, ff: 70, d: 0.90, v: 0.20 },
   bunyol: { i: 'to', forma: 'sine', f: 660, ff: 990, d: 0.18, v: 0.16 },
   trinquet_pilota: { i: 'tabalet', v: 0.20 },
+  // Claus d'ambientació de les intros per poble (dades/intro_nivells.json).
+  intro_morella: { i: 'campana', f: 392, ff: 370, d: 0.55, v: 0.22 },
+  butoni_arriba: { i: 'baix', f: 165, ff: 220, d: 0.35, v: 0.22 },
+  onada_lluny: { i: 'soroll', f: 360, ff: 180, d: 0.55, v: 0.18 },
+  perola_coure: { i: 'metall', f: 280, ff: 240, d: 0.45, v: 0.20 },
+  mar_onades: { i: 'soroll', f: 420, ff: 160, d: 0.85, v: 0.16 },
+  pedra_grinyola: { i: 'soroll', f: 680, ff: 340, d: 0.40, v: 0.18 },
+  tretze_sustos: { i: 'campana', f: 523, ff: 493, d: 0.65, v: 0.20 },
+  gaiates_desfilada: { i: 'tabalet', v: 0.22 },
+  gegant_pas: { i: 'baix', f: 95, ff: 65, d: 0.45, v: 0.28 },
+  petard: { i: 'explosio', d: 0.55, v: 0.38 },
+  placa_nit: { i: 'campana', f: 440, ff: 415, d: 0.50, v: 0.18 },
+  entrada_mussa: { i: 'dolcaina', notes: [62, 64, 65, 69], d: 0.13, v: 0.18 },
 });
 
 /** Límits de presentació; es poden ajustar des d'equilibri.jugabilitat.so. */
