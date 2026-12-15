@@ -52,7 +52,7 @@ function construirPlantillaXiquetFantasma(variantIdx) {
     new THREE.Vector2(0.04, 0.18),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilLlencol, 10),
+    new THREE.LatheGeometry(perfilLlencol, 30),
     pal.llencol,
     CELDA_ATLES.TELA,
     {
@@ -60,14 +60,15 @@ function construirPlantillaXiquetFantasma(variantIdx) {
       deformar: (x, y, z) => {
         const t = Math.max(0, (0.15 - y) / 0.22);
         const ona = Math.sin(Math.atan2(z, x) * 6) * 0.014 * t;
-        return [x + ona, y + Math.cos(Math.atan2(z, x) * 6) * 0.008 * t, z + ona];
+        const plec = 1 + ona * 7;
+        return [x * plec, y + Math.cos(Math.atan2(z, x) * 6) * 0.012 * t, z * plec];
       },
     }
   ));
 
   // Voraviu net de costura a la part baixa del llençol
   afegir('cos', prepararPeca(
-    new THREE.TorusGeometry(0.15, 0.009, 4, 10),
+    new THREE.TorusGeometry(0.15, 0.006, 4, 18),
     pal.vora,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, -0.06, 0], ombraBaix: 0.1 }
@@ -75,7 +76,7 @@ function construirPlantillaXiquetFantasma(variantIdx) {
 
   // 2. CAP RODÓ SOTA EL LLENÇOL BLANC (fins a y = 0,45 m) + FORATS D'ULLS + BOCA DE RETOLADOR
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.106, 8, 7),
+    new THREE.SphereGeometry(0.106, 14, 9),
     pal.llencol,
     CELDA_ATLES.TELA,
     { escala: [1.02, 1.06, 1.0], pos: [0, 0.032, 0], ombraBaix: 0.1 }
@@ -162,6 +163,12 @@ function construirPlantillaXiquetFantasma(variantIdx) {
       CELDA_ATLES.TELA,
       { pos: [0, -0.113, 0.018], ombraBaix: 0.15 }
     ));
+  }
+
+  // Plecs laterals del llençol i reflex de lluna als ulls.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.006), 0xf9f4d8, CELDA_ATLES.OS,
+      { pos: [costat * 0.037, 0.049, 0.114], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
   }
 
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);

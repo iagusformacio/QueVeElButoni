@@ -238,6 +238,18 @@ function construirPlantillaBubota(variantIdx) {
     }
   }
 
+  // Esquinçalls de boira que pengen de la caputxa.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.026, 0.146, 6), 0x97cde2, CELDA_ATLES.TELA,
+      { pos: [costat * 0.083, 0.023, 0.054], ombraBaix: 0.13, rot: [0.19, 0, costat * 2.9] }));
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.009), 0x84f5ed, CELDA_ATLES.LLUM_MAGICA,
+      { pos: [costat * 0.067, 0.052, 0.079], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

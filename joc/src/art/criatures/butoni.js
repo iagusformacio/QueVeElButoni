@@ -328,6 +328,20 @@ function construirPlantillaButoni(idxVariant) {
 
   // 6. La fitxa aprovada no té cua: no es dibuixa cap peça (l’os es conserva).
 
+  // Metxes de galta i reflex de mel davall de les orelles.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.016, 0.042, 6), pal.panxa, CELDA_ATLES.PEL,
+      { pos: [costat * 0.064, 0.031, 0.039], ombraBaix: 0.13, rot: [-0.18, 0, costat * 2.48] }));
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.016, 0.042, 6), pal.pel, CELDA_ATLES.PEL,
+      { pos: [costat * 0.055, 0.016, 0.039], ombraBaix: 0.13, rot: [-0.18, 0, costat * 2.48] }));
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.016, 0.042, 6), pal.pelFosc, CELDA_ATLES.PEL,
+      { pos: [costat * 0.045, 0.006, 0.039], ombraBaix: 0.13, rot: [-0.18, 0, costat * 2.48] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.055, 1, 1.055);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

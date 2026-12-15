@@ -227,6 +227,18 @@ function construirPlantillaMonitora(variantIdx) {
     ));
   }
 
+  // Mocador de dos colors i reflexos als ulls.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.022, 0.086, 0.011), 0xffce47, CELDA_ATLES.TELA,
+      { pos: [costat * 0.032, 0.207, 0.089], ombraBaix: 0.13, rot: [0, 0, -costat * 0.74] }));
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.0048), 0xfff8d5, CELDA_ATLES.OS,
+      { pos: [costat * 0.028, 0.085, 0.086], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

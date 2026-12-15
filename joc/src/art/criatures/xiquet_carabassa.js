@@ -79,7 +79,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
 
   // 2. CASC DE CARABASSA DE PLÀSTIC TARONJA GEGANT AMB CARA TALLADA (fins a y = 0,50 m)
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.118, 10, 7),
+    new THREE.SphereGeometry(0.118, 32, 10),
     pal.casc,
     CELDA_ATLES.PELL,
     {
@@ -87,7 +87,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       pos: [0, 0.062, 0.005],
       ombraBaix: 0.18,
       deformar: (x, y, z) => {
-        const grills = 1 + Math.cos(Math.atan2(z, x) * 8) * 0.045;
+        const grills = 1 + Math.cos(Math.atan2(z, x) * 8) * 0.076;
         return [x * grills, y, z * grills];
       },
     }
@@ -112,7 +112,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       new THREE.ConeGeometry(0.025, 0.036, 3),
       0xffe042,
       CELDA_ATLES.ULL_GROC,
-      { escala: [1, 1, 0.35], rot: [0.15, s * 0.25, 0], pos: [s * 0.042, 0.078, 0.116], ombraBaix: 0 }
+      { escala: [1, 1, 0.35], rot: [0.15, s * 0.25, 0], pos: [s * 0.042, 0.078, 0.12], ombraBaix: 0 }
     ));
   }
   afegir('cap', prepararPeca(

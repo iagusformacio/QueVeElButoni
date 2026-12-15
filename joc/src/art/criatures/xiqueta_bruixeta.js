@@ -236,6 +236,18 @@ function construirPlantillaBruixeta(variantIdx) {
     ));
   }
 
+  // Estreles d’or suspeses de l’ala del barret.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.015), 0xffcf70, CELDA_ATLES.METALL,
+      { pos: [costat * 0.115, 0.081, 0.048], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.004), 0xfffcf0, CELDA_ATLES.OS,
+      { pos: [costat * 0.028, 0.066, 0.08], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

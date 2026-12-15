@@ -273,6 +273,18 @@ function construirPlantillaDimoni(variantIdx) {
     ));
   }
 
+  // Solapes de festa i arracades de brasa.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.015, 0.074, 0.009), 0xfab543, CELDA_ATLES.METALL,
+      { pos: [costat * 0.031, 0.099, 0.074], ombraBaix: 0.13, rot: [0, 0, -costat * 0.47] }));
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.011), 0xffcf70, CELDA_ATLES.METALL,
+      { pos: [costat * 0.085, 0.041, 0.011], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

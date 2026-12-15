@@ -231,7 +231,7 @@ export function obtenirAtlesCriatures() {
     px(0xd8d2cc, ((x + (y >> 1)) % 4 === 0 && y % 3 !== 0 ? -26 : r > 0.72 ? 20 : -6) + (r - 0.5) * 18);
   });
   pintarCelda(dif, 1, 0, (x, y, px) => {
-    px(0xe8ded8, ((y === 5 || y === 9 || y === 12) && x > 2 && x < 13 ? -24 : 0) + (hash2d(x, y, 23) - 0.5) * 14);
+    px(0xfff2e8, (hash2d(x, y, 23) - 0.5) * 9 - Math.abs(x - 7.5) * 1.4);
   });
   pintarCelda(dif, 2, 0, (x, y, px) => {
     px(0xe6e1d6, ((x + y) & 1 ? 10 : -10) + (y === 13 && (x & 1) === 0 ? -38 : 0));
@@ -256,7 +256,7 @@ export function obtenirAtlesCriatures() {
     if (d < 1.25) px(0xffe042, 0);
     else if (d < 2.85) px(0xf472a8, (x + y) & 1 ? 10 : -8);
     else if (d < 3.6 && (x + y) % 3 === 0) px(0x56c266, 0);
-    else px(0x5e3c7e, (x + y) & 1 ? 8 : -8);
+    else px(0xe8d8ef, (x + y) & 1 ? 8 : -8);
   });
   pintarCelda(dif, 0, 2, (x, y, px) => {
     const dx = x - 7.5, dy = y - 7.5, d2 = dx * dx + dy * dy;

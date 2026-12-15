@@ -269,6 +269,18 @@ function construirPlantillaHomeSac(variantIdx) {
     ));
   }
 
+  // Cabells blancs als costats de la barba i sivelles dels tirants.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.029, 0.113, 6), 0xb9ad9c, CELDA_ATLES.PEL,
+      { pos: [costat * 0.045, 0.023, 0.077], ombraBaix: 0.13, rot: [-0.28, 0, -costat * 2.94] }));
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.045, 0.026, 0.018), 0xf6c364, CELDA_ATLES.METALL,
+      { pos: [costat * 0.081, 0.211, 0.094], ombraBaix: 0.13, rot: [0, 0, 0] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

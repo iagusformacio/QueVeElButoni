@@ -286,6 +286,20 @@ function construirPlantillaQuarantamaula(variantIdx) {
     void s;
   }
 
+  // Plomes roges i negres que emmarquen el coll.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.ConeGeometry(0.049, 0.173, 6), pal.plomaRoja, CELDA_ATLES.PEL,
+      { pos: [costat * 0.132, 0.281, 0.087], ombraBaix: 0.13, rot: [-0.25, 0, costat * 2.5] }));
+    afegir('cos', prepararPeca(new THREE.ConeGeometry(0.049, 0.173, 6), pal.plomaFosca, CELDA_ATLES.PEL,
+      { pos: [costat * 0.161, 0.281, 0.037], ombraBaix: 0.13, rot: [-0.25, 0, costat * 2.5] }));
+    afegir('cos', prepararPeca(new THREE.ConeGeometry(0.049, 0.173, 6), pal.plomaRoja, CELDA_ATLES.PEL,
+      { pos: [costat * 0.177, 0.281, -0.019], ombraBaix: 0.13, rot: [-0.25, 0, costat * 2.5] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.14, 1, 1.14);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

@@ -253,6 +253,18 @@ function construirPlantillaBruixa(variantIdx) {
     ));
   }
 
+  // Manteleta amb galó de coure i agulles de malaquita.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.012, 0.126, 0.012), 0xd89855, CELDA_ATLES.METALL,
+      { pos: [costat * 0.042, 0.166, 0.102], ombraBaix: 0.13, rot: [0, 0, -costat * 0.7] }));
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.012), 0x51d5ab, CELDA_ATLES.METALL,
+      { pos: [costat * 0.069, 0.042, 0.055], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

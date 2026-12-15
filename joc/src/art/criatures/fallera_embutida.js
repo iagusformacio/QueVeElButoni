@@ -313,6 +313,16 @@ function construirPlantillaFallera(variantIdx) {
     { rot: [Math.PI / 2 - 0.10, 1.62, -0.30], pos: [0.295, 0.0, -0.045], ombraBaix: 0 }
   ));
 
+  // Brodat de fulles d’or sobre la segona falda.
+  for (let i = 0; i < Math.PI * 2; i += Math.PI / 8) {
+    afegir('faldilla', prepararPeca(new THREE.OctahedronGeometry(0.027), pal.or, CELDA_ATLES.METALL,
+      { pos: [Math.sin(i) * 0.39, -0.222, Math.cos(i) * 0.37], ombraBaix: 0.13, escala: [1, 1.8, 1] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.16, 1, 1.16);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

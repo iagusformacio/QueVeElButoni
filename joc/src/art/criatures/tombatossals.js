@@ -290,6 +290,11 @@ function construirTors(pal, material, llav) {
   }
 
   // faixa ampla, amb el nus i les puntes al costat esquerre
+  // Tancadors de la faixa
+  for (const costat of [-1, 1]) {
+    p.push(prepararPeca(new THREE.OctahedronGeometry(0.027), 0xf4bf5d, CELDA_ATLES.METALL,
+      { pos: [costat * 0.083, 1.12, (radiTors(1.12) + 0.042) * ESCALA_Z_TORS], escala: [0.8, 1.45, 0.6], ombraBaix: 0.12 }));
+  }
   const perfilFaixa = [[radiTors(1.00) + 0.030, 1.00], [radiTors(1.07) + 0.040, 1.07], [radiTors(1.15) + 0.040, 1.15],
     [radiTors(1.23) + 0.028, 1.23]];
   p.push(prepararPeca(new THREE.LatheGeometry(v2(perfilFaixa), 12), pal.faixa, CELDA_ATLES.TELA,

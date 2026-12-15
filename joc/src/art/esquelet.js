@@ -217,9 +217,11 @@ export function prepararPeca(geom, colorHex, celda = CELDA_ATLES.PEL, opcions = 
       su = (posAttr.getX(i) - minX) / rangX;
       sv = (posAttr.getZ(i) - minZ) / rangZ;
     } else if (uvOrig) {
-      su = uvOrig.getX(i) % 1;
+      su = uvOrig.getX(i);
+      if (su < 0 || su > 1) su %= 1;
       if (su < 0) su += 1;
-      sv = uvOrig.getY(i) % 1;
+      sv = uvOrig.getY(i);
+      if (sv < 0 || sv > 1) sv %= 1;
       if (sv < 0) sv += 1;
     }
     uvs[i * 2] = u0 + su * (u1 - u0);
@@ -232,10 +234,12 @@ export function prepararPeca(geom, colorHex, celda = CELDA_ATLES.PEL, opcions = 
   const colors = new Float32Array(posAttr.count * 3);
   for (let i = 0; i < posAttr.count; i++) {
     const altRel = (posAttr.getY(i) - minY) / rangY;
-    const factor = 1 - ombraBaix * (1 - altRel);
+    // Llum pintada al cantell superior i ombra freda als plecs inferiors.
+    const ombra = ombraBaix * (1 - altRel);
+    const factor = 1 - 1.24 * ombra + ombraBaix * altRel * altRel;
     colors[i * 3] = Math.min(1, _colorTmp.r * factor);
     colors[i * 3 + 1] = Math.min(1, _colorTmp.g * factor);
-    colors[i * 3 + 2] = Math.min(1, _colorTmp.b * factor);
+    colors[i * 3 + 2] = Math.min(1, _colorTmp.b * (factor + 0.21 * ombra));
   }
   geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
 

@@ -191,6 +191,11 @@ function construirTors(pal, material, llav) {
       { rot: [-0.45, 0, s * 0.55], pos: [s * 0.035, 2.025, 0.075] }));
   }
   // faixa roja, amb el nus a l'esquerra i la punta caient
+  // Brodats de la faixa
+  for (const costat of [-1, 1]) {
+    p.push(prepararPeca(new THREE.OctahedronGeometry(0.027), 0xf4bf5d, CELDA_ATLES.METALL,
+      { pos: [costat * 0.093, 1.503, 0.179], escala: [0.8, 1.45, 0.6], ombraBaix: 0.12 }));
+  }
   const perfilFaixa = [[0.212, 1.41], [0.228, 1.46], [0.230, 1.53], [0.222, 1.59]];
   p.push(prepararPeca(new THREE.LatheGeometry(v2(perfilFaixa), 14), pal.faixa, CELDA_ATLES.TELA,
     { escala: [1, 1, ESC_Z + 0.06], soroll: 0.003, llavor: llav + 1, ombraBaix: 0.10 }));

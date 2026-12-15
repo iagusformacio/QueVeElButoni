@@ -289,6 +289,18 @@ function construirPlantillaDrac(variantIdx) {
     }
   }
 
+  // Escates de bronze sobre els arcs dels ulls i banyes laterals.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.025), 0xbb9047, CELDA_ATLES.METALL,
+      { pos: [costat * 0.074, 0.105, 0.071], ombraBaix: 0.13, escala: [1.4, 0.74, 1] }));
+    afegir('cap', prepararPeca(new THREE.ConeGeometry(0.029, 0.156, 6), 0xf6dfaa, CELDA_ATLES.OS,
+      { pos: [costat * 0.09, 0.109, -0.024], ombraBaix: 0.13, rot: [-0.91, 0, -costat * 0.58] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.18, 1, 1.18);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

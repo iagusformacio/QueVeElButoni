@@ -242,6 +242,18 @@ function construirPlantillaGuiri(variantIdx) {
     ));
   }
 
+  // Hibiscos de la camisa hawaiana.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.OctahedronGeometry(0.026), 0xff7252, CELDA_ATLES.TELA,
+      { pos: [costat * 0.065, 0.201, 0.115], ombraBaix: 0.13, escala: [1, 1, 0.4] }));
+    afegir('cos', prepararPeca(new THREE.OctahedronGeometry(0.026), 0x26bcb6, CELDA_ATLES.TELA,
+      { pos: [costat * 0.035, 0.15, 0.115], ombraBaix: 0.13, escala: [1, 1, 0.4] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

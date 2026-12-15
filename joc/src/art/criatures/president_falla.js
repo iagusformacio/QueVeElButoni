@@ -227,6 +227,16 @@ function construirPlantillaPresident(variantIdx) {
     ));
   }
 
+  // Solapes de setí amb vora daurada.
+  for (const costat of [-1, 1]) {
+    afegir('cos', prepararPeca(new THREE.BoxGeometry(0.012, 0.118, 0.012), 0xe4b55c, CELDA_ATLES.METALL,
+      { pos: [costat * 0.054, 0.219, 0.12], ombraBaix: 0.13, rot: [0, 0, -costat * 0.54] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

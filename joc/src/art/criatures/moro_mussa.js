@@ -304,6 +304,12 @@ function construirPlantillaMoro(variantIdx) {
     ));
   }
 
+  // Orfebreria de la túnica amb pedres de turquesa.
+  for (let i = 0; i < 4; i++) {
+    afegir('tunica', prepararPeca(new THREE.OctahedronGeometry(0.022), 0x35b9be, CELDA_ATLES.METALL,
+      { pos: [0, -0.065 - i * 0.092, 0.156 + i * 0.006], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

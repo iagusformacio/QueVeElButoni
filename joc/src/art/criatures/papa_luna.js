@@ -353,6 +353,11 @@ function construirCos(pal, { variant = 0, material = null } = {}) {
     { pos: [0, 0.256, -0.014] }));
   crani.push(prepararPeca(new THREE.TorusGeometry(0.130, 0.017, 5, 12), pal.or, CELDA_ATLES.METALL,
     { rot: [Math.PI / 2, 0, 0], escala: [1, 0.46, 1], pos: [0, 0.110, -0.014] }));
+  // Granats de la mitra
+  for (const costat of [-1, 1]) {
+    crani.push(prepararPeca(new THREE.OctahedronGeometry(0.027), 0x9c233a, CELDA_ATLES.METALL,
+      { pos: [costat * 0.051, 0.233, 0.053], escala: [0.8, 1.45, 0.6], ombraBaix: 0.12 }));
+  }
   // dos galons d'or al davant de la mitra
   for (const s of [-1, 1]) {
     crani.push(prepararPeca(new THREE.BoxGeometry(0.012, 0.28, 0.010), pal.or, CELDA_ATLES.METALL,

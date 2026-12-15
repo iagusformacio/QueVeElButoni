@@ -196,6 +196,16 @@ function construirPlantillaLlauro(variantIdx) {
     ));
   }
 
+  // Reixeta vertical d’acer del tractor.
+  for (let i = -3; i <= 3; i++) {
+    afegir('xassis', prepararPeca(new THREE.BoxGeometry(0.009, 0.091, 0.008), 0xc8c9bf, CELDA_ATLES.METALL,
+      { pos: [i * 0.023, 0.11, 0.264], ombraBaix: 0.13, rot: [0, 0, 0] }));
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 

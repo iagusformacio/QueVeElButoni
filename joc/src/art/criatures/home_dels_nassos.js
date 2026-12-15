@@ -220,6 +220,12 @@ function construirPlantillaHomeNassos(variantIdx) {
     ));
   }
 
+  // Ploma de paó al barret de copa.
+  for (let i = 0; i < 3; i++) {
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.019), i === 2 ? 0xf2bc43 : 0x3daba2, CELDA_ATLES.TELA,
+      { pos: [0.088 + i * 0.009, 0.172 + i * 0.022, 0.032], ombraBaix: 0.13, escala: [0.77, 1.44, 0.5] }));
+  }
+
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 
