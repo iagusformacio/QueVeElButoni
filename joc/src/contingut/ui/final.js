@@ -11,6 +11,7 @@ import {
   EV, FX, CATEGORIA, HORA_INICI, VERSIO_CONTRACTE,
 } from '../../nucli/contracte.js';
 import { tornarAProvar } from './reintentar.js';
+import { rutaAmbNivell } from './mapa_porta.js';
 
 const EXT_IMG = '.webp';
 
@@ -415,6 +416,33 @@ const modul = {
     const campanya = ctx?.serveis?.obtenir?.('joc.campanya') ?? null;
     const dadesCamp = ctx?.dades?.campanya ?? null;
     if (guanyat && (campanya || dadesCamp)) {
+      const poblesCamp = dadesCamp?.nivells
+        ?? (typeof campanya?.nivells === 'function' ? campanya.nivells() : campanya?.nivells)
+        ?? [];
+      const idActual = ctx?.dades?.nivell?.id ?? ctx?.estat?.nivell?.id ?? null;
+      const nivellActual = Array.isArray(poblesCamp)
+        ? poblesCamp.find((n) => n?.id === idActual) ?? null
+        : null;
+      const seguentId = nivellActual?.desbloqueja ?? null;
+      const seguentNivell = seguentId && Array.isArray(poblesCamp)
+        ? poblesCamp.find((n) => n?.id === seguentId) ?? null
+        : null;
+      if (seguentId) {
+        const bSeguent = doc.createElement('button');
+        bSeguent.type = 'button';
+        bSeguent.id = 'fets-final-seguent';
+        bSeguent.textContent = `Següent poble: ${seguentNivell?.nom ?? seguentId} →`;
+        bSeguent.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.location?.assign === 'function') {
+            window.location.assign(rutaAmbNivell(seguentId));
+          } else {
+            const pobles = dadesCamp?.nivells ?? campanya?.nivells?.() ?? null;
+            const progres = campanya?.estat?.() ?? ctx?.dades?.progresCampanya ?? null;
+            servei.mostrar?.('mapa', { pobles, progres });
+          }
+        });
+        botons.appendChild(bSeguent);
+      }
       const bMapa = doc.createElement('button');
       bMapa.type = 'button';
       bMapa.id = 'fets-final-mapa';

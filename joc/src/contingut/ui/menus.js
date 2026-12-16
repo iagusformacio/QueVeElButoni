@@ -9,6 +9,7 @@
  * o si `#ui` / `#fets-pantalla` no existixen.
  */
 import { EV, VERSIO_CONTRACTE } from '../../nucli/contracte.js';
+import { rutaAmbNivell } from './mapa_porta.js';
 
 /** Valors inicials de presentació (no són xifres d'equilibri). */
 const PER_DEFECTE = Object.freeze({
@@ -134,7 +135,7 @@ const modul = {
     const doc = this.doc;
     if (!doc?.addEventListener || this._gestEnganxat) return;
     this._gestEnganxat = true;
-    const gestos = ['pointerdown', 'keydown', 'touchstart'];
+    const gestos = ['pointerdown', 'keydown', 'touchstart', 'click'];
     const gest = (esdeveniment) => {
       if (esdeveniment?.type === 'keydown' && esdeveniment.repeat) return;
       try { this.so()?.desbloquejar?.(); } catch { /* sense audio, fora */ }
@@ -477,23 +478,61 @@ const modul = {
       cap.querySelector?.('h1')?.classList.add('fets-nomes-lectors');
     }
     // OC-07: classe pròpia per a donar cos i contrast al subtítol del menú.
+    const pobleSeguent = this._pobleHistoriaSeguent();
+    const cerca = typeof location !== 'undefined' ? (location.search || '') : '';
+    const esEntradaDefecte = typeof location !== 'undefined' && !new URLSearchParams(cerca).has('nivell');
     const subtitol = this.linia(cap, 'nivell1.nom');
     subtitol.classList?.add('fets-menu-subtitul');
+    if (pobleSeguent && esEntradaDefecte) {
+      const progres = this.ctx.serveis?.obtenir?.('joc.campanya')?.progres?.()
+        ?? this.ctx.dades?.progresCampanya
+        ?? {};
+      const teAvanc = Array.isArray(progres?.guanyats) && progres.guanyats.length > 0;
+      subtitol.textContent = `${teAvanc ? 'Continua la història' : 'Mode història'} · ${pobleSeguent.nom ?? pobleSeguent.id}`;
+    }
     const g = this.grup(ac);
     this.boto(g, 'menu.jugar', () => {
       // PRIMER gest de l'usuari: ací es pot crear l'AudioContext (F.6).
       this.so()?.desbloquejar?.();
+      const obrirHistoria = esEntradaDefecte
+        && pobleSeguent?.id
+        && typeof window !== 'undefined'
+        && typeof window.location?.assign === 'function';
+      let jaNavegat = false;
+      const anarAHistoria = () => {
+        if (jaNavegat) return;
+        jaNavegat = true;
+        window.location.assign(rutaAmbNivell(pobleSeguent.id));
+      };
       // V-13 · la primera vegada, la introducció (vinyetes + «Que ve el Butoni!»).
-      // La intro engega la partida ella sola quan acaba o es salta.
+      // En mode història defecte, quan acaba o es salta entra al poble que toca.
       const intro = this.ctx.serveis?.obtenir?.('motor')?.intro?.();
       let vista = false;
       try { vista = localStorage.getItem('butoni.intro.vista') === '1'; } catch { /* sense storage */ }
       if (intro?.reproduir && !vista && !intro.estadistiques?.()?.acabat) {
         try { localStorage.setItem('butoni.intro.vista', '1'); } catch { /* sense storage */ }
         this.servei.tancar?.();
+        if (obrirHistoria && typeof this.ctx?.bus?.on === 'function') {
+          const desub = this.ctx.bus.on(EV.INTRO_ACABADA, () => {
+            try { desub?.(); } catch { /* res */ }
+            anarAHistoria();
+          });
+        }
         Promise.resolve(intro.reproduir())
-          .then((ok) => { if (!ok) this.ctx.iniciarPartida(); })
-          .catch(() => this.ctx.iniciarPartida());
+          .then((ok) => {
+            if (!ok) {
+              if (obrirHistoria) anarAHistoria();
+              else this.ctx.iniciarPartida();
+            }
+          })
+          .catch(() => {
+            if (obrirHistoria) anarAHistoria();
+            else this.ctx.iniciarPartida();
+          });
+        return;
+      }
+      if (obrirHistoria) {
+        anarAHistoria();
         return;
       }
       this.ctx.iniciarPartida();
@@ -503,6 +542,18 @@ const modul = {
         pobles: this.ctx.dades.campanya.nivells,
         progres: this.ctx.serveis.obtenir('joc.campanya')?.progres?.() ?? this.ctx.dades.progresCampanya,
       }));
+      if (esEntradaDefecte) {
+        const bMicalet = this.doc.createElement('button');
+        bMicalet.type = 'button';
+        bMicalet.id = 'fets-menu-micalet';
+        bMicalet.className = 'secundari';
+        bMicalet.textContent = 'Cau del Micalet (lliure)';
+        bMicalet.addEventListener('click', () => {
+          this.so()?.desbloquejar?.();
+          this.ctx.iniciarPartida();
+        });
+        g.appendChild(bMicalet);
+      }
     }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
@@ -510,6 +561,17 @@ const modul = {
     this.boto(g, 'menu.ajuda', () => this.servei.mostrar('ajuda'), true);
     this._afegirBotoInstallar(g);
     this.linia(ac, 'ajuda.tecles');
+  },
+
+  /** Torna el primer poble pendent del Mode Història (o el primer de la campanya). */
+  _pobleHistoriaSeguent() {
+    const nivells = this.ctx?.dades?.campanya?.nivells;
+    if (!Array.isArray(nivells) || !nivells.length) return null;
+    const progres = this.ctx.serveis?.obtenir?.('joc.campanya')?.progres?.()
+      ?? this.ctx.dades?.progresCampanya
+      ?? {};
+    const guanyats = new Set(Array.isArray(progres?.guanyats) ? progres.guanyats : []);
+    return nivells.find((n) => n?.id && !guanyats.has(n.id)) ?? nivells[0] ?? null;
   },
 
   /** Botó discret d'instal·lació PWA: només apareix quan el navegador ofereix instal·lar. */

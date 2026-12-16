@@ -18,6 +18,7 @@ const PERIODE_COMPROVACIO = 0.25;
 const EXT_IMG = '.webp';
 
 const TIPUS_URGENTS = new Set(['atac', 'perola', 'sac_ple', 'excavador']);
+const TIPUS_GLOBALS = new Set(['sac_ple', 'sense_caramels', 'sense_lloc', 'gana', 'son', 'vaga']);
 const SET_TRAMPES = new Set(Object.values(TRAMPA));
 const SET_PORTES = new Set(Object.values(PORTA));
 const SET_ENCANTERIS = new Set(Object.values(ENCANTERI));
@@ -261,11 +262,16 @@ const modul = {
     const x = typeof d.x === 'number' ? d.x : 0;
     const z = typeof d.z === 'number' ? d.z : 0;
     const teCoord = d.teCoord !== undefined ? !!d.teCoord : (typeof d.x === 'number' && typeof d.z === 'number');
-    const clau = `${d.tipus}:${detall ?? ''}:${d.fase ?? ''}:${x}:${z}`;
+    const clau = TIPUS_GLOBALS.has(d.tipus)
+      ? `${d.tipus}:${detall ?? ''}:${d.fase ?? ''}`
+      : `${d.tipus}:${detall ?? ''}:${d.fase ?? ''}:${x}:${z}`;
     const existent = this.actives.find((a) => a.clau === clau);
     if (existent) {
       existent.fins = (this.temps ?? 0) + (this.durada ?? DURADA_PER_DEFECTE);
       existent.vegades += 1;
+      existent.x = x;
+      existent.z = z;
+      existent.teCoord = teCoord;
       if (d.estat !== undefined) existent.estat = d.estat;
       if (d.oberta !== undefined) existent.oberta = d.oberta;
     } else {

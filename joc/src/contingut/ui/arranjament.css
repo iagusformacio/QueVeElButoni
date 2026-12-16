@@ -266,3 +266,45 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
   #ui .fets-hud #fets-hud-musica { padding: .15rem .35rem; font-size: .9rem; }
   #ui .fets-hud-delta { margin-left: -.2rem; font-size: .72rem; }
 }
+
+/* ==========================================================================
+   Poliment HUD v2 — minimapa lliure a tota alçària d'escriptori, bafarada de
+   la Iaia dins de la finestra i mòbil sense solapaments.
+   ========================================================================== */
+@media (min-width: 901px) {
+  #ui .fets-panell {
+    width: min(980px, calc(100vw - 410px)) !important;
+    max-width: calc(100vw - 410px) !important;
+  }
+  #ui .fets-iaia {
+    right: max(1rem, var(--marge-segur-dret, 0px)) !important;
+    max-width: min(22rem, calc(100vw - 2rem)) !important;
+    box-sizing: border-box;
+  }
+  #ui .fets-iaia-bafarada {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 900px) and (min-width: 621px) {
+  #ui .fets-panell {
+    width: calc(100vw - 380px) !important;
+    min-width: 240px !important;
+  }
+  #ui .fets-iaia {
+    max-width: min(17rem, calc(100vw - 2rem)) !important;
+  }
+}
+
+@media (max-width: 620px) {
+  #ui .fets-minimapa {
+    bottom: max(calc(var(--tactil-alt) + 8px), 112px) !important;
+  }
+  .fets-onada-cares {
+    bottom: max(calc(var(--tactil-alt) + 8px), 112px) !important;
+  }
+  #ui .fets-iaia {
+    bottom: max(calc(var(--tactil-alt) + var(--onada-alt) + 20px), 220px) !important;
+  }
+}

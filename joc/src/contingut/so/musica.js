@@ -112,7 +112,11 @@ const modul = {
     const cerca = typeof location !== 'undefined' ? location.search : '';
     const params = new URLSearchParams(cerca);
     // #8 · La música no arranca fins que la persona toca alguna cosa (navegadors).
-    if (!params.has('jugar') && !params.has('intro')) this._esperarGest();
+    if (!params.has('jugar') && !params.has('intro')) {
+      this._esperarGest();
+    } else {
+      this._enganxarDesbloqueigAudio();
+    }
   },
 
   /** #8 · Les pistes demanades abans del primer gest es guarden i s'arrenquen en ell. */
@@ -123,19 +127,48 @@ const modul = {
     }
     this._esperantGest = true;
     this._pistaPendent = 'menu';
-    const gest = () => {
-      window.removeEventListener('pointerdown', gest, true);
-      window.removeEventListener('keydown', gest, true);
+    const gestos = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    const gest = (ev) => {
+      if (ev?.type === 'keydown' && ev.repeat) return;
+      for (const tipus of gestos) window.removeEventListener(tipus, gest, true);
       this._esperantGest = false;
+      try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+      try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
       this.posar(this._pistaPendent ?? 'menu');
     };
-    window.addEventListener('pointerdown', gest, { capture: true, passive: true });
-    window.addEventListener('keydown', gest, { capture: true, passive: true });
+    for (const tipus of gestos) {
+      window.addEventListener(tipus, gest, { capture: true, passive: true });
+    }
+  },
+
+  /** En ?jugar / ?intro garanteix que el primer gest òbriga WebAudio i active la pista pendent. */
+  _enganxarDesbloqueigAudio() {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    if (this._gestAudioEnganxat) return;
+    this._gestAudioEnganxat = true;
+    const gestos = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    const despertar = (ev) => {
+      if (ev?.type === 'keydown' && ev.repeat) return;
+      try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+      try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
+      if (this.pista && this.motor?.audio) this.posar(this.pista);
+      if (this.motor?.audio && this.motor.audio.state !== 'suspended') {
+        for (const tipus of gestos) window.removeEventListener(tipus, despertar, true);
+        this._gestAudioEnganxat = false;
+      }
+    };
+    for (const tipus of gestos) {
+      window.addEventListener(tipus, despertar, { capture: true, passive: true });
+    }
   },
 
   /** Silencia o torna la música (tecla M), sense perdre el compàs. */
   alternar() {
     this.silenciat = !this.silenciat;
+    if (!this.silenciat) {
+      try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+      try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
+    }
     const s = this.servei;
     if (s?.volum) {
       if (this.silenciat) {
@@ -153,7 +186,20 @@ const modul = {
   posar(nom) {
     const pista = (typeof nom === 'string' && Object.hasOwn(PISTES, nom)) ? nom : null;
     if (this._esperantGest) { this._pistaPendent = pista; return; }
-    if (pista === this.pista) return;
+    if (this.motor?.audio?.state === 'suspended') {
+      try { this.motor.audio.resume?.(); } catch { /* sense àudio */ }
+    }
+    if (pista === this.pista) {
+      if (!pista) return;
+      const pActual = PISTES[pista];
+      const estaSonant = pActual.fitxer
+        ? (!!this.capaFitxer || this._fitxerIntentatToken === this._canvi)
+        : !!this.capa;
+      if (estaSonant || !this.motor?.audio) return;
+      if (pActual.fitxer) this._prepararFitxer(pista, this._canvi);
+      else this._activarSeq(pista);
+      return;
+    }
     this.pista = pista;
     this._canvi += 1;
     const token = this._canvi;

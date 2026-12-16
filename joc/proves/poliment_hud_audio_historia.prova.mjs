@@ -1,0 +1,163 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { nouContext } from './arnes.mjs';
+import alertes from '../src/contingut/ui/alertes.js';
+import musica from '../src/contingut/so/musica.js';
+import menus from '../src/contingut/ui/menus.js';
+import finalUi from '../src/contingut/ui/final.js';
+
+const arrel = new URL('../', import.meta.url);
+const llig = (ruta) => readFileSync(new URL(ruta, arrel), 'utf8');
+
+function crearNode(tag, id = '') {
+  const listeners = {};
+  const classes = new Set();
+  return {
+    tagName: tag.toUpperCase(),
+    id,
+    type: '',
+    className: '',
+    textContent: '',
+    hidden: false,
+    children: [],
+    style: {},
+    dataset: {},
+    attributes: {},
+    classList: {
+      add: (...xs) => xs.forEach((x) => classes.add(x)),
+      remove: (...xs) => xs.forEach((x) => classes.delete(x)),
+      toggle: (x, v) => (v ? classes.add(x) : classes.delete(x)),
+      contains: (x) => classes.has(x),
+    },
+    setAttribute(k, v) { this.attributes[k] = v; },
+    appendChild(n) { this.children.push(n); n.parentNode = this; return n; },
+    replaceChildren(...xs) { this.children = xs; },
+    addEventListener(ev, fn) { (listeners[ev] ??= []).push(fn); },
+    click() { for (const fn of listeners.click ?? []) fn({ target: this }); },
+  };
+}
+
+test('CSS · arranjament.css protegeix minimapa i Iaia a tota alçària d’escriptori', () => {
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment HUD v2/);
+  assert.match(arr, /@media \(min-width: 901px\)\s*\{\s*#ui \.fets-panell\s*\{\s*width:\s*min\(980px,\s*calc\(100vw - 410px\)\)\s*!important;/);
+  assert.match(arr, /#ui \.fets-iaia\s*\{[\s\S]*max-width:\s*min\(22rem,\s*calc\(100vw - 2rem\)\)\s*!important;/);
+});
+
+test('Alertes · sac_ple no es duplica encara que arribe des de coordenades distintes', () => {
+  const ctx = nouContext();
+  const contenidor = crearNode('div', 'fets-alertes');
+  ctx.doc = {
+    getElementById: (id) => (id === 'fets-alertes' ? contenidor : null),
+    createElement: (tag) => crearNode(tag),
+  };
+  const mod = Object.create(alertes);
+  mod.init(ctx);
+
+  mod.rebre({ tipus: 'sac_ple', x: 10, z: 12 });
+  mod.rebre({ tipus: 'sac_ple', x: 14, z: 16 });
+  assert.equal(mod.actives.length, 1);
+  assert.equal(mod.actives[0].vegades, 2);
+  assert.equal(mod.actives[0].x, 14);
+  assert.equal(mod.actives[0].z, 16);
+  assert.equal(contenidor.children.length, 1);
+});
+
+test('Música · primer gest desbloqueja servei.so abans de posar la pista i suporta ?jugar', () => {
+  const antWindow = globalThis.window;
+  const antLocation = globalThis.location;
+  const llistes = {};
+  globalThis.window = {
+    addEventListener(nom, fn) { (llistes[nom] ??= new Set()).add(fn); },
+    removeEventListener(nom, fn) { llistes[nom]?.delete(fn); },
+  };
+  try {
+    globalThis.location = { search: '' };
+    let desbloquejat = 0;
+    const servei = {
+      motor: { audio: { state: 'suspended', resume() {} }, ara: () => 0 },
+      volum() {},
+      desbloquejar() { desbloquejat += 1; },
+    };
+    const ctx = { bus: { on() {} }, serveis: { obtenir: () => servei } };
+    const mod = Object.create(musica);
+    mod.init(ctx);
+    assert.equal(mod._esperantGest, true);
+
+    for (const fn of [...(llistes.pointerdown ?? [])]) fn({});
+    assert.equal(desbloquejat, 1);
+    assert.equal(mod._esperantGest, false);
+    assert.equal(mod.pista, 'menu');
+
+    // Mode ?jugar: no bloqueja _esperantGest, però enganxa desbloqueig al primer gest.
+    for (const k of Object.keys(llistes)) delete llistes[k];
+    globalThis.location = { search: '?jugar' };
+    let audio = null;
+    const serveiJugar = {
+      motor: {
+        get audio() { return audio; },
+        busMusica: {},
+        ara: () => 0,
+      },
+      volum() {},
+      desbloquejar() {
+        audio = { state: 'running', currentTime: 0, createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }) };
+      },
+    };
+    const modJugar = Object.create(musica);
+    modJugar.init({ bus: { on() {} }, serveis: { obtenir: () => serveiJugar } });
+    assert.notEqual(modJugar._esperantGest, true);
+    modJugar.posar('calma');
+    assert.equal(modJugar.pista, 'calma');
+    assert.equal(modJugar.capa, null);
+
+    for (const fn of [...(llistes.click ?? [])]) fn({});
+    assert.ok(audio, 'ha d’haver desbloquejat l’AudioContext en el primer clic');
+    assert.ok(modJugar.capa, 'ha d’activar la pista pendent en desbloquejar');
+  } finally {
+    globalThis.window = antWindow;
+    globalThis.location = antLocation;
+  }
+});
+
+test('Mode Història · _pobleHistoriaSeguent avança de Morella a Peníscola i final.js mostra botó directe', () => {
+  const ctx = nouContext();
+  ctx.dades.campanya = {
+    nivells: [
+      { id: 'morella', nom: 'Morella · el Sexenni', desbloqueja: 'peniscola' },
+      { id: 'peniscola', nom: "Peníscola · l'Ermitana", desbloqueja: 'castello' },
+    ],
+  };
+  ctx.dades.progresCampanya = { guanyats: [] };
+
+  const modMenus = Object.create(menus);
+  modMenus.ctx = ctx;
+  assert.equal(modMenus._pobleHistoriaSeguent()?.id, 'morella');
+
+  ctx.dades.progresCampanya = { guanyats: ['morella'] };
+  assert.equal(modMenus._pobleHistoriaSeguent()?.id, 'peniscola');
+
+  // Pantalla final de Morella: ha de mostrar #fets-final-seguent cap a Peníscola.
+  const pantalla = crearNode('div', 'fets-pantalla');
+  ctx.doc = {
+    getElementById: (id) => (id === 'fets-pantalla' ? pantalla : null),
+    createElement: (t) => crearNode(t),
+  };
+  ctx.dades.nivell = { id: 'morella', perola: { x: 24, z: 24 } };
+  ctx.estat.nivell.id = 'morella';
+  ctx.serveis.registrar('ui', { registrarPantalla: () => {}, mostrar: () => {} });
+
+  finalUi.init(ctx);
+  finalUi.pintar({ resultat: 'victoria', bunyols: 3, estrelles: 3 });
+
+  const buscar = (n, fn) => {
+    const res = [];
+    if (fn(n)) res.push(n);
+    for (const f of n.children ?? []) res.push(...buscar(f, fn));
+    return res;
+  };
+  const botoSeguent = buscar(pantalla, (n) => n.id === 'fets-final-seguent')[0];
+  assert.ok(botoSeguent, 'ha d’aparéixer el botó cap al poble següent');
+  assert.match(botoSeguent.textContent, /Peníscola/);
+});
