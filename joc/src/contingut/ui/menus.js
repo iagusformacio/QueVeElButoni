@@ -643,9 +643,12 @@ const modul = {
       enllac.href = urlMusica;
       enllac.target = '_blank';
       enllac.rel = 'noopener noreferrer';
-      enllac.textContent = t('credits.titol');
+      enllac.textContent = 'IAgus Formació — https://www.youtube.com/@iagusformacio';
       enllac.title = t('credits.musica');
       cos.appendChild(enllac);
+    }
+    if (this.ctx.t?.te?.('credits.contacte')) {
+      this.linia(cos, 'credits.contacte');
     }
     this.linia(cos, 'credits.il·lustracions');
     this.linia(cos, 'credits.fonts');

@@ -161,3 +161,33 @@ test('Mode Història · _pobleHistoriaSeguent avança de Morella a Peníscola i 
   assert.ok(botoSeguent, 'ha d’aparéixer el botó cap al poble següent');
   assert.match(botoSeguent.textContent, /Peníscola/);
 });
+
+test('Crèdits · IAgus Formació, YouTube i contacte apareixen a textos_va.json i a pintarCredits', () => {
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  assert.equal(textos['credits.musica_enllac'], 'https://www.youtube.com/@iagusformacio');
+  assert.match(textos['credits.contacte'] ?? '', /iagusformacio@gmail\.com/);
+  assert.match(textos['credits.impuls'] ?? '', /IAgus Formació/);
+
+  const ctx = nouContext();
+  const cos = crearNode('div', 'cos');
+  ctx.doc = {
+    getElementById: () => null,
+    createElement: (tag) => crearNode(tag),
+  };
+  const mod = Object.create(menus);
+  mod.ctx = ctx;
+  mod.doc = ctx.doc;
+  mod.servei = { mostrar() {}, tancar() {} };
+  mod.pintarCredits(cos, (k, p) => ctx.t(k, p));
+
+  const buscar = (n, fn) => {
+    const res = [];
+    if (fn(n)) res.push(n);
+    for (const f of n.children ?? []) res.push(...buscar(f, fn));
+    return res;
+  };
+  const enllacos = buscar(cos, (n) => n.tagName === 'A');
+  assert.ok(enllacos.some((a) => a.href === 'https://www.youtube.com/@iagusformacio' && /IAgus Formació/.test(a.textContent)));
+  const parafs = buscar(cos, (n) => n.tagName === 'P');
+  assert.ok(parafs.some((p) => /iagusformacio@gmail\.com/.test(p.textContent)));
+});
