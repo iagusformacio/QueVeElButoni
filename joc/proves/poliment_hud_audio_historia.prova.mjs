@@ -460,3 +460,87 @@ test('Director · _fraseMonstre emet EV.MENTORA amb parlant i prioritza la gana'
   assert.deepEqual(emesos[0].parlant, { tipus: 'quarantamaula', nom: 'Quarantamaula' });
   assert.equal(emesos[0].text, 'Tinc un buit que sols pot omplir un bon bunyol.');
 });
+
+test('Precàrrega oficial · main.js precàrrega imatges i àudios principals abans d’obrir el menú', () => {
+  const mainJs = llig('src/main.js');
+  assert.match(mainJs, /const GOS_MS = 35000;/);
+  assert.match(mainJs, /async function precarregarActiusOficials/);
+  assert.match(mainJs, /pant_menu_fons_a\.webp/);
+  assert.match(mainJs, /retrat_quarantamaula\.webp/);
+  assert.match(mainJs, /butoni_calma_instrumental\.mp3/);
+  assert.match(mainJs, /await precarregarActiusOficials\(/);
+});
+
+test('Menú principal · botó «Escoltar el tema del Butoni» reprodueix i atura el tema sencer', async () => {
+  const { PISTES, urlAudioMusica } = await import('../src/contingut/so/musica.js');
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  assert.ok(textos['menu.tema_butoni']);
+  assert.ok(textos['menu.tema_butoni.aturar']);
+
+  // Comprovació de musica.js: reproduirTemaSencer / aturarTema / onFi
+  const fonsCreats = [];
+  const audio = {
+    state: 'running',
+    currentTime: 0,
+    resume() {},
+    decodeAudioData: async () => ({}),
+    createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} }, connect() {}, disconnect() {} }),
+    createBufferSource: () => {
+      const f = { buffer: null, loop: false, connect() {}, disconnect() {}, start() {}, stop() {}, onended: null };
+      fonsCreats.push(f);
+      return f;
+    },
+  };
+  const modMusica = Object.create(musica);
+  modMusica.init({ bus: { on() {} }, log() {}, serveis: { obtenir: () => ({ motor: { audio, busMusica: {}, ara: () => 0 }, volum() {}, desbloquejar() {} }) } });
+  modMusica._buffers = new Map(PISTES.intro_joc.llista.map((f, i) => [urlAudioMusica(f), { id: i }]));
+
+  let acabat = 0;
+  modMusica.reproduirTemaSencer(() => { acabat++; });
+  assert.equal(modMusica.pista, 'intro_joc');
+  assert.equal(modMusica.temaActiu(), true);
+  modMusica.posar('menu');
+  assert.equal(acabat, 1, 'canviar de pista ha de disparar el retorn onFi del botó');
+  assert.equal(modMusica.temaActiu(), false);
+
+  // Comprovació de menus.js: botó #fets-menu-tema
+  const ctx = nouContext();
+  ctx.t = (k) => textos[k] ?? k;
+  let soActiu = false;
+  let cridesPlay = 0;
+  let cridesStop = 0;
+  let cbGuardada = null;
+  const serveiSo = {
+    desbloquejar() {},
+    temaActiu: () => soActiu,
+    reproduirTemaSencer: (cb) => { cridesPlay++; soActiu = true; cbGuardada = cb; return true; },
+    aturarTema: () => { cridesStop++; soActiu = false; },
+  };
+  ctx.serveis.registrar('so', serveiSo);
+  const cap = crearNode('div');
+  const ac = crearNode('div');
+  const modMenus = Object.create(menus);
+  modMenus.ctx = ctx;
+  modMenus.doc = { getElementById: () => bTema, createElement: (tag) => crearNode(tag) };
+  modMenus.servei = { mostrar() {}, tancar() {} };
+  modMenus._estatImatges = new Map();
+  modMenus._pintarMenuBlocs(cap, ac, (k) => ctx.t(k));
+
+  const buscar = (n, fn) => {
+    const res = [];
+    if (fn(n)) res.push(n);
+    for (const f of n.children ?? []) res.push(...buscar(f, fn));
+    return res;
+  };
+  const bTema = buscar(ac, (n) => n.id === 'fets-menu-tema')[0];
+  assert.ok(bTema, 'el botó del tema ha d’aparéixer al menú principal');
+  assert.equal(bTema.textContent, textos['menu.tema_butoni']);
+  bTema.click();
+  assert.equal(cridesPlay, 1);
+  assert.equal(bTema.textContent, textos['menu.tema_butoni.aturar']);
+  bTema.click();
+  assert.equal(cridesStop, 1);
+  assert.equal(bTema.textContent, textos['menu.tema_butoni']);
+  cbGuardada?.();
+  assert.equal(bTema.textContent, textos['menu.tema_butoni']);
+});

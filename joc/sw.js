@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v18-20261217-frases-monstres';
+const VERSIO = 'butoni-v19-20261217-oficial-tema';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 

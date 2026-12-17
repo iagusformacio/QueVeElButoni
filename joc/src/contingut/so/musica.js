@@ -172,10 +172,14 @@ const modul = {
     this.pasDuracio = 0.2;
     this.silenciat = false;
     this._volumMusica = null;
+    this._onFiTema = null;
     Object.assign(this.servei, {
       musica: (pista) => this.posar(pista),
       alternarMusica: () => this.alternar(),
       musicaSilenciada: () => this.silenciat,
+      reproduirTemaSencer: (onFi) => this.reproduirTemaSencer(onFi),
+      aturarTema: () => this.aturarTema(),
+      temaActiu: () => this.temaActiu(),
     });
     ctx.bus.on(EV.MUSICA, (dades) => this.posar(dades?.pista));
 
@@ -254,9 +258,39 @@ const modul = {
     return this.silenciat;
   },
 
+  /** Indica si el tema vocal complet del Butoni està sonant ara mateix. */
+  temaActiu() {
+    return this.pista === 'intro_joc' && !this.silenciat
+      && (!!this.capaFitxer || this._fitxerIntentatToken === this._canvi);
+  },
+
+  /** Reproduïx la cançó completa (4 parts) des del menú principal. */
+  reproduirTemaSencer(onFi = null) {
+    this._esperantGest = false;
+    this._pistaPendent = null;
+    try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+    try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
+    if (this.silenciat) this.alternar();
+    this._onFiTema = typeof onFi === 'function' ? onFi : null;
+    this.pista = null;
+    this.posar('intro_joc');
+    return true;
+  },
+
+  /** Atura el tema complet del Butoni i neteja la crida de retorn. */
+  aturarTema() {
+    this._onFiTema = null;
+    this.posar(null);
+  },
+
   /** Canvia de pista; null/undefined o un nom desconegut fon cap a silenci. */
   posar(nom) {
     const pista = (typeof nom === 'string' && Object.hasOwn(PISTES, nom)) ? nom : null;
+    if (pista !== 'intro_joc' && this._onFiTema) {
+      const cb = this._onFiTema;
+      this._onFiTema = null;
+      try { cb(); } catch { /* sense listener */ }
+    }
     if (this._esperantGest) { this._pistaPendent = pista; return; }
     if (this.motor?.audio?.state === 'suspended') {
       try { this.motor.audio.resume?.(); } catch { /* sense àudio */ }
@@ -429,6 +463,10 @@ const modul = {
             this._reproduirFitxer(nom, segBuf, token, seguentIdx, 0.12);
           }
         }).catch(() => {});
+      } else if (!veu.fosa && seguentIdx < 0 && nom === 'intro_joc' && token === this._canvi && this._onFiTema) {
+        const cb = this._onFiTema;
+        this._onFiTema = null;
+        try { cb(); } catch { /* sense listener */ }
       }
     };
     try { font.start(inici); }

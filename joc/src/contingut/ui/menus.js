@@ -154,6 +154,7 @@ const modul = {
   _musicaDelMenu() {
     const { ctx } = this;
     if (!ctx) return;
+    if (this.so()?.temaActiu?.()) return;
     // La pantalla oberta és l'autoritat (no la fase): des de «pausa → eixir» es torna
     // al menú sense que la fase deixe de ser `joc`, i aleshores també ha de sonar.
     const pantalla = this.servei?._pantalla ?? 'menu';
@@ -508,10 +509,15 @@ const modul = {
           const caixa = this.doc.createElement('div');
           caixa.className = 'carregant-caixa';
           const anell = this.doc.createElement('div');
-          anell.className = 'carregant-escut';
-          const rot = this.doc.createElement('div');
-          rot.className = 'carregant-anell';
+          anell.className = 'carregant-anell';
           anell.appendChild(rot);
+          const ic = this.doc.createElement('img');
+          ic.src = './recursos/icones/pwa_icona_192.png';
+          ic.alt = '';
+          ic.className = 'carregant-icona';
+          ic.width = 84;
+          ic.height = 84;
+          anell.appendChild(ic);
           const titol = this.doc.createElement('p');
           titol.className = 'carregant-sub';
           titol.textContent = `Obrint ${pobleSeguent.nom || 'el poble'}…`;
@@ -573,6 +579,7 @@ const modul = {
       }
     }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
+    this._afegirBotoTemaButoni(g, t);
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);
     this.boto(g, 'menu.ajuda', () => this.servei.mostrar('ajuda'), true);
@@ -581,6 +588,40 @@ const modul = {
   },
 
   /** Torna el primer poble pendent del Mode Història (o el primer de la campanya). */
+  _afegirBotoTemaButoni(contenidor, t) {
+    const etiqueta = (clau, reserva) => {
+      const val = t(clau);
+      return !val || val === clau ? reserva : val;
+    };
+    const txtPlay = etiqueta('menu.tema_butoni', '🎵 Escoltar el tema del Butoni');
+    const txtStop = etiqueta('menu.tema_butoni.aturar', '⏹ Aturar el tema del Butoni');
+    const bTema = this.doc.createElement('button');
+    bTema.type = 'button';
+    bTema.id = 'fets-menu-tema';
+    bTema.className = 'secundari';
+    const actiuInicial = !!this.so()?.temaActiu?.();
+    bTema.textContent = actiuInicial ? txtStop : txtPlay;
+    if (actiuInicial) bTema.classList?.add?.('actiu');
+    bTema.addEventListener('click', () => {
+      const s = this.so();
+      if (s?.temaActiu?.()) {
+        s.aturarTema?.();
+        bTema.textContent = txtPlay;
+        bTema.classList?.remove?.('actiu');
+        return;
+      }
+      bTema.textContent = txtStop;
+      bTema.classList?.add?.('actiu');
+      s?.reproduirTemaSencer?.(() => {
+        const node = this.doc?.getElementById?.('fets-menu-tema') ?? bTema;
+        node.textContent = txtPlay;
+        node.classList?.remove?.('actiu');
+      });
+    });
+    contenidor.appendChild(bTema);
+    return bTema;
+  },
+
   _pobleHistoriaSeguent() {
     const nivells = this.ctx?.dades?.campanya?.nivells;
     if (!Array.isArray(nivells) || !nivells.length) return null;

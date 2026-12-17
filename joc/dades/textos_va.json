@@ -995,5 +995,7 @@
   "monstre.frase.drac_patriarca": [
     "Quatre segles penjat al Patriarca sense esmorzar… passeu un bunyol!",
     "Quan desperte el meu baf calentet, no queda xicalla ni a la plaça."
-  ]
+  ],
+  "menu.tema_butoni": "🎵 Escoltar el tema del Butoni",
+  "menu.tema_butoni.aturar": "⏹ Aturar el tema del Butoni"
 }

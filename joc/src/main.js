@@ -111,12 +111,61 @@ function ensenyarError(err, { greu = false } = {}) {
  * que no acaba d'inicialitzar-se). Sense açò la persona es queda mirant un text
  * per sempre i no sap si esperar o tancar.
  */
-const GOS_MS = 20000;
+const GOS_MS = 35000;
 let gos = setTimeout(() => {
   if (document.getElementById('carregant')) {
-    ensenyarError(new Error('temps d’arrancada esgotat (20 s)'), { greu: true });
+    ensenyarError(new Error('temps d’arrancada esgotat (35 s)'), { greu: true });
   }
 }, GOS_MS);
+
+/** Actius essencials que es descarreguen abans de mostrar el menú oficial. */
+const ACTIUS_OFICIALS_IMATGES = [
+  './recursos/pantalles/pant_menu_fons_a.webp',
+  './recursos/pantalles/pant_logo_butoni.webp',
+  './recursos/pantalles/pant_titol.webp',
+  './recursos/iaia/iaia_normal.webp',
+  './recursos/retrats/retrat_butoni.webp',
+  './recursos/retrats/retrat_bubota.webp',
+  './recursos/retrats/retrat_quarantamaula.webp',
+];
+const ACTIUS_OFICIALS_AUDIO = [
+  './recursos/so/musica/butoni_01_intro_joc.mp3',
+  './recursos/so/musica/butoni_04_menu.mp3',
+  './recursos/so/musica/butoni_calma_instrumental.mp3',
+];
+
+/** Precàrrega oficial d'imatges i àudios principals (amb temps màxim de seguretat). */
+async function precarregarActiusOficials(onProgres, timeoutMs = 7000) {
+  const total = ACTIUS_OFICIALS_IMATGES.length + ACTIUS_OFICIALS_AUDIO.length;
+  let fets = 0;
+  const marcarFet = () => {
+    fets++;
+    try { onProgres?.(fets, total); } catch { /* sense listener */ }
+  };
+
+  const tasquesImatge = ACTIUS_OFICIALS_IMATGES.map((url) => new Promise((resol) => {
+    if (typeof Image !== 'function') { marcarFet(); resol(); return; }
+    const img = new Image();
+    const acabar = () => { marcarFet(); resol(); };
+    img.onload = () => {
+      if (typeof img.decode === 'function') img.decode().then(acabar, acabar);
+      else acabar();
+    };
+    img.onerror = acabar;
+    img.src = url;
+  }));
+
+  const tasquesAudio = ACTIUS_OFICIALS_AUDIO.map((url) => (async () => {
+    if (typeof fetch !== 'function') return;
+    try {
+      const r = await fetch(url, { cache: 'force-cache' });
+      if (r.ok) await r.arrayBuffer().catch(() => {});
+    } catch { /* degradació silenciosa */ }
+  })().finally(marcarFet));
+
+  const limit = new Promise((resol) => setTimeout(resol, timeoutMs));
+  await Promise.race([Promise.allSettled([...tasquesImatge, ...tasquesAudio]), limit]);
+}
 
 function actualitzarCarrega(pct, text) {
   const caixa = document.getElementById('carregant');
@@ -193,9 +242,18 @@ async function arrencar() {
   ctx.bucle = bucle;
   bucle.iniciar();
 
+  if (!config.prova) {
+    actualitzarCarrega(93, 'Carregant imatges i música del cau…');
+    await precarregarActiusOficials((fets, total) => {
+      const pct = 93 + Math.round((fets / Math.max(1, total)) * 6);
+      actualitzarCarrega(pct, `Carregant imatges i música del cau… (${fets}/${total})`);
+    });
+  }
+
   clearTimeout(gos);
   gos = null;
-  actualitzarCarrega(100, 'A punt! Bona nit de Tots Sants…');
+  actualitzarCarrega(100, 'Tot a punt! Bona nit de Tots Sants…');
+  await cedirPintat();
   const caixa = document.getElementById('carregant');
   if (caixa) {
     caixa.classList.add('eixint');
