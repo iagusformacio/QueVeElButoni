@@ -23,9 +23,9 @@ import { PilaInstancies } from './instancies.js';
 
 const MAX_OMBRES = 200;
 const COLOR_OMBRA = 0x0a0710;
-const OPACITAT = 0.42;
+const OPACITAT = 0.74;
 /** Radi de l'ombra respecte del radi del model. */
-const ESCALA_RADI = 2.1;
+const ESCALA_RADI = 3.9;
 
 const CATEGORIES = new Set([CATEGORIA.MONSTRE, CATEGORIA.HEROI, CATEGORIA.ITEM]);
 
@@ -57,6 +57,16 @@ export function crearOmbres(ctx, { escenaCtl, obtenirVisual }) {
     fog: true,
   });
   material.name = 'mat_ombra';
+  // Penombra el·líptica sense una textura ni una passada per criatura.
+  material.onBeforeCompile = (programa) => {
+    const coordenada = 'varying vec2 vPetjada;\n';
+    programa.vertexShader = coordenada + programa.vertexShader.replace('#include <uv_vertex>', `
+      #include <uv_vertex>
+      vPetjada = (uv - 0.5) * vec2(2.0, 2.45);`);
+    programa.fragmentShader = coordenada + programa.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      diffuseColor.a *= (1.0 - smoothstep(0.04, 1.0, dot(vPetjada, vPetjada))) * vColor.r;`);
+  };
 
   const pila = new PilaInstancies({
     geometria,
@@ -145,7 +155,9 @@ export function crearOmbres(ctx, { escenaCtl, obtenirVisual }) {
       // deixen l'ombra enlaire: sempre al sòl).
       const y = 0.022;
 
-      if (Math.abs(p.x - taca.x) < 1e-3 && Math.abs(p.z - taca.z) < 1e-3 && Math.abs(radiFinal - taca.radi) < 1e-3) {
+      const altura = Math.max(0, p.y);
+      const intensitat = Math.max(0.35, 1 - altura * 0.35);
+      if (Math.abs(intensitat - taca.intensitat) <= 0.02 && Math.abs(p.x - taca.x) < 1e-3 && Math.abs(p.z - taca.z) < 1e-3 && Math.abs(radiFinal - taca.radi) < 1e-3) {
         continue; // quieta: no es toca res
       }
       taca.x = p.x;
@@ -154,8 +166,6 @@ export function crearOmbres(ctx, { escenaCtl, obtenirVisual }) {
       pila.posar(taca.slot, p.x, y, p.z, radiFinal);
 
       // Més fosc com més a prop del sòl (una criatura que vola fa una taca fluixa).
-      const altura = Math.max(0, p.y);
-      const intensitat = Math.max(0.35, 1 - altura * 0.35);
       if (Math.abs(intensitat - taca.intensitat) > 0.02) {
         taca.intensitat = intensitat;
         _color.setScalar(intensitat);

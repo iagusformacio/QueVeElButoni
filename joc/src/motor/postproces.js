@@ -229,17 +229,15 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
         const ample = Math.max(1, Math.round((escenaCtl.amplada || 640) * (escenaCtl.escala || 1)));
         const alt = Math.max(1, Math.round((escenaCtl.alcada || 360) * (escenaCtl.escala || 1)));
 
-        // V-01b · MSAA al render target del compositor (4 mostres): les arestes
-        // de les caselles i dels mobles queden netes encara que el renderer no
-        // tinga `antialias` (que sí que té, però el compositor dibuixa a banda).
         let desti = null;
         try {
-          desti = new THREE.WebGLRenderTarget(ample, alt, {
-            type: THREE.HalfFloatType,
-            samples: 4,
-            depthBuffer: true,
-            stencilBuffer: false,
-          });
+          desti = new THREE.WebGLRenderTarget(
+            ample,
+            alt,
+            ctx.config?.gtao === true
+              ? { type: THREE.HalfFloatType, samples: 4, depthBuffer: true, stencilBuffer: false }
+              : { depthBuffer: true, stencilBuffer: false },
+          );
         } catch {
           desti = null;
         }
@@ -248,29 +246,65 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
         composer.setSize(ample, alt);
         composer.addPass(new RenderPass(escena, camera));
 
-        // V-01b · oclusió ambiental (GTAO de Three r170). Si l'addon no hi és o
-        // el maquinari no el pot, la cadena seguix sense ell: mai peta.
-        try {
-          const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');
-          gtao = new GTAOPass(escena, camera, ample, alt);
-          gtao.output = GTAOPass.OUTPUT.Default;
-          gtao.blendIntensity = 0.85;
-          gtao.updateGtaoMaterial({
-            radius: 0.6,
-            distanceExponent: 1.6,
-            thickness: 1.2,
-            scale: 1.0,
-            samples: 16,
-            distanceFallOff: 1.0,
-            screenSpaceRadius: false,
-          });
-          composer.addPass(gtao);
-        } catch (err) {
-          gtao = null;
-          if (typeof ctx.log === 'function') ctx.log('motor', `GTAO no disponible (${err?.message ?? err})`);
+        // GTAO (oclusió ambiental) és opt-in (?gtao=1) pel seu alt cost de GPU en 18 passades.
+        if (ctx.config?.gtao === true) {
+          try {
+            const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');
+            // El material de normals ignora l'alfa dels plans de fum. Si entren al
+            // mapa de profunditat, projecten rectangles foscos damunt de la Perola.
+            class OclusioCau extends GTAOPass {
+              ocults = [];
+
+              overrideVisibility() {
+                escena.traverseVisible((obj) => {
+                  if (obj.isPoints || obj.isLine || obj.isSprite ||
+                      (obj.material?.transparent && !obj.material.depthWrite)) {
+                    this.ocults.push(obj);
+                    obj.visible = false;
+                  }
+                });
+              }
+
+              restoreVisibility() {
+                for (const obj of this.ocults) obj.visible = true;
+                this.ocults.length = 0;
+              }
+
+              renderOverride(...args) {
+                const anterior = escena.overrideMaterial;
+                try {
+                  super.renderOverride(...args);
+                } finally {
+                  escena.overrideMaterial = anterior;
+                  this.restoreVisibility();
+                }
+              }
+            }
+            gtao = new OclusioCau(escena, camera, ample, alt);
+            gtao.output = GTAOPass.OUTPUT.Default;
+            gtao.blendIntensity = 0.85;
+            gtao.updateGtaoMaterial({
+              radius: 0.6,
+              distanceExponent: 1.6,
+              thickness: 1.2,
+              scale: 1.0,
+              samples: 16,
+              distanceFallOff: 1.0,
+              screenSpaceRadius: false,
+            });
+            composer.addPass(gtao);
+          } catch (err) {
+            gtao = null;
+            if (typeof ctx.log === 'function') ctx.log('motor', `GTAO no disponible (${err?.message ?? err})`);
+          }
         }
 
-        bloom = new UnrealBloomPass(new THREE.Vector2(ample, alt), BLOOM.forca, BLOOM.radi, BLOOM.llindar);
+        bloom = new UnrealBloomPass(
+          new THREE.Vector2(Math.max(1, Math.round(ample / 2)), Math.max(1, Math.round(alt / 2))),
+          BLOOM.forca,
+          BLOOM.radi,
+          BLOOM.llindar,
+        );
         composer.addPass(bloom);
 
         tramat = new ShaderPass(SHADER_RETOC);
@@ -285,11 +319,7 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
           ctx.log('motor', `postprocessament muntat (MSAA + ${gtao ? 'GTAO + ' : ''}bloom suau + vinyeta + to morat/càlid)`);
         }
       } catch (err) {
-        muntat = false;
-        composer = null;
-        bloom = null;
-        tramat = null;
-        gtao = null;
+        destruir();
         if (!avisat && typeof ctx.log === 'function') {
           avisat = true;
           ctx.log('motor', `postprocessament no disponible (${err?.message ?? err}); es dibuixa directe`);
@@ -309,10 +339,9 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
     const alt = Math.max(1, Math.round((escenaCtl.alcada || 360) * (escenaCtl.escala || 1)));
     sincronitzarUniforms(ample, alt);
     if (ample === midaAnterior.x && alt === midaAnterior.y) return;
-    midaAnterior = { x: ample, y: alt };
+    // El compositor ja redimensiona totes les passades, incloses GTAO i floració.
     composer.setSize(ample, alt);
-    bloom?.setSize?.(ample, alt);
-    gtao?.setSize?.(ample, alt);
+    midaAnterior = { x: ample, y: alt };
   }
 
   function esQualitatBaixa() {
@@ -327,7 +356,6 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
    */
   function render(dt) {
     if (!muntat || !volgut || esQualitatBaixa()) return false;
-    ajustarMida();
     const info = renderer?.info ?? null;
     const autoPrev = info ? info.autoReset : undefined;
     if (info) {
@@ -335,7 +363,14 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
       info.reset?.();
     }
     try {
+      ajustarMida();
       composer.render(Math.min(0.1, Math.max(0, dt || 0.016)));
+    } catch (error) {
+      // Si falla la reserva de memòria, el motor dibuixa directament este fotograma.
+      volgut = false;
+      renderer.setRenderTarget(null);
+      ctx.log?.('motor', `Postprocessament desactivat: ${error.message}`);
+      return false;
     } finally {
       if (info && autoPrev !== undefined) info.autoReset = autoPrev;
     }
@@ -399,10 +434,9 @@ export function crearPostproces(ctx, { escenaCtl, cameraCtl }) {
 
   /** Allibera els buffers. */
   function destruir() {
+    // El compositor allibera els seus dos buffers. Cada passada té recursos propis.
+    for (const passada of composer?.passes ?? []) passada.dispose?.();
     composer?.dispose?.();
-    bloom?.dispose?.();
-    tramat?.dispose?.();
-    gtao?.dispose?.();
     gtao = null;
     composer = null;
     bloom = null;

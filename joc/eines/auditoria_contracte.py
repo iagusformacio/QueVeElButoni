@@ -200,7 +200,13 @@ def main() -> int:
     musica_code = codis.get("contingut/so/musica.js", "")
     receptes = set(re.findall(r"^\s{2}([a-z][a-z0-9_]*)\s*:", efectes_code, re.M))
     receptes |= set(re.findall(r"^\s{2}([a-z][a-z0-9_]*)\s*:\s*\{", efectes_code, re.M))
-    noms_pistes = set(re.findall(r"^\s{2}([a-z][a-z0-9_]*)\s*:\s*\{", musica_code, re.M))
+    pistes_m = re.search(
+        r"\bconst\s+PISTES\s*=\s*Object\.freeze\s*\(\s*\{(.*?)\n\}\s*\)\s*;",
+        musica_code,
+        re.S,
+    )
+    pistes_bloc = pistes_m.group(1) if pistes_m else musica_code
+    noms_pistes = set(re.findall(r"^\s{2}([a-z][a-z0-9_]*)\s*:", pistes_bloc, re.M))
     sons_sense_recepta = sorted(sons - receptes)
     pistes_sense_impl = sorted(pistes - noms_pistes)
 

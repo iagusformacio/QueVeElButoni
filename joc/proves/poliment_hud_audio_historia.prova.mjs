@@ -1,0 +1,340 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { nouContext } from './arnes.mjs';
+import alertes from '../src/contingut/ui/alertes.js';
+import musica from '../src/contingut/so/musica.js';
+import { register } from 'node:module';
+import { EV } from '../src/nucli/contracte.js';
+import contingut from '../src/contingut/index.js';
+import menus from '../src/contingut/ui/menus.js';
+import finalUi from '../src/contingut/ui/final.js';
+
+register('./_resol_three.mjs', import.meta.url);
+const { crearMoble, alliberarMobles } = await import('../src/art/mobles/index.js');
+
+const arrel = new URL('../', import.meta.url);
+const llig = (ruta) => readFileSync(new URL(ruta, arrel), 'utf8');
+
+function crearNode(tag, id = '') {
+  const listeners = {};
+  const classes = new Set();
+  return {
+    tagName: tag.toUpperCase(),
+    id,
+    type: '',
+    className: '',
+    textContent: '',
+    hidden: false,
+    children: [],
+    style: {},
+    dataset: {},
+    attributes: {},
+    classList: {
+      add: (...xs) => xs.forEach((x) => classes.add(x)),
+      remove: (...xs) => xs.forEach((x) => classes.delete(x)),
+      toggle: (x, v) => (v ? classes.add(x) : classes.delete(x)),
+      contains: (x) => classes.has(x),
+    },
+    setAttribute(k, v) { this.attributes[k] = v; },
+    appendChild(n) { this.children.push(n); n.parentNode = this; return n; },
+    replaceChildren(...xs) { this.children = xs; },
+    addEventListener(ev, fn) { (listeners[ev] ??= []).push(fn); },
+    click() { for (const fn of listeners.click ?? []) fn({ target: this }); },
+  };
+}
+
+test('CSS · arranjament.css protegeix minimapa i Iaia a tota alçària d’escriptori', () => {
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment HUD v2/);
+  assert.match(arr, /@media \(min-width: 901px\)\s*\{\s*#ui \.fets-panell\s*\{\s*width:\s*min\(980px,\s*calc\(100vw - 410px\)\)\s*!important;/);
+  assert.match(arr, /#ui \.fets-iaia\s*\{[\s\S]*max-width:\s*min\(22rem,\s*calc\(100vw - 2rem\)\)\s*!important;/);
+});
+
+test('Alertes · sac_ple no es duplica encara que arribe des de coordenades distintes', () => {
+  const ctx = nouContext();
+  const contenidor = crearNode('div', 'fets-alertes');
+  ctx.doc = {
+    getElementById: (id) => (id === 'fets-alertes' ? contenidor : null),
+    createElement: (tag) => crearNode(tag),
+  };
+  const mod = Object.create(alertes);
+  mod.init(ctx);
+
+  mod.rebre({ tipus: 'sac_ple', x: 10, z: 12 });
+  mod.rebre({ tipus: 'sac_ple', x: 14, z: 16 });
+  assert.equal(mod.actives.length, 1);
+  assert.equal(mod.actives[0].vegades, 2);
+  assert.equal(mod.actives[0].x, 14);
+  assert.equal(mod.actives[0].z, 16);
+  assert.equal(contenidor.children.length, 1);
+});
+
+test('Música · primer gest desbloqueja servei.so abans de posar la pista i suporta ?jugar', () => {
+  const antWindow = globalThis.window;
+  const antLocation = globalThis.location;
+  const llistes = {};
+  globalThis.window = {
+    addEventListener(nom, fn) { (llistes[nom] ??= new Set()).add(fn); },
+    removeEventListener(nom, fn) { llistes[nom]?.delete(fn); },
+  };
+  try {
+    globalThis.location = { search: '' };
+    let desbloquejat = 0;
+    const servei = {
+      motor: { audio: { state: 'suspended', resume() {} }, ara: () => 0 },
+      volum() {},
+      desbloquejar() { desbloquejat += 1; },
+    };
+    const ctx = { bus: { on() {} }, serveis: { obtenir: () => servei } };
+    const mod = Object.create(musica);
+    mod.init(ctx);
+    assert.equal(mod._esperantGest, true);
+
+    for (const fn of [...(llistes.pointerdown ?? [])]) fn({});
+    assert.equal(desbloquejat, 1);
+    assert.equal(mod._esperantGest, false);
+    assert.equal(mod.pista, 'menu');
+
+    // Mode ?jugar: no bloqueja _esperantGest, però enganxa desbloqueig al primer gest.
+    for (const k of Object.keys(llistes)) delete llistes[k];
+    globalThis.location = { search: '?jugar' };
+    let audio = null;
+    const serveiJugar = {
+      motor: {
+        get audio() { return audio; },
+        busMusica: {},
+        ara: () => 0,
+      },
+      volum() {},
+      desbloquejar() {
+        audio = { state: 'running', currentTime: 0, createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }) };
+      },
+    };
+    const modJugar = Object.create(musica);
+    modJugar.init({ bus: { on() {} }, serveis: { obtenir: () => serveiJugar } });
+    assert.notEqual(modJugar._esperantGest, true);
+    modJugar.posar('calma');
+    assert.equal(modJugar.pista, 'calma');
+    assert.equal(modJugar.capa, null);
+
+    for (const fn of [...(llistes.click ?? [])]) fn({});
+    assert.ok(audio, 'ha d’haver desbloquejat l’AudioContext en el primer clic');
+    assert.ok(modJugar.capa, 'ha d’activar la pista pendent en desbloquejar');
+  } finally {
+    globalThis.window = antWindow;
+    globalThis.location = antLocation;
+  }
+});
+
+test('Mode Història · _pobleHistoriaSeguent avança de Morella a Peníscola i final.js mostra botó directe', () => {
+  const ctx = nouContext();
+  ctx.dades.campanya = {
+    nivells: [
+      { id: 'morella', nom: 'Morella · el Sexenni', desbloqueja: 'peniscola' },
+      { id: 'peniscola', nom: "Peníscola · l'Ermitana", desbloqueja: 'castello' },
+    ],
+  };
+  ctx.dades.progresCampanya = { guanyats: [] };
+
+  const modMenus = Object.create(menus);
+  modMenus.ctx = ctx;
+  assert.equal(modMenus._pobleHistoriaSeguent()?.id, 'morella');
+
+  ctx.dades.progresCampanya = { guanyats: ['morella'] };
+  assert.equal(modMenus._pobleHistoriaSeguent()?.id, 'peniscola');
+
+  // Pantalla final de Morella: ha de mostrar #fets-final-seguent cap a Peníscola.
+  const pantalla = crearNode('div', 'fets-pantalla');
+  ctx.doc = {
+    getElementById: (id) => (id === 'fets-pantalla' ? pantalla : null),
+    createElement: (t) => crearNode(t),
+  };
+  ctx.dades.nivell = { id: 'morella', perola: { x: 24, z: 24 } };
+  ctx.estat.nivell.id = 'morella';
+  ctx.serveis.registrar('ui', { registrarPantalla: () => {}, mostrar: () => {} });
+
+  finalUi.init(ctx);
+  finalUi.pintar({ resultat: 'victoria', bunyols: 3, estrelles: 3 });
+
+  const buscar = (n, fn) => {
+    const res = [];
+    if (fn(n)) res.push(n);
+    for (const f of n.children ?? []) res.push(...buscar(f, fn));
+    return res;
+  };
+  const botoSeguent = buscar(pantalla, (n) => n.id === 'fets-final-seguent')[0];
+  assert.ok(botoSeguent, 'ha d’aparéixer el botó cap al poble següent');
+  assert.match(botoSeguent.textContent, /Peníscola/);
+});
+
+test('Crèdits · IAgus Formació, YouTube i contacte apareixen a textos_va.json i a pintarCredits', () => {
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  assert.equal(textos['credits.musica_enllac'], 'https://www.youtube.com/@iagusformacio');
+  assert.match(textos['credits.contacte'] ?? '', /iagusformacio@gmail\.com/);
+  assert.match(textos['credits.impuls'] ?? '', /IAgus Formació/);
+
+  const ctx = nouContext();
+  const cos = crearNode('div', 'cos');
+  ctx.doc = {
+    getElementById: () => null,
+    createElement: (tag) => crearNode(tag),
+  };
+  const mod = Object.create(menus);
+  mod.ctx = ctx;
+  mod.doc = ctx.doc;
+  mod.servei = { mostrar() {}, tancar() {} };
+  mod.pintarCredits(cos, (k, p) => ctx.t(k, p));
+
+  const buscar = (n, fn) => {
+    const res = [];
+    if (fn(n)) res.push(n);
+    for (const f of n.children ?? []) res.push(...buscar(f, fn));
+    return res;
+  };
+  const enllacos = buscar(cos, (n) => n.tagName === 'A');
+  assert.ok(enllacos.some((a) => a.href === 'https://www.youtube.com/@iagusformacio' && /IAgus Formació/.test(a.textContent)));
+  const parafs = buscar(cos, (n) => n.tagName === 'P');
+  assert.ok(parafs.some((p) => /iagusformacio@gmail\.com/.test(p.textContent)));
+});
+
+test('Analítica · index.html inclou GoatCounter i contingut/index.js registra partides sense trencar en offline', () => {
+  const html = llig('index.html');
+  assert.match(html, /data-goatcounter="https:\/\/butoni\.goatcounter\.com\/count"/);
+  assert.match(html, /https:\/\/gc\.zgo\.at\/count\.js/);
+  assert.match(html, /pwa\/installada/);
+
+  const antWindow = globalThis.window;
+  const enviats = [];
+  globalThis.window = { goatcounter: { count: (d) => enviats.push(d) } };
+  try {
+    const ctx = nouContext();
+    ctx.config.prova = false;
+    ctx.dades.nivell = { id: 'morella' };
+    ctx.estat.nivell.id = 'morella';
+    const baseMod = Object.create(contingut[0]);
+    baseMod.ctx = ctx;
+    baseMod._desubscriure = [];
+    baseMod.servei = { _pantalla: 'menu', _pantalles: new Map(), mostrar() {}, bestiari() {}, tancar() {}, pestanya() {} };
+    baseMod.el = {};
+    baseMod._escoltar(ctx);
+
+    ctx.bus.emit(EV.JOC_INICI, {});
+    ctx.bus.emit(EV.JOC_FI, { resultat: 'victoria' });
+    assert.deepEqual(
+      enviats.map((e) => [e.path, e.event]),
+      [['partida/inici/morella', true], ['partida/victoria/morella', true]],
+    );
+
+    // Sense GoatCounter (offline / bloquejat): no ha de llançar mai.
+    delete globalThis.window.goatcounter;
+    ctx.bus.emit(EV.JOC_FI, { resultat: 'derrota' });
+  } finally {
+    globalThis.window = antWindow;
+  }
+});
+
+test('Mobles 3D · tots els mobles de sales tenen base a terra, triangles vàlids i zero NaNs', () => {
+  const nomSales = [
+    'jac_palla',
+    'forn_bunyols',
+    'sac_jute',
+    'barra_bar',
+    'paret_trinquet',
+    'prestatgeria',
+    'banc_taller',
+    'cadira_raco',
+  ];
+  try {
+    for (const nom of nomSales) {
+      const malla = crearMoble(nom);
+      const geom = malla.geometry;
+      geom.computeBoundingBox();
+      const bb = geom.boundingBox;
+      const pos = geom.attributes.position.array;
+      for (let i = 0; i < pos.length; i++) {
+        assert.ok(Number.isFinite(pos[i]), `${nom}: vèrtex no finit`);
+      }
+      assert.ok(Math.abs(bb.min.y) <= 0.02, `${nom}: min.y=${bb.min.y} ha d'estar arran de terra`);
+      const alcada = bb.max.y - bb.min.y;
+      assert.ok(alcada >= 0.45 && alcada <= 2.0, `${nom}: alçària fora de rang (${alcada})`);
+      const triangles = geom.index ? geom.index.count / 3 : geom.attributes.position.count / 3;
+      assert.ok(triangles >= 200 && triangles <= 6500, `${nom}: triangles=${triangles}`);
+    }
+  } finally {
+    alliberarMobles();
+  }
+});
+
+test('Arquitectura i Criatures 3D · geometries finites i esquelets nets', async () => {
+  try {
+    for (const [nom, minAlt] of [['torxa', 0.4], ['columna_romana', 0.9], ['micalet', 2.4]]) {
+      const malla = crearMoble(nom);
+      const geom = malla.geometry;
+      geom.computeBoundingBox();
+      const bb = geom.boundingBox;
+      assert.ok(bb.max.y - bb.min.y >= minAlt, `${nom} massa baix`);
+      for (const v of geom.attributes.position.array) assert.ok(Number.isFinite(v));
+    }
+  } finally {
+    alliberarMobles();
+  }
+
+  const criatures = [
+    ['bubota', 'crearBubota', 'alliberarBubota'],
+    ['bruixa', 'crearBruixa', 'alliberarBruixa'],
+    ['home_del_sac', 'crearHomeDelSac', 'alliberarHomeDelSac'],
+    ['xiquet_fantasma', 'crearXiquetFantasma', 'alliberarXiquetFantasma'],
+    ['xiquet_carabassa', 'crearXiquetCarabassa', 'alliberarXiquetCarabassa'],
+    ['xiqueta_bruixeta', 'crearXiquetaBruixeta', 'alliberarXiquetaBruixeta'],
+  ];
+  for (const [fitxer, crearNom, alliberarNom] of criatures) {
+    const mod = await import(`../src/art/criatures/${fitxer}.js`);
+    const inst = mod[crearNom]();
+    try {
+      const skin = inst.objecte.getObjectByProperty('isSkinnedMesh', true);
+      assert.ok(skin, `${fitxer} sense SkinnedMesh`);
+      const pos = skin.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i++) assert.ok(Number.isFinite(pos[i]));
+      inst.actualitzar(0.05, { anim: 'repos' });
+    } finally {
+      inst.destruir();
+      mod[alliberarNom]();
+    }
+  }
+});
+
+test('Cançó completa · intro_joc i calma encadenen les 4 parts i onended passa a la següent', async () => {
+  const { PISTES, urlAudioMusica } = await import('../src/contingut/so/musica.js');
+  for (const clau of ['intro_joc', 'calma']) {
+    assert.equal(PISTES[clau].llista.length, 4, `${clau} ha d'incloure les 4 parts`);
+  }
+  const fonsCreats = [];
+  const audio = {
+    currentTime: 0,
+    decodeAudioData: async () => ({}),
+    createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} }, connect() {}, disconnect() {} }),
+    createBufferSource: () => {
+      const f = { buffer: null, loop: false, connect() {}, disconnect() {}, start() {}, stop() {}, onended: null };
+      fonsCreats.push(f);
+      return f;
+    },
+  };
+  const mod = Object.create(musica);
+  mod._esperantGest = false;
+  mod.pista = 'intro_joc';
+  mod._canvi = 1;
+  mod.ctx = { log() {} };
+  mod.motor = { audio, busMusica: {} };
+  mod._fitxersActius = new Set();
+  mod._buffers = new Map(PISTES.intro_joc.llista.map((f, i) => [urlAudioMusica(f), { id: i }]));
+  mod._buffersPendents = new Map();
+
+  mod._reproduirFitxer('intro_joc', mod._buffers.get(urlAudioMusica(PISTES.intro_joc.llista[0])), 1, 0);
+  assert.equal(fonsCreats.length, 1);
+  assert.equal(fonsCreats[0].loop, false);
+  fonsCreats[0].onended();
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(fonsCreats.length, 2, 'onended ha de passar automàticament a la segona part');
+  assert.equal(fonsCreats[1].buffer.id, 1);
+});

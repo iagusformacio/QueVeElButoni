@@ -1,0 +1,2 @@
+joc/recursos/*.txt text eol=lf
+joc/recursos/**/*.json text eol=lf

@@ -11,6 +11,10 @@ import { obtenirMaterialCriatura } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  maTancada,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -32,7 +36,7 @@ const ESPEC_OSSOS = [
   { nom: 'bracEsq', pare: 'cos', pos: [-0.095, 0.145, 0], rot: [-0.25, 0.15, 0.22] },
   { nom: 'avantbracEsq', pare: 'bracEsq', pos: [-0.012, -0.075, 0.015], rot: [-0.65, 0.25, 0.1] },
   { nom: 'bracDret', pare: 'cos', pos: [0.095, 0.145, 0], rot: [-0.38, -0.1, -0.2] },
-  { nom: 'avantbracDret', pare: 'bracDret', pos: [0.012, -0.075, 0.015], rot: [-0.72, 0, -0.1] },
+  { nom: 'avantbracDret', pare: 'bracDret', pos: [0.012, -0.075, 0.015], rot: [-0.72, 0.44, -0.1] },
   { nom: 'camaEsq', pare: 'maluc', pos: [-0.05, -0.015, 0] },
   { nom: 'camaDreta', pare: 'maluc', pos: [0.05, -0.015, 0] },
 ];
@@ -53,7 +57,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
     new THREE.Vector2(0.025, 0.175),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilCos, 8),
+    new THREE.LatheGeometry(perfilCos, 18),
     pal.dessuadora,
     CELDA_ATLES.TELA,
     { escala: [1.05, 1, 0.92], ombraBaix: 0.2 }
@@ -71,7 +75,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
 
   // Caputxa negra plegada al clatell
   afegir('cos', prepararPeca(
-    new THREE.TorusGeometry(0.068, 0.022, 4, 7),
+    new THREE.TorusGeometry(0.068, 0.022, 8, 16),
     pal.dessuadora,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2 + 0.25, 0, 0], pos: [0, 0.158, -0.015] }
@@ -79,7 +83,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
 
   // 2. CASC DE CARABASSA DE PLÀSTIC TARONJA GEGANT AMB CARA TALLADA (fins a y = 0,50 m)
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.118, 10, 7),
+    new THREE.SphereGeometry(0.118, 32, 10),
     pal.casc,
     CELDA_ATLES.PELL,
     {
@@ -87,13 +91,13 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       pos: [0, 0.062, 0.005],
       ombraBaix: 0.18,
       deformar: (x, y, z) => {
-        const grills = 1 + Math.cos(Math.atan2(z, x) * 8) * 0.045;
+        const grills = 1 + Math.cos(Math.atan2(z, x) * 8) * 0.076;
         return [x * grills, y, z * grills];
       },
     }
   ));
 
-  // Rabeta verda cargolada dalt del casc (corona a y ≈ 0,50 m)
+  // Rabeta verda cargolada dalt del casc + fulla verda (corona a y ≈ 0,50 m)
   const rabeta = tubCorbat(
     [
       [0, 0.145, 0],
@@ -101,39 +105,31 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       [-0.01, 0.188, -0.018],
     ],
     (t) => 0.018 * (1 - t * 0.55),
-    4,
-    5
+    7,
+    8
   );
   afegir('cap', prepararPeca(rabeta, 0x2d8a34, CELDA_ATLES.TELA));
+  afegir('cap', prepararPeca(
+    new THREE.SphereGeometry(0.022, 8, 6),
+    0x4fc86b,
+    CELDA_ATLES.TELA,
+    { escala: [1.4, 0.22, 0.7], rot: [0.25, 0.4, 0.15], pos: [0.028, 0.156, 0.014] }
+  ));
 
-  // Ulls triangulars tallats al plàstic (brillen groc per la llanterna que du dins!) i boca dentada
-  for (const s of [-1, 1]) {
-    afegir('cap', prepararPeca(
-      new THREE.ConeGeometry(0.025, 0.036, 3),
-      0xffe042,
-      CELDA_ATLES.ULL_GROC,
-      { escala: [1, 1, 0.35], rot: [0.15, s * 0.25, 0], pos: [s * 0.042, 0.078, 0.116], ombraBaix: 0 }
-    ));
-  }
   afegir('cap', prepararPeca(
     new THREE.ConeGeometry(0.014, 0.022, 3),
     0x1c1018,
     CELDA_ATLES.TELA,
-    { escala: [1, 1, 0.35], pos: [0, 0.056, 0.122], ombraBaix: 0 }
+    { escala: [1, 1, 0.35], pos: [0, 0.056, 0.139], ombraBaix: 0 }
   ));
-  afegir('cap', prepararPeca(
-    new THREE.BoxGeometry(0.082, 0.022, 0.016),
-    0x1c1018,
-    CELDA_ATLES.TELA,
-    { pos: [0, 0.03, 0.115], ombraBaix: 0 }
-  ));
+
   // Dentetes taronges del somriure de la carabassa
   for (const dx of [-0.022, 0.022]) {
     afegir('cap', prepararPeca(
       new THREE.BoxGeometry(0.014, 0.012, 0.018),
       pal.casc,
       CELDA_ATLES.PELL,
-      { pos: [dx, 0.034, 0.117], ombraBaix: 0 }
+      { pos: [dx, 0.034, 0.13], ombraBaix: 0 }
     ));
   }
 
@@ -143,19 +139,15 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
     ['bracDret', 'avantbracDret', 1],
   ]) {
     afegir(osSup, prepararPeca(
-      new THREE.CylinderGeometry(0.024, 0.022, 0.082, 5),
-      pal.dessuadora,
-      CELDA_ATLES.TELA,
-      { pos: [s * 0.006, -0.038, 0] }
+      membre(0.024, [s * 0.012, -0.075, 0.015], 'muscle'),
+      pal.dessuadora, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.CylinderGeometry(0.021, 0.019, 0.075, 5),
-      pal.dessuadora,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.035, 0.008] }
+      membre(0.021, [0, -0.075, 0.016], 'puny'),
+      pal.dessuadora, CELDA_ATLES.TELA, { ombraBaix: 0.24 }
     ));
     afegir(osInf, prepararPeca(
-      new THREE.IcosahedronGeometry(0.022, 0),
+      maTancada(0.022, s),
       0xe5b898,
       CELDA_ATLES.PELL,
       { pos: [0, -0.075, 0.016] }
@@ -164,7 +156,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
 
   // Espasa de plàstic verda brillant a la mà dreta (mànec, guarda redona i fulla ampla de joguet)
   afegir('avantbracDret', prepararPeca(
-    new THREE.CylinderGeometry(0.01, 0.011, 0.068, 5),
+    new THREE.CylinderGeometry(0.01, 0.011, 0.068, 10),
     0x2c2238,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, -0.078, 0.02] }
@@ -182,34 +174,49 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
     { pos: [0, -0.078, 0.16], ombraBaix: 0 }
   ));
   afegir('avantbracDret', prepararPeca(
-    new THREE.ConeGeometry(0.02, 0.042, 4),
+    new THREE.ConeGeometry(0.02, 0.042, 6),
     pal.espasa,
     CELDA_ATLES.LLUM_MAGICA,
     { escala: [1, 1, 0.4], rot: [Math.PI / 2, 0, 0], pos: [0, -0.078, 0.285], ombraBaix: 0 }
   ));
 
-  // Escudet casolà de cartó morat al braç esquerre
+  // Escudet casolà amb rivet daurat al braç esquerre
   afegir('avantbracEsq', prepararPeca(
-    new THREE.CylinderGeometry(0.058, 0.052, 0.012, 6),
+    new THREE.CylinderGeometry(0.058, 0.052, 0.012, 14),
     0x6e329e,
     CELDA_ATLES.TELA,
     { rot: [0, 0, Math.PI / 2 - 0.2], pos: [-0.025, -0.055, 0.03] }
+  ));
+  afegir('avantbracEsq', prepararPeca(
+    new THREE.SphereGeometry(0.018, 10, 8),
+    0xd9a441,
+    CELDA_ATLES.METALL,
+    { escala: [0.45, 1, 1], rot: [0, 0, -0.2], pos: [-0.032, -0.055, 0.03] }
   ));
 
   // 4. PANTALONS TEXANS I ESPORTIVES ARRAN DE TERRA (y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.028, 0.024, 0.11, 5),
-      pal.pantalo,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.068, 0] }
+      membre(0.032, [0, -0.123, 0], 'cama'),
+      pal.pantalo, CELDA_ATLES.TELA, { ombraBaix: 0.25 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.054, 0.034, 0.095),
+      calcer(0.054, 0.034, 0.095),
       0x2b2430,
       CELDA_ATLES.TELA,
       { pos: [0, -0.133, 0.016], ombraBaix: 0.2 }
     ));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  // La boca resseguix els grills i les comissures pugen cap als ulls.
+  traç('cap', [[-0.074, 0.051, 0.099], [-0.043, 0.028, 0.117], [0, 0.021, 0.13],
+    [0.043, 0.028, 0.117], [0.074, 0.051, 0.099]], [0.004, 0.014, 0.016, 0.014, 0.004], 0x301420);
+  for (const s of [-1, 1]) {
+    relleu('cap', [s * 0.042, 0.081, 0.12], [0.028, 0.028, 0.011], 0x411524);
+    relleu('cap', [s * 0.042, 0.081, 0.128], [0.016, 0.019, 0.006], 0xffc627, CELDA_ATLES.ULL_GROC);
+    traç('cap', [[s * 0.018, 0.097, 0.129], [s * 0.044, 0.112, 0.113],
+      [s * 0.068, 0.121, 0.084]], [0.006, 0.009, 0.001], 0x873312);
   }
 
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);

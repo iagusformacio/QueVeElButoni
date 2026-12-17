@@ -139,6 +139,214 @@ export function normalsPedra(nom, forca = 2.2) {
   return tex;
 }
 
+// El perfil del cau es forma amb mòduls d'una casella. L'eix Z positiu
+// mira al corredor i l'origen coincidix amb la junta entre les dos caselles.
+const PERFILS = {
+  morella:   { pedra: 0xad8069, vora: 0xe9b57a, esmalt: 0x952e28, fulla: 0x648649, llum: 0xff892d },
+  peniscola: { pedra: 0xb9afa1, vora: 0xffe6bc, esmalt: 0x12688e, fulla: 0x418779, llum: 0x5de9ff },
+  castello:  { pedra: 0x988577, vora: 0xe5cc85, esmalt: 0x267651, fulla: 0x7ca844, llum: 0xc3ff61 },
+  vilareal:  { pedra: 0xb4784f, vora: 0xffda87, esmalt: 0x215898, fulla: 0x438542, llum: 0xffb835 },
+};
+const COSTATS = [[0, 1, 0], [1, 0, Math.PI / 2], [0, -1, Math.PI], [-1, 0, -Math.PI / 2]];
+
+function esculpirVora(tipus, lloc, lleuger) {
+  const pal = PERFILS[lloc] ?? PERFILS.morella;
+  const pos = [], colors = [], index = [], uv = [];
+  const to = new THREE.Color();
+
+  // Cantells de pedra amb cares planes i ombra pintada a les juntes.
+  function cara(punts, color, intensitat = 1) {
+    const inici = pos.length / 3;
+    to.setHex(color);
+    for (const [x, y, z] of punts) {
+      pos.push(x, y, z);
+      const llum = (color === pal.llum ? 6.2 : intensitat) * (0.63 + 0.37 * Math.min(1, y + 0.12));
+      colors.push(to.r * llum, to.g * llum, to.b * llum);
+      uv.push(x + 0.64 * z, y - z * 0.83);
+    }
+    index.push(inici, inici + 1, inici + 2);
+    if (punts.length === 4) index.push(inici, inici + 2, inici + 3);
+  }
+
+  function carreu(x, y, z, ample, alt, fons, color, biaix = 0) {
+    const a = x - ample / 2, b = x + ample / 2;
+    const c = z - fons / 2, d = z + fons / 2;
+    const h = y + alt, e = Math.min(0.026, alt * 0.26, ample / 6, fons / 5);
+    const baix = [[a, y, d], [b, y, d], [b, y, c], [a, y, c]];
+    const mig = baix.map(([u, , v]) => [u, h - e + biaix * (u - x), v]);
+    const dalt = mig.map(([u, v, w]) => [u + (u < x ? e : -e), v + e, w + (w < z ? e : -e)]);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      if (i !== 2 || c > 0 || h > 1) cara([baix[i], baix[j], mig[j], mig[i]], color, 0.8);
+      cara([mig[i], mig[j], dalt[j], dalt[i]], color, 1.14);
+    }
+    cara(dalt, color);
+  }
+
+  // Penyes asimètriques, amb el pla de fractura inclinat cap a la llum.
+  function penya(x, y, z, r, alt, color, gir) {
+    const base = [], cim = [];
+    for (let i = 0; i < 5; i++) {
+      const a = gir + i * Math.PI * 0.4;
+      const dx = Math.cos(a) * r, dz = Math.sin(a) * r * 0.77;
+      base.push([x + dx, y, z - dz]);
+      cim.push([x + dx * 0.73 + r * 0.11, y + alt * (1 + 0.27 * Math.cos(a)), z - dz * 0.68]);
+    }
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      cara([base[i], base[j], cim[j], cim[i]], color, 0.66 + i * 0.066);
+    }
+    for (let i = 1; i < 4; i++) cara([cim[0], cim[i], cim[i + 1]], color, 1.21);
+  }
+
+  function mata(x, y, z, mida) {
+    for (let i = 0; i < (lleuger ? 4 : 9); i++) {
+      const a = i * 2.4, r = mida * (0.5 + (i % 3) * 0.26);
+      const dx = r * Math.cos(a), dz = r * Math.sin(a);
+      const h = mida * (0.34 + (i % 5) * 0.18);
+      const arrel = [x, y, z], punta = [x + dx, y + h, z + dz];
+      const nervi = [x + dx * 0.46, y + h * 0.88, z + dz * 0.46];
+      for (const signe of [-1, 1]) {
+        const costat = [nervi[0] + signe * dz * 0.24, nervi[1] - r * 0.19, nervi[2] - signe * dx * 0.24];
+        const fulla = signe === 1 ? [arrel, costat, punta, nervi] : [arrel, nervi, punta, costat];
+        cara(fulla, pal.fulla, signe === 1 ? 1.54 : 0.76);
+        cara(fulla.reverse(), pal.fulla, 0.66);
+      }
+    }
+  }
+
+  // El perfil es reconeix des de dalt: merlets i penó, torre blanca,
+  // gaiata de llum o taronger. Tot queda dins de la instància del mur.
+  function coronament() {
+    if (lloc === 'peniscola') {
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        const punt = (angle, r, h) => [Math.cos(angle) * r, h, -0.19 - Math.sin(angle) * r];
+        const b = a + Math.PI / 4;
+        cara([punt(a, 0.294, 1.07), punt(b, 0.294, 1.07),
+          punt(b, 0.238, 1.45), punt(a, 0.238, 1.45)], i % 2 ? 0xfbe4c1 : 0xe7d2ab);
+        cara([punt(a, 0.29, 1.43), punt(b, 0.29, 1.43), [0, 1.75, -0.19]],
+          i % 2 ? 0x25708c : 0x15436e);
+        if (i % 2) cara([punt(a + 0.28, 0.286, 1.236), punt(a + 0.49, 0.286, 1.236),
+          punt(a + 0.49, 0.264, 1.376), punt(a + 0.28, 0.264, 1.376)], pal.llum);
+      }
+    } else if (lloc === 'castello') {
+      carreu(0, 1.075, -0.11, 0.238, 0.107, 0.216, pal.esmalt);
+      for (const x of [-0.223, 0, 0.223]) {
+        const h = x === 0 ? 1.55 : 1.342;
+        carreu(x, 1.086, -0.105, 0.044, h - 1.08, 0.044, pal.vora);
+        const fanal = [[x, h - 0.092, -0.1], [x + 0.106, h + 0.055, -0.1],
+          [x, h + 0.234, -0.1], [x - 0.106, h + 0.055, -0.1]];
+        for (let i = 0; i < 4; i++) {
+          const inici = fanal[i], fi = fanal[(i + 1) % 4];
+          cara([inici, fi, [x, h + 0.052, 0]], i % 2 ? pal.llum : 0x49b556);
+          cara([fi, inici, [x, h + 0.052, -0.2]], i % 2 ? pal.llum : 0x49b556);
+        }
+      }
+    } else if (lloc === 'vilareal') {
+      carreu(0, 1.07, -0.14, 0.102, 0.36, 0.092, 0x764126);
+      for (const [x, y, z, r] of [[-0.21, 1.23, -0.09, 0.253], [0.21, 1.24, -0.15, 0.269],
+        [0, 1.37, -0.19, 0.281], [0.04, 1.23, 0.03, 0.216]]) {
+        penya(x, y, z, r, r * 0.83, y > 1.32 ? 0x82aa37 : 0x488544, 2.8 + y * 4);
+        penya(x, y + 0.043, z + r * 0.67, 0.065, 0.104, 0xff820e, 0.5);
+        if (!lleuger) mata(x, y + r * 0.61, z, r * 0.83);
+      }
+    } else {
+      for (const s of [-1, 1]) carreu(s * 0.301, 1.085, -0.05, 0.25, 0.196, 0.31, pal.vora);
+      carreu(-0.26, 1.241, -0.094, 0.038, 0.547, 0.038, 0x965328);
+      const plec = (i, baix) => [-0.25 + 0.117 * i, 1.728 - 0.02 * i - baix * (0.25 - 0.01 * i * i),
+        -0.092 + Math.sin(i * 1.65) * 0.058];
+      for (let i = 0; i < 5; i++) {
+        for (const [alt, baix, color] of [[0, 0.13, pal.vora], [0.13, 0.87, pal.esmalt], [0.87, 1, pal.vora]]) {
+          const pany = [plec(i, baix), plec(i + 1, baix), plec(i + 1, alt), plec(i, alt)];
+          cara(pany, color, 1.6);
+          cara(pany.reverse(), color);
+        }
+      }
+    }
+  }
+
+  if (tipus !== 'crestes' && tipus !== 'sequia') {
+    // Fons de la junta entre carreus, visible des del corredor.
+    cara([[-0.5, 0, 0.002], [0.5, 0, 0.002], [0.5, 1, 0.002], [-0.5, 1, 0.002]], 0x644757);
+  }
+  if (tipus === 'crestes') {
+    penya(-0.15, 0.997, 0.05, 0.35, 0.24, 0x544157, 0.4);
+    penya(0.17, 0.998, -0.07, 0.29, 0.17, 0x604855, 1.7);
+    penya(0.19, 1, 0.18, 0.167, 0.09, 0x865f5c, 0.7);
+  } else if (tipus === 'sequia') {
+    carreu(-0.206, -0.02, 0, 0.58, 0.104, 0.149, pal.pedra, -0.027);
+    carreu(0.294, -0.02, 0, 0.396, 0.091, 0.149, pal.vora, 0.042);
+    if (!lleuger) {
+      carreu(-0.18, 0.078, 0, 0.31, 0.014, 0.063, pal.esmalt);
+      penya(0.04, -0.012, 0.108, 0.072, 0.048, pal.pedra, 0.2);
+    }
+  } else if (tipus === 'tartera') {
+    penya(0.23, -0.04, -0.18, 0.392, 0.64, 0x806579, 2.1);
+    penya(-0.22, -0.012, 0.018, 0.228, 0.275, pal.pedra, 1.35);
+    penya(-0.034, 0.01, 0.184, 0.12, 0.09, 0xa58476, 0.7);
+    penya(0.085, 0.89, -0.226, 0.45, 0.344, 0x826772, 1.84);
+    penya(-0.3, 0.965, -0.1, 0.276, 0.17, 0xb49178, 4.7);
+    if (!lleuger) mata(-0.28, 1.032, -0.066, 0.19);
+  } else if (tipus === 'arc') {
+    // L'arc apuntat de Morella i el de mig punt de la costa es dibuixen amb la mateixa quantitat de peces.
+    const punt = (i, r, z) => {
+      const a = i * Math.PI / 7;
+      const pujada = lloc === 'morella' ? 0.14 * (1 - Math.abs(Math.cos(a))) : 0;
+      return [r * Math.cos(a), 0.49 + r * Math.sin(a) + pujada, z];
+    };
+    carreu(0, 0, 0.018, 0.56, 0.51, 0.06, 0x241d32);
+    for (let i = 0; i < 7; i++) {
+      const a = i + 0.016, b = i + 0.984;
+      const r = i === 3 ? 0.449 : 0.407;
+      const f = i === 3 ? 0.19 : 0.153;
+      cara([[0, 0.48, 0.046], punt(i, 0.31, 0.046), punt(i + 1, 0.31, 0.046)], 0x261d30);
+      cara([punt(a, 0.265, f), punt(a, r, f), punt(b, r, f), punt(b, 0.265, f)], i % 2 ? pal.pedra : pal.vora);
+      cara([punt(a, r, f), punt(a, r, 0), punt(b, r, 0), punt(b, r, f)], pal.pedra);
+      cara([punt(a, 0.265, 0), punt(a, 0.265, f), punt(b, 0.265, f), punt(b, 0.265, 0)], pal.pedra, 0.52);
+    }
+    for (const s of [-1, 1]) {
+      carreu(s * 0.337, 0, 0.059, 0.148, 0.47, 0.18, pal.pedra);
+      carreu(s * 0.337, 0.416, 0.074, 0.19, 0.084, 0.195, pal.vora);
+    }
+    carreu(0, 0, 0.09, 0.9, 0.11, 0.21, pal.pedra);
+    carreu(0, 0.108, 0.074, 0.36, 0.442, 0.052, pal.esmalt);
+    for (const x of [-0.096, 0, 0.096]) {
+      carreu(x, 0.165, 0.102, 0.047, x === 0 ? 0.44 : 0.321, 0.018, pal.llum);
+    }
+    carreu(0, 0.97, -0.047, 0.94, 0.13, 0.42, pal.pedra);
+    coronament();
+  } else {
+    penya(-0.231, -0.028, -0.127, 0.331, tipus === 'jardi' ? 0.48 : 0.79, pal.pedra, 0.54);
+    penya(0.147, -0.015, -0.1, 0.282, 0.59, 0x6a5563, 0.1);
+    penya(0.349, -0.01, 0.044, 0.16, 0.148, pal.pedra, 1.3);
+    penya(-0.16, 0.923, -0.083, 0.374, 0.175, 0x956e68, 0.04);
+    penya(0.245, 0.941, -0.132, 0.28, 0.136, 0x80626a, 1.8);
+    if (tipus === 'jardi') {
+      mata(0.11, 1.042, -0.054, 0.379);
+      if (!lleuger) {
+        for (let i = 0; i < 8; i++) {
+          const x = -0.08 + 0.034 * Math.sin(i);
+          const y = 1.06 - i * 0.074, costat = i % 2 ? 1 : -1;
+          const z = i < 2 ? 0.189 : 0.116;
+          const fulla = [[x, y, z], [x + costat * 0.098, y + 0.038, z + 0.014],
+            [x + costat * 0.145, y - 0.105, z + 0.051], [x, y - 0.08, z + 0.02]];
+          cara(fulla, pal.fulla, 1.28);
+          cara(fulla.reverse(), pal.fulla);
+        }
+      }
+      mata(-0.036, 0.01, 0.129, 0.159);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
 const _color2 = new THREE.Color();
 
 /**
@@ -180,12 +388,61 @@ export function crearMapa3d(ctx, escenaCtl) {
   const materials = new Map();
   const maxAniso = escenaCtl?.renderer?.capabilities?.getMaxAnisotropy?.() ?? 16;
 
+  // Una sola superfície òptica per a totes les instàncies. El Pou conserva el seu vòrtex.
+  const tempsAigua = { value: 0 };
+  function crearAigua() {
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.26, metalness: 0.04 });
+    mat.name = 'mat_aigua_canal';
+    mat.onBeforeCompile = (programa) => {
+      programa.uniforms.tempsAigua = tempsAigua;
+      programa.uniforms.contactes = { value: contactes };
+      programa.vertexShader = 'uniform sampler2D contactes; varying vec2 puntCanal; varying vec4 marges; varying vec2 localCanal;\n' + programa.vertexShader.replace(
+        '#include <project_vertex>', `
+          vec4 punt = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            punt = instanceMatrix * punt;
+            localCanal = position.xz + 0.5;
+            marges = texelFetch(contactes, ivec2(instanceMatrix[3].xz), 0);
+          #endif
+          puntCanal = (modelMatrix * punt).xz;
+          #include <project_vertex>`);
+      programa.fragmentShader = 'varying vec2 puntCanal; varying vec4 marges; varying vec2 localCanal; uniform float tempsAigua;\n' + programa.fragmentShader
+        .replace('#include <map_fragment>', `
+          vec2 p = puntCanal;
+          float t = tempsAigua;
+          float corrent = sin(dot(p, vec2(2.4, 1.3)) - t * 0.83);
+          float deriva = sin(p.y * 3.2 + p.x * 4.8 + corrent - t * 0.67);
+          float ona = sin(p.y * 11.6 + corrent * 1.8 + p.x * 2.2 - t * 1.7);
+          float arrissada = sin(p.x * 8.1 - p.y * 6.8 + deriva * 2.0 + t * 1.13);
+          float fil = sin(p.y * 29.0 + p.x * 5.3 + arrissada * 1.5 + ona - t * 2.5);
+          float reflex = smoothstep(0.56, 1.0, fil) * smoothstep(0.3, 1.8, ona + deriva);
+          vec3 fons = mix(vec3(0.009, 0.048, 0.092), vec3(0.023, 0.27, 0.24),
+            0.49 + 0.23 * corrent + 0.12 * ona + 0.09 * arrissada + 0.065 * fil);
+          vec4 vora = mix(vec4(1.0), vec4(1.0 - localCanal.y, 1.0 - localCanal.x,
+            localCanal.y, localCanal.x), marges);
+          float distancia = min(min(vora.x, vora.y), min(vora.z, vora.w));
+          float espuma = 1.0 - smoothstep(0.006, 0.044, abs(distancia - 0.104 - 0.018 * fil - 0.017 * deriva));
+          fons *= 0.38 + 0.62 * smoothstep(0.03, 0.32, distancia);
+          fons += vec3(0.084, 0.24, 0.2) * espuma * (0.54 + 0.35 * ona);
+          diffuseColor.rgb *= fons + vec3(0.15, 0.32, 0.31) * reflex;
+          totalEmissiveRadiance += fons * 0.19 + vec3(0.04, 0.11, 0.12) * reflex;`)
+        .replace('#include <normal_fragment_maps>', `
+          normal = normalize(normal + mat3(viewMatrix) * vec3(0.095 * arrissada, 0.0, 0.13 * ona));`);
+    };
+    return mat;
+  }
+
   /**
    * Material amb filtratge trilineal, mipmaps i anisotropia màxima (V-02b).
    */
   function material(nom) {
     const cache = materials.get(nom);
     if (cache) return cache;
+    if (nom === 'aigua') {
+      const canal = crearAigua();
+      materials.set(nom, canal);
+      return canal;
+    }
     const tex = texturaTerreny(nom, ctx);
     let mat;
     if (tex) {
@@ -198,15 +455,14 @@ export function crearMapa3d(ctx, escenaCtl) {
       tex.anisotropy = maxAniso;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
-      const esAigua = nom === 'aigua';
       const esVeta = nom === 'veta' || nom === 'torro';
       mat = new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: esAigua ? 0.24 : (esVeta ? 0.52 : 0.86),
+        roughness: esVeta ? 0.52 : 0.86,
         metalness: esVeta ? 0.16 : 0.03,
       });
       // R11.2-2b · relleu fi de pedra: la llum de les torxes el fa parlar.
-      if (nom !== 'aigua') {
+      if (!nom.startsWith('sol') && !['roca', 'terra', 'terra_dalt'].includes(nom)) {
         mat.normalMap = normalsPedra(nom, nom === 'mur_fort' ? 2.8 : 2.2);
         mat.normalScale.set(1.35, 1.35);
       }
@@ -217,6 +473,7 @@ export function crearMapa3d(ctx, escenaCtl) {
         metalness: 0.04,
       });
     }
+    if (nom.startsWith('sol') || nom === 'porta_herois') ombrejarTerra(mat);
     mat.name = `mat_${nom}`;
     materials.set(nom, mat);
     return mat;
@@ -285,6 +542,112 @@ export function crearMapa3d(ctx, escenaCtl) {
   const indexDe = (x, z) => z * AMPLADA + x;
   const dins = (x, z) => x >= 0 && z >= 0 && x < AMPLADA && z < ALCADA;
 
+  const indret = ctx.dades?.nivell?.id ?? ctx.estat?.nivell?.id ?? 'morella';
+  const toTerra = new THREE.Color(({
+    morella: 0xffe6d3, peniscola: 0xc5eaff, castello: 0xd5f6db, vilareal: 0xffdeb1,
+  })[indret] ?? 0xffffff);
+  const lleuger = ['baixa', 'retro'].includes(escenaCtl.qualitat ?? ctx.config?.qualitat);
+  const paisatge = new Map();
+  const matPaisatge = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+  matPaisatge.name = 'relleu_del_cau';
+
+  // Un tèxel per casella. Cada canal guarda la proximitat d'una paret,
+  // d'una fornícula il·luminada o de la vora de la séquia en una direcció.
+  const veins = new Uint8Array(N * 4);
+  const contactes = new THREE.DataTexture(veins, AMPLADA, ALCADA);
+  contactes.name = 'contactes_del_cau';
+  contactes.needsUpdate = true;
+  const llumLocal = new THREE.Color((PERFILS[indret] ?? PERFILS.morella).llum);
+
+  function ombrejarTerra(mat) {
+    const abans = mat.onBeforeCompile;
+    const clau = mat.customProgramCacheKey();
+    mat.customProgramCacheKey = () => 'contactes:' + clau;
+    mat.onBeforeCompile = function (programa, renderer) {
+      abans.call(this, programa, renderer);
+      programa.uniforms.contactes = { value: contactes };
+      programa.uniforms.llumLocal = { value: llumLocal };
+      const variables = 'varying vec4 contacte; varying vec2 puntSol;\n';
+      programa.vertexShader = variables + 'uniform sampler2D contactes;\n' + programa.vertexShader.replace(
+        '#include <begin_vertex>', `
+          #include <begin_vertex>
+          puntSol = position.xz + 0.5;
+          contacte = texelFetch(contactes, ivec2(instanceMatrix[3].xz), 0);`);
+      programa.fragmentShader = variables + 'uniform vec3 llumLocal;\n' + programa.fragmentShader.replace(
+        '#include <emissivemap_fragment>', `
+          #include <emissivemap_fragment>
+          vec4 distancies = vec4(1.0 - puntSol.y, 1.0 - puntSol.x, puntSol.y, puntSol.x);
+          vec4 junta = (1.0 - smoothstep(vec4(0.0), vec4(0.42), distancies)) * step(0.2, contacte);
+          diffuseColor.rgb *= 1.0 - 0.62 * max(max(junta.x, junta.y), max(junta.z, junta.w));
+          vec2 ample = abs(puntSol - 0.5);
+          vec4 raig = (1.0 - smoothstep(vec4(0.0), vec4(1.0), distancies))
+            * (1.0 - smoothstep(vec4(0.0), vec4(0.48), ample.xyxy));
+          float caliu = dot(raig, step(0.9, contacte));
+          totalEmissiveRadiance += llumLocal * caliu * (0.22 + 0.86 * diffuseColor.rgb);`);
+    };
+  }
+
+  function teArc(x, z, dx, dz) {
+    const llarg = dx ? z : x;
+    const fila = dx ? x : z;
+    const t = mapa.revelat?.(x, z) === false ? TERRENY.TERRA : mapa.terreny?.(x, z);
+    return (t === TERRENY.ROCA || t === TERRENY.TERRA) &&
+      (llarg + fila * 3) % 4 === 1 && esParet(x + dz, z + dx) && esParet(x - dz, z - dx);
+  }
+
+  function detall(cel, tipus, x, z, gir, to) {
+    let pila = paisatge.get(tipus);
+    if (!pila) {
+      pila = new PilaInstancies({
+        geometria: esculpirVora(tipus, indret, lleuger), material: matPaisatge,
+        capacitat: 64, pare: grupTerreny, nom: 'paisatge_' + tipus,
+      });
+      paisatge.set(tipus, pila);
+    }
+    const idx = pila.afegir();
+    pila.posar(idx, x, 0, z, 1, gir);
+    pila.color(idx, _color.setScalar(to));
+    pila.malla.receiveShadow = !lleuger;
+    (cel.detalls ??= []).push([pila, idx]);
+  }
+
+  function esParet(x, z) {
+    return dins(x, z) && mapa.esSolid?.(x, z) && mapa.terreny?.(x, z) !== TERRENY.RUINA;
+  }
+
+  // Només la pell del massís necessita laterals. La coberta amaga els blocs
+  // interiors fins que s'obri una galeria i s'actualitzen els quatre veïns.
+  function perfilar(cel, x, z, t, vist) {
+    let exposat = false;
+    const llavor = ((x * 73856093) ^ (z * 19349663)) >>> 0;
+    for (const [dx, dz, gir] of COSTATS) {
+      const u = x + dx, v = z + dz;
+      if (esParet(u, v)) continue;
+      exposat = true;
+      if (!dins(u, v) || mapa.revelat?.(u, v) === false) continue;
+      if (t === TERRENY.TORRO || t === TERRENY.VETA || t === TERRENY.MUR_FORT) continue;
+      const portal = teArc(x, z, dx, dz);
+      const tipus = portal ? 'arc' : llavor % 3 === 1 ? 'jardi' : llavor % 5 < 2 ? 'tartera' : 'cingle';
+      detall(cel, tipus, x + 0.5 + dx * 0.5, z + 0.5 + dz * 0.5, gir, 0.73 + llavor % 7 * 0.064);
+    }
+    if (!exposat && !lleuger && llavor % 6 === 2 && (t === TERRENY.ROCA || t === TERRENY.TERRA)) {
+      detall(cel, 'crestes', x + 0.5, z + 0.5, llavor % 23, vist ? 0.69 : 0.44);
+    }
+    return exposat;
+  }
+
+  function ribera(cel, x, z) {
+    const inici = indexDe(x, z) * 4;
+    for (let i = 0; i < COSTATS.length; i++) {
+      const [dx, dz, gir] = COSTATS[i];
+      const u = x + dx, v = z + dz;
+      if (!dins(u, v) || mapa.revelat?.(u, v) === false || mapa.terreny?.(u, v) === TERRENY.AIGUA) continue;
+      veins[inici + i] = 255;
+      if (!esParet(u, v)) detall(cel, 'sequia', x + 0.5 + dx * 0.5, z + 0.5 + dz * 0.5,
+        gir + Math.PI, 0.69 + ((x + 3 * z) % 5) * 0.067);
+    }
+  }
+
   /* ───────────────────── colors ───────────────────── */
 
   function relleuCasella(x, z) {
@@ -303,18 +666,18 @@ export function crearMapa3d(ctx, escenaCtl) {
     if (!vist) {
       // Roca per descobrir: pedra fosca (no un pla morat) però amb gra, que la
       // cara de dalt i el flanc no siguen el mateix to.
-      _color.setHex(esCaraDalt ? 0x7a6f80 : 0x3b3446).multiplyScalar(0.86 + (variacio - 1) * 2.1);
+      _color.setHex(esCaraDalt ? 0xa699ab : 0x83748b).multiplyScalar(0.91 + (variacio - 1) * 0.68);
       return _color;
     }
     if (t === TERRENY.VETA || t === TERRENY.TORRO) {
       _color.setHex(esCaraDalt ? 0xf6eefb : 0xe9dcf3).multiplyScalar(variacio);
     } else if (t === TERRENY.MUR_FORT) {
       // Mur fort: pedra picada, més grisa i més dura que la roca del cau.
-      _color.setHex(esCaraDalt ? 0x9a948c : 0x625d57).multiplyScalar(variacio);
+      _color.setHex(esCaraDalt ? 0xd3c7b9 : 0xa59a90).multiplyScalar(variacio);
     } else {
       // R11.2-2b · pedra càlida: la cara de dalt més clara (rep la llum), els
       // flancs més foscos (fan volum) i un pèl de violeta per a la paleta.
-      _color.setHex(esCaraDalt ? 0xa89aa2 : 0x6e626f).multiplyScalar(variacio);
+      _color.setHex(esCaraDalt ? 0xead8ca : 0xb9a7a5).multiplyScalar(variacio);
     }
     if (typeof mapa.marcat === 'function' && mapa.marcat(x, z)) _color.lerp(_color2.setHex(COLOR_MARCAT), 0.45);
     const salut = typeof mapa.salut === 'function' ? mapa.salut(x, z) : 1;
@@ -354,7 +717,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     }
     if (clau === 'sol') {
       // Passadís excavat: en penombra però clarament visible.
-      _color.setHex(0xbab0c4).multiplyScalar(variacio);
+      _color.setHex(0xc5b9c9).multiply(toTerra).multiplyScalar(0.8 + 0.2 * variacio);
       return _color;
     }
     _color.setHex(0xf2edf8);
@@ -365,6 +728,7 @@ export function crearMapa3d(ctx, escenaCtl) {
       const pes = SALES_AMB_SOL_PINTAT.has(sala?.tipus) ? 0.10 : 0.35;
       _color.lerp(_color2.setHex(hex), pes);
     }
+    if (clau === 'sol_monstres' || clau === 'sol_perola') _color.multiply(toTerra);
     return _color;
   }
 
@@ -376,6 +740,7 @@ export function crearMapa3d(ctx, escenaCtl) {
   function alliberarCella(i) {
     const cel = cellules[i];
     if (!cel) return;
+    if (cel.detalls) for (const [pila, idx] of cel.detalls) pila.alliberar(idx);
     if (cel.caixa) piles.caixes.get(cel.caixa[0])?.alliberar(cel.caixa[1]);
     if (cel.dalt) piles.sostres.get(cel.dalt[0])?.alliberar(cel.dalt[1]);
     if (cel.sol) piles.sols.get(cel.sol[0])?.alliberar(cel.sol[1]);
@@ -407,6 +772,28 @@ export function crearMapa3d(ctx, escenaCtl) {
     }
     ruinaBuscada = true;
     return plantillaRuina;
+  }
+
+  function posarPaviment(t, x, z, cel, vist) {
+    const clau = clauSol(t, x, z, vist);
+    const pila = pilaDe('sols', clau);
+    const slot = pila.afegir();
+    pila.posar(slot, x + 0.5, 0, z + 0.5);
+    pila.color(slot, colorSol(clau, x, z, vist));
+    cel.sol = [clau, slot];
+    const inici = indexDe(x, z) * 4;
+    veins.fill(0, inici, inici + 4);
+    if (clau === 'aigua') ribera(cel, x, z);
+    else if (vist) {
+      for (let i = 0; i < COSTATS.length; i++) {
+        const [dx, dz] = COSTATS[i];
+        const u = x + dx, v = z + dz;
+        if (esParet(u, v)) veins[inici + i] = teArc(u, v, dx, dz) ? 255 : 128;
+        else if (dins(u, v) && mapa.revelat?.(u, v) !== false && mapa.terreny?.(u, v) === TERRENY.AIGUA) {
+          veins[inici + i] = 64;
+        }
+      }
+    }
   }
 
   /**
@@ -456,16 +843,20 @@ export function crearMapa3d(ctx, escenaCtl) {
 
     if (solid) {
       if (t === TERRENY.RUINA) {
+        // La columna és més estreta que la casella. El paviment tapa el buit.
+        posarPaviment(t, x, z, cel, vist);
         colLocarRuina(x, z, cel, vist);
       } else {
         const clau = vist
           ? (NOM_SOLID[t] ?? 'roca')
           : (t === TERRENY.ROCA ? 'roca' : 'terra');
-        const pila = pilaDe('caixes', clau);
-        const slot = pila.afegir();
-        pila.posar(slot, x + 0.5, ALT_MUR / 2, z + 0.5);
-        pila.color(slot, colorSolid(t, x, z, vist, false));
-        cel.caixa = [clau, slot];
+        if (perfilar(cel, x, z, vist ? t : TERRENY.TERRA, vist)) {
+          const pila = pilaDe('caixes', clau);
+          const slot = pila.afegir();
+          pila.posar(slot, x + 0.5, ALT_MUR / 2, z + 0.5);
+          pila.color(slot, colorSolid(t, x, z, vist, false));
+          cel.caixa = [clau, slot];
+        }
         // V-02: la roca, la veta i el torró ja porten la seua textura pròpia a les 6 cares;
         // la terra posa `terra_dalt` a la cara superior (tant revelada com no excavada).
         if (t === TERRENY.TERRA || (!vist && t !== TERRENY.ROCA)) {
@@ -484,12 +875,7 @@ export function crearMapa3d(ctx, escenaCtl) {
         }
       }
     } else {
-      const clau = clauSol(t, x, z, vist);
-      const pila = pilaDe('sols', clau);
-      const slot = pila.afegir();
-      pila.posar(slot, x + 0.5, 0, z + 0.5);
-      pila.color(slot, colorSol(clau, x, z, vist));
-      cel.sol = [clau, slot];
+      posarPaviment(t, x, z, cel, vist);
     }
 
     if (vist && mapa && typeof mapa.marcat === 'function' && mapa.marcat(x, z)) {
@@ -519,6 +905,8 @@ export function crearMapa3d(ctx, escenaCtl) {
       encua(x - 1, z);
       encua(x, z + 1);
       encua(x, z - 1);
+      // La dovella de la paret veïna també pot canviar la llum en diagonal.
+      for (const dx of [-1, 1]) for (const dz of [-1, 1]) encua(x + dx, z + dz);
     }
   }
 
@@ -563,6 +951,8 @@ export function crearMapa3d(ctx, escenaCtl) {
     for (const familia of [piles.caixes, piles.sostres, piles.sols]) {
       for (const pila of familia.values()) pila.marcar();
     }
+    for (const pila of paisatge.values()) pila.marcar();
+    contactes.needsUpdate = true;
     pilaMarques?.marcar();
     pilaRuines?.marcar();
   }
@@ -583,7 +973,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     if (!art || typeof art.texturaTerreny !== 'function') return;
     materialsAmbArt = true;
     for (const [nom, mat] of materials) {
-      if (nom === 'marca' || !mat?.isMaterial) continue;
+      if (nom === 'marca' || nom === 'aigua' || mat?.userData?.r23Rajola || !mat?.isMaterial) continue;
       const nova = texturaTerreny(nom, ctx);
       if (nova && nova !== mat.map) {
         mat.map = nova;
@@ -595,6 +985,7 @@ export function crearMapa3d(ctx, escenaCtl) {
   function actualitzar(dt) {
     const d = Number.isFinite(dt) ? dt : 0;
     temps += d;
+    tempsAigua.value = temps;
     actualitzarTextures(d);
     provarMaterialsArt();
     processarCua();
@@ -622,7 +1013,7 @@ export function crearMapa3d(ctx, escenaCtl) {
       if (typeof x === 'number' && typeof z === 'number') refrescarCasella(x, z, true);
     }),
     ctx.bus.on(EV.MAPA_CANVI_LOT, ({ caselles } = {}) => {
-      if (Array.isArray(caselles)) for (const c of caselles) refrescarCasella(c.x, c.z, false);
+      if (Array.isArray(caselles)) for (const c of caselles) refrescarCasella(c.x, c.z, true);
     }),
     ctx.bus.on(EV.SALA_CREADA, ({ id } = {}) => refrescarSala(id)),
     ctx.bus.on(EV.SALA_CANVIADA, ({ id } = {}) => refrescarSala(id)),
@@ -642,8 +1033,9 @@ export function crearMapa3d(ctx, escenaCtl) {
    * Xifres per al mode de depuració.
    */
   function estadistiques() {
-    let malles = 0;
+    let malles = paisatge.size;
     let instancies = 0;
+    for (const pila of paisatge.values()) instancies += pila.comptar();
     for (const familia of [piles.caixes, piles.sostres, piles.sols]) {
       for (const pila of familia.values()) {
         malles++;
@@ -674,6 +1066,13 @@ export function crearMapa3d(ctx, escenaCtl) {
       for (const pila of familia.values()) pila.destruir(false);
       familia.clear();
     }
+    for (const pila of paisatge.values()) {
+      pila.geometria.dispose();
+      pila.destruir(false);
+    }
+    paisatge.clear();
+    matPaisatge.dispose();
+    contactes.dispose();
     pilaMarques?.destruir(false);
     pilaRuines?.destruir(false);
     for (const mat of materials.values()) {

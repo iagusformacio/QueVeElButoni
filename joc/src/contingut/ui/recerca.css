@@ -435,6 +435,25 @@
   height: 8px;
 }
 
+/* OC-07 · la xip no pot brillar damunt dels modals (targeta del Pou, menú,
+   bestiari): el vel modal viu a z-index 80, així que baixem a 70 i l'amaguem
+   del tot quan hi ha una pantalla oberta. */
+#ui:has(.fets-targeta.oberta) .fets-recerca-hud,
+#ui:has(.fets-pantalla.oberta) .fets-recerca-hud,
+#ui.fets-menu-obert .fets-recerca-hud { display: none !important; }
+.fets-recerca-hud[data-lloc="dalt"] { z-index: 70; }
+/* objectiu de 2 línies (Vila-real/Peníscola): la xip baixa prou per no
+   trepitjar la vora superior del requadre d'objectiu. */
+@media (min-width: 621px) {
+  #ui:has(#fets-objectiu) .fets-recerca-hud[data-lloc="dalt"] { top: 84px; }
+}
+/* La mitja lluna taronja de `border-left` sobre `border-radius: 999px` ix
+   mal retallada: la substituïm per un detall interior net. */
+.fets-recerca-hud[data-lloc="dalt"] .fets-recerca {
+  border-left: 0 !important;
+  box-shadow: inset 4px 0 0 var(--fets-taronja, #ff8a1f);
+}
+
 @media (max-width: 620px) {
   .fets-recerca-hud[data-lloc="dalt"] { left: 8px; right: 8px; transform: none; top: 8px; }
   .fets-recerca-hud[data-lloc="dalt"] .fets-recerca { width: 100%; justify-content: center; }

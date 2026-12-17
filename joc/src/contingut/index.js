@@ -37,6 +37,7 @@ import menus from './ui/menus.js';
 import bestiari from './ui/bestiari.js';
 import final from './ui/final.js';
 import b14Peniscola from './ui/b14_peniscola.js';
+import efectesUi from './ui/efectes_ui.js';
 import so from './so/index.js';
 
 /** Fallback mínim: els estils reals viuen a ui/estils.css; açò tapa el HUD si el CSS arriba tard. */
@@ -68,6 +69,18 @@ const ESQUELET = `
 
 /** Pantalles que `tancar()` considera superposades (no són el joc). */
 const SUPERPOSADES = new Set(['bestiari', 'opcions', 'credits', 'ajuda']);
+
+/** Envia esdeveniments anònims a GoatCounter quan hi ha xarxa; mai bloca en offline. */
+function enviarAnalitica(ctx, ruta, titol) {
+  if (ctx?.config?.prova === true) return;
+  if (typeof window === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const gc = window.goatcounter;
+  if (typeof gc?.count !== 'function') return;
+  try {
+    gc.count({ path: ruta, title: titol, event: true });
+  } catch { /* sense xarxa o bloquejador */ }
+}
 
 /** Mòdul base: #ui, servei 'ui', modes, tecles i encaminador de pantalles. */
 const base = {
@@ -177,7 +190,11 @@ const base = {
   /** Subscriu els esdeveniments que necessita la base. */
   _escoltar(ctx) {
     const on = (ev, fn) => this._desubscriure.push(ctx.bus.on(ev, fn));
-    on(EV.JOC_INICI, () => this.servei.mostrar('joc'));
+    on(EV.JOC_INICI, () => {
+      this.servei.mostrar('joc');
+      const idNivell = ctx.dades?.nivell?.id ?? ctx.estat?.nivell?.id ?? 'nivell1';
+      enviarAnalitica(ctx, `partida/inici/${idNivell}`, `Inici · ${idNivell}`);
+    });
     on(EV.JOC_PAUSA, ({ pausat, motiu }) => {
       if (ctx.estat.nivell.fase !== FASE.JOC) return;
       // B07 (CLAUDE 12:45) + B07b (CLAUDE 14:40): una pausa PER MOTIU no és una
@@ -190,7 +207,12 @@ const base = {
       if (SUPERPOSADES.has(p) || p === 'final') return;
       this.servei.mostrar(pausat ? 'pausa' : 'joc');
     });
-    on(EV.JOC_FI, (dades) => this.servei.mostrar('final', dades));
+    on(EV.JOC_FI, (dades) => {
+      this.servei.mostrar('final', dades);
+      const idNivell = ctx.dades?.nivell?.id ?? ctx.estat?.nivell?.id ?? 'nivell1';
+      const resultat = dades?.resultat === 'victoria' ? 'victoria' : 'derrota';
+      enviarAnalitica(ctx, `partida/${resultat}/${idNivell}`, `Final ${resultat} · ${idNivell}`);
+    });
     on(EV.TECLA, ({ codi }) => this._tecla(codi));
   },
 
@@ -225,6 +247,13 @@ const base = {
       if (typeof so?.alternarMusica === 'function') {
         const silenciat = so.alternarMusica();
         this.avis(silenciat ? 'so.silenciat' : 'so.actiu', 1.2);
+      }
+      return;
+    }
+    if (codi === 'KeyH' || codi === 'Home') {
+      const perola = ctx.dades?.nivell?.perola;
+      if (perola) {
+        ctx.bus.emit(EV.CAMERA_ANAR, { x: perola.x + 0.5, z: perola.z + 0.5, suau: true });
       }
       return;
     }
@@ -339,5 +368,6 @@ export default [
   targetesCua,
   menus, bestiari, final,
   b14Peniscola,
+  efectesUi,
   ...so,
 ];

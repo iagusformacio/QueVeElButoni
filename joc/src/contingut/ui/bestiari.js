@@ -326,6 +326,8 @@ const modul = {
         }
       };
 
+      const RETRATS_V1_BESTIARI = new Set(['papa_luna', 'tombatossals', 'pasqualet']);
+      let provatV1 = false;
       if (img.style) img.style.display = 'none';
       if (this._estatImatges.get(clauImg) === true) {
         activarCosSencer();
@@ -335,6 +337,11 @@ const modul = {
           activarCosSencer();
         });
         img.addEventListener('error', () => {
+          if (!provatV1 && RETRATS_V1_BESTIARI.has(entrada.id)) {
+            provatV1 = true;
+            img.src = new URL(`../../../recursos_v1/retrats/retrat_${entrada.id}${EXT_IMG}`, import.meta.url).href;
+            return;
+          }
           this._estatImatges.set(clauImg, false);
           if (img.style) img.style.display = 'none';
         });

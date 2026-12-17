@@ -27,52 +27,125 @@ export function urlAudioMusica(nomFitxer) {
   return new URL(`../../../recursos/so/musica/${nomFitxer}`, import.meta.url).href;
 }
 
-/**
- * Cada pista de seqüenciador: tempo, instrument melòdic i arrays d'un pas per
- * corxera. Les pistes de fitxer poden conservar arrays com a reserva offline.
- */
+// Huit compassos de quatre temps. Cada casella és una corxera.
+// El zero allarga la nota anterior i el punt deixa respirar la frase.
+// Cada acord du el baix i les tres veus interiors, en notes MIDI.
+const ACORDS = {
+  rem: [38, 53, 57, 62], rem9: [38, 53, 60, 64], solm: [43, 55, 58, 62],
+  sib: [34, 53, 58, 62], sib7M: [34, 53, 57, 62], fa: [41, 53, 57, 60],
+  do: [36, 52, 55, 60], la: [33, 52, 57, 61], la7: [33, 55, 61, 64],
+  mib: [39, 55, 58, 63], re: [38, 54, 57, 62], sol: [43, 55, 59, 62],
+  sim: [35, 54, 59, 62], mim: [40, 55, 59, 64],
+};
+
+function partitura(tempo, ins, compassos) {
+  const mel = [], baix = [], perc = [], acords = [];
+  for (const [acord, frase, ritme, pols] of compassos) {
+    const veus = ACORDS[acord];
+    acords.push(veus);
+    mel.push(...frase.split(' ').map(n => n === '.' ? null : Number(n)));
+    perc.push(...Array.from(ritme, Number));
+    // Tònica, quinta i octava. Un guió manté el baix.
+    for (const signe of pols) {
+      baix.push(signe === '.' ? null : signe === '-' ? 0
+        : veus[0] + (signe === '5' ? 7 : signe === '8' ? 12 : 0));
+    }
+  }
+  return { tempo, ins, mel, baix, perc, acords };
+}
+
+function llargaria(notes, i) {
+  let n = 1;
+  while (notes[i + n] === 0) n++;
+  return n;
+}
+
+/** Seqüència completa de la cançó original (els 4 moviments seguits). */
+const CANCO_SENCERA = Object.freeze([
+  'butoni_01_intro_joc.mp3',
+  'butoni_02_entre_nivells.mp3',
+  'butoni_03_tornada_festa.mp3',
+  'butoni_04_menu.mp3',
+]);
+
 const PISTES = Object.freeze({
   // «Al Micalet, de nit». Si el MP3 no es pot llegir, conserva la melodia antiga.
   menu: {
     fitxer: 'butoni_04_menu.mp3', bucle: true, reserva: 'menu',
+    llista: ['butoni_04_menu.mp3', 'butoni_01_intro_joc.mp3', 'butoni_02_entre_nivells.mp3', 'butoni_03_tornada_festa.mp3'],
     tempo: 82, ins: 'dolcaina', campanes: [0, 8],
     mel: [74, null, 72, 70, 69, null, 67, null, 66, null, 67, 69, 70, null, 69, null],
     baix: [38, null, null, null, 36, null, null, null, 34, null, null, null, 38, null, null, null],
     perc: [2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
   },
-  // La introducció V-13, una sola volta.
-  intro_joc: { fitxer: 'butoni_01_intro_joc.mp3', bucle: false, reserva: 'calma' },
+  // La introducció V-13: reprodueix tota la cançó seguida durant la seqüència.
+  intro_joc: {
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: false, reserva: 'calma',
+    llista: CANCO_SENCERA,
+  },
   // Retorn al mapa entre nivells, una sola volta.
   mapa: { fitxer: 'butoni_02_entre_nivells.mp3', bucle: false, reserva: 'calma' },
   // Festa de victòria fora del Micalet, una sola volta.
   festa: { fitxer: 'butoni_03_tornada_festa.mp3', bucle: false, reserva: 'crema' },
-  // «Nit de Tots Sants» — molt espaiada, quasi sense percussió.
+  // «Llum de cresol» — la cançó sencera en bucle suau durant la partida.
   calma: {
-    tempo: 74, ins: 'dolcaina',
-    mel: [62, null, null, null, 66, null, 67, null, 69, null, null, null, 67, null, 66, null],
-    baix: [31, null, null, null, null, null, null, null, 34, null, null, null, null, null, null, null],
-    perc: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.72, reserva: 'calma',
+    llista: CANCO_SENCERA,
+    ...partitura(76, 'corda', [
+      ['rem9', '69 0 . 65 64 0 62 .', '00000000', '1---..5.'],
+      ['sib7M','65 0 0 . 69 0 70 .', '00000001', '1---....'],
+      ['fa',   '72 0 69 . 67 65 0 .', '20000000', '1--.5-..'],
+      ['do',   '64 0 0 . . . 60 64', '00000000', '1---....'],
+      ['solm', '67 0 70 0 74 0 . 72', '20000000', '1--.5-..'],
+      ['sib',  '70 0 . 69 65 0 62 .', '00000001', '1---..5.'],
+      ['la7',  '64 0 67 . 65 64 61 0', '20000000', '1--.5-..'],
+      ['rem',  '62 0 0 0 . . . .', '00000000', '1----...'],
+    ]),
   },
-  // «Truc o tracte» — ràpida i entretallada per a les onades.
+  // «Qui toca a la porta?» — cançó sencera en bucle començant per tornada i ritme.
   combat: {
-    tempo: 136, ins: 'dolcaina',
-    mel: [62, 65, 66, 62, 69, 67, 66, 65, 62, 65, 66, 70, 69, 66, 65, 63],
-    baix: [38, null, 38, null, 36, null, 36, null, 34, null, 34, null, 38, null, 36, null],
-    perc: [2, 0, 1, 0, 2, 0, 1, 1, 2, 0, 1, 0, 2, 1, 1, 1],
+    fitxer: 'butoni_03_tornada_festa.mp3', bucle: true, volum: 0.92, reserva: 'combat',
+    llista: ['butoni_03_tornada_festa.mp3', 'butoni_04_menu.mp3', 'butoni_01_intro_joc.mp3', 'butoni_02_entre_nivells.mp3'],
+    ...partitura(124, 'acordio', [
+      ['rem',  '62 . 65 69 . 67 65 .', '30102010', '1-.5-.8.'],
+      ['do',   '64 67 . 72 0 . 67 64', '30012021', '1.5.8..5'],
+      ['sib',  '65 . 62 65 . 70 69 65', '30102010', '1-.5-.8.'],
+      ['la',   '64 0 . 61 64 . . .', '30022011', '1.5.8-..'],
+      ['solm', '70 0 67 . 62 67 . 70', '30102010', '1-.5-.8.'],
+      ['rem',  '69 65 . 62 . 65 69 72', '30012021', '1.5.8..5'],
+      ['la7',  '73 0 69 . 67 64 61 .', '30203022', '1-.5-.8.'],
+      ['rem',  '62 . 69 65 62 0 . .', '30002011', '1.5.1-..'],
+    ]),
   },
-  // «L'Entrada» — marxa mora: metalls, baix altern i tabalet marcat.
+  // «Sota l'arc» — cançó sencera per a l'Entrada Mora.
   entrada_mora: {
-    tempo: 112, ins: 'metall',
-    mel: [66, 67, 69, 70, 69, 67, 66, null, 66, 67, 69, 72, 70, 69, 67, 66],
-    baix: [38, null, 38, null, 41, null, 41, null, 36, null, 36, null, 38, null, 38, null],
-    perc: [2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 1, 1, 1],
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.95, reserva: 'entrada_mora',
+    llista: ['butoni_01_intro_joc.mp3', 'butoni_03_tornada_festa.mp3', 'butoni_04_menu.mp3', 'butoni_02_entre_nivells.mp3'],
+    ...partitura(92, 'metall', [
+      ['re',   '62 0 0 63 66 0 67 .', '40013020', '1--.5-..'],
+      ['mib',  '70 0 67 0 63 0 . .', '40023011', '1--.5-.5'],
+      ['solm', '62 0 67 69 70 0 69 67', '40013020', '1--.5-..'],
+      ['re',   '66 0 0 0 . . 62 66', '40023022', '1--.8-..'],
+      ['sib',  '70 0 0 72 74 0 72 .', '40013020', '1--.5-..'],
+      ['mib',  '75 0 74 72 70 0 . 67', '40023011', '1--.5-.5'],
+      ['solm', '69 70 67 0 . 66 67 63', '40213022', '1--.5-..'],
+      ['re',   '62 0 0 0 0 . . .', '40002011', '1----...'],
+    ]),
   },
-  // «La Cremà» — es conserva per al final del Micalet.
+  // «Espurnes al Micalet» — cançó sencera per al clímax de la Cremà.
   crema: {
-    tempo: 128, ins: 'dolcaina',
-    mel: [69, 71, 73, 76, 74, 73, 71, 69, 67, 69, 71, 73, 76, 74, 73, 71],
-    baix: [41, null, null, null, 38, null, null, null, 36, null, null, null, 43, null, null, null],
-    perc: [2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1],
+    fitxer: 'butoni_03_tornada_festa.mp3', bucle: true, volum: 1.0, reserva: 'crema',
+    llista: ['butoni_03_tornada_festa.mp3', 'butoni_04_menu.mp3', 'butoni_01_intro_joc.mp3', 'butoni_02_entre_nivells.mp3'],
+    ...partitura(132, 'dolcaina', [
+      ['re',   '62 66 69 74 0 . 73 69', '40130120', '1-.5-.8.'],
+      ['sol',  '71 0 67 74 . 71 69 67', '40030121', '1-.5-.8.'],
+      ['sim',  '66 . 71 73 74 0 71 .', '40130120', '1-.5-.8.'],
+      ['la',   '69 0 0 . 64 66 67 69', '40023022', '1--.5-..'],
+      ['re',   '74 0 73 74 0 69 66 .', '40130120', '1-.5-.8.'],
+      ['mim',  '67 71 74 76 0 74 71 .', '40030121', '1-.5-.8.'],
+      ['la7',  '73 0 69 67 64 . 69 73', '40213022', '1-.5-.8.'],
+      ['re',   '74 0 69 66 62 0 . .', '40003011', '1-.5-.1.'],
+    ]),
   },
 });
 
@@ -112,7 +185,11 @@ const modul = {
     const cerca = typeof location !== 'undefined' ? location.search : '';
     const params = new URLSearchParams(cerca);
     // #8 · La música no arranca fins que la persona toca alguna cosa (navegadors).
-    if (!params.has('jugar') && !params.has('intro')) this._esperarGest();
+    if (!params.has('jugar') && !params.has('intro')) {
+      this._esperarGest();
+    } else {
+      this._enganxarDesbloqueigAudio();
+    }
   },
 
   /** #8 · Les pistes demanades abans del primer gest es guarden i s'arrenquen en ell. */
@@ -123,19 +200,48 @@ const modul = {
     }
     this._esperantGest = true;
     this._pistaPendent = 'menu';
-    const gest = () => {
-      window.removeEventListener('pointerdown', gest, true);
-      window.removeEventListener('keydown', gest, true);
+    const gestos = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    const gest = (ev) => {
+      if (ev?.type === 'keydown' && ev.repeat) return;
+      for (const tipus of gestos) window.removeEventListener(tipus, gest, true);
       this._esperantGest = false;
+      try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+      try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
       this.posar(this._pistaPendent ?? 'menu');
     };
-    window.addEventListener('pointerdown', gest, { capture: true, passive: true });
-    window.addEventListener('keydown', gest, { capture: true, passive: true });
+    for (const tipus of gestos) {
+      window.addEventListener(tipus, gest, { capture: true, passive: true });
+    }
+  },
+
+  /** En ?jugar / ?intro garanteix que el primer gest òbriga WebAudio i active la pista pendent. */
+  _enganxarDesbloqueigAudio() {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    if (this._gestAudioEnganxat) return;
+    this._gestAudioEnganxat = true;
+    const gestos = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    const despertar = (ev) => {
+      if (ev?.type === 'keydown' && ev.repeat) return;
+      try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+      try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
+      if (this.pista && this.motor?.audio) this.posar(this.pista);
+      if (this.motor?.audio && this.motor.audio.state !== 'suspended') {
+        for (const tipus of gestos) window.removeEventListener(tipus, despertar, true);
+        this._gestAudioEnganxat = false;
+      }
+    };
+    for (const tipus of gestos) {
+      window.addEventListener(tipus, despertar, { capture: true, passive: true });
+    }
   },
 
   /** Silencia o torna la música (tecla M), sense perdre el compàs. */
   alternar() {
     this.silenciat = !this.silenciat;
+    if (!this.silenciat) {
+      try { this.servei?.desbloquejar?.(); } catch { /* sense àudio */ }
+      try { this.motor?.audio?.resume?.(); } catch { /* sense àudio */ }
+    }
     const s = this.servei;
     if (s?.volum) {
       if (this.silenciat) {
@@ -153,7 +259,20 @@ const modul = {
   posar(nom) {
     const pista = (typeof nom === 'string' && Object.hasOwn(PISTES, nom)) ? nom : null;
     if (this._esperantGest) { this._pistaPendent = pista; return; }
-    if (pista === this.pista) return;
+    if (this.motor?.audio?.state === 'suspended') {
+      try { this.motor.audio.resume?.(); } catch { /* sense àudio */ }
+    }
+    if (pista === this.pista) {
+      if (!pista) return;
+      const pActual = PISTES[pista];
+      const estaSonant = pActual.fitxer
+        ? (!!this.capaFitxer || this._fitxerIntentatToken === this._canvi)
+        : !!this.capa;
+      if (estaSonant || !this.motor?.audio) return;
+      if (pActual.fitxer) this._prepararFitxer(pista, this._canvi);
+      else this._activarSeq(pista);
+      return;
+    }
     this.pista = pista;
     this._canvi += 1;
     const token = this._canvi;
@@ -183,6 +302,7 @@ const modul = {
     const p = PISTES[nom];
     if (!p?.mel?.length) return;
     this._seqPista = nom;
+    this._volta = 0;
     this.pas = 0;
     this.pasDuracio = 60 / p.tempo / 2;
     const a = this.motor?.audio;
@@ -197,10 +317,9 @@ const modul = {
     this.seguent = this.motor.ara() + 0.06;
   },
 
-  /** Carrega i descodifica un MP3 una sola volta per URL. */
-  _carregarBuffer(nom) {
-    const fitxer = PISTES[nom]?.fitxer;
-    if (!fitxer) return Promise.reject(new Error(`la pista ${nom} no és un fitxer`));
+  /** Carrega i descodifica un fitxer MP3 una sola volta per URL. */
+  _carregarBufferFitxer(fitxer) {
+    if (!fitxer) return Promise.reject(new Error('fitxer de música absent'));
     const url = urlAudioMusica(fitxer);
     if (this._buffers.has(url)) return Promise.resolve(this._buffers.get(url));
     if (this._buffersPendents.has(url)) return this._buffersPendents.get(url);
@@ -227,16 +346,18 @@ const modul = {
     return pendent;
   },
 
+  /** Carrega i descodifica un MP3 una sola volta per URL. */
+  _carregarBuffer(nom) {
+    const fitxer = PISTES[nom]?.fitxer;
+    if (!fitxer) return Promise.reject(new Error(`la pista ${nom} no és un fitxer`));
+    return this._carregarBufferFitxer(fitxer);
+  },
+
   /** Programa la descàrrega una sola volta per canvi de pista. */
   _prepararFitxer(nom, token) {
     if (this._fitxerIntentatToken === token) return;
     this._fitxerIntentatToken = token;
-    this._carregarBuffer(nom).then((buffer) => {
-      if (token !== this._canvi || nom !== this.pista) return;
-      this._reproduirFitxer(nom, buffer, token);
-    }).catch((err) => {
-      if (token !== this._canvi || nom !== this.pista) return;
-      this.ctx?.log?.('contingut.so.musica', `fitxer ${nom}`, err?.message ?? err);
+    const activarReserva = () => {
       const reserva = PISTES[nom]?.reserva;
       if (reserva && PISTES[reserva]?.mel?.length) {
         this._activarSeq(reserva);
@@ -246,14 +367,34 @@ const modul = {
         this._fundir(null);
         this._fondreFitxers();
       }
+    };
+    if (!this.motor?.audio?.decodeAudioData) {
+      activarReserva();
+      return;
+    }
+    const pista = PISTES[nom];
+    const primerFitxer = pista?.llista?.[0] ?? pista?.fitxer;
+    this._carregarBufferFitxer(primerFitxer).then((buffer) => {
+      if (token !== this._canvi || nom !== this.pista) return;
+      this._reproduirFitxer(nom, buffer, token, 0, FOS);
+    }).catch((err) => {
+      if (token !== this._canvi || nom !== this.pista) return;
+      this.ctx?.log?.('contingut.so.musica', `fitxer ${nom}`, err?.message ?? err);
+      activarReserva();
     });
   },
 
   /** Reprodueix un fitxer amb AudioBufferSourceNode → guany → bus `musica`. */
-  _reproduirFitxer(nom, buffer, token) {
+  _reproduirFitxer(nom, buffer, token, indexLlista = 0, fosEntrada = FOS) {
     const a = this.motor?.audio;
     if (!a || !this.motor?.busMusica || token !== this._canvi) return;
     const pista = PISTES[nom];
+    const llista = Array.isArray(pista.llista) && pista.llista.length ? pista.llista : [pista.fitxer];
+    const teLlista = llista.length > 1;
+    const seguentIdx = teLlista
+      ? (indexLlista + 1 < llista.length ? indexLlista + 1 : (pista.bucle === true ? 0 : -1))
+      : -1;
+
     this._seqPista = null;
     this._fundir(null);
     this._fondreFitxers();
@@ -261,21 +402,35 @@ const modul = {
     const font = a.createBufferSource();
     const guany = a.createGain();
     font.buffer = buffer;
-    font.loop = pista.bucle === true;
+    font.loop = !teLlista && pista.bucle === true;
     guany.gain.setValueAtTime(0.0001, a.currentTime);
     font.connect(guany);
     guany.connect(this.motor.busMusica);
     const inici = a.currentTime + 0.04;
-    guany.gain.linearRampToValueAtTime(GUANY_PISTA, inici + FOS);
+    const guanyDesti = GUANY_PISTA * (Number.isFinite(pista.volum) ? pista.volum : 1);
+    guany.gain.linearRampToValueAtTime(guanyDesti, inici + Math.max(0.05, fosEntrada));
     const veu = { font, guany, nom, token, acabada: false };
     this._fitxersActius.add(veu);
     this.capaFitxer = veu;
+
+    if (seguentIdx >= 0 && llista[seguentIdx]) {
+      void this._carregarBufferFitxer(llista[seguentIdx]).catch(() => {});
+    }
+
     font.onended = () => {
       veu.acabada = true;
       this._fitxersActius.delete(veu);
       try { font.disconnect(); } catch { /* ja desconnectada */ }
       try { guany.disconnect(); } catch { /* ja desconnectat */ }
       if (this.capaFitxer === veu) this.capaFitxer = null;
+      if (!veu.fosa && seguentIdx >= 0 && token === this._canvi && nom === this.pista) {
+        const segFitxer = llista[seguentIdx];
+        this._carregarBufferFitxer(segFitxer).then((segBuf) => {
+          if (!veu.fosa && token === this._canvi && nom === this.pista) {
+            this._reproduirFitxer(nom, segBuf, token, seguentIdx, 0.12);
+          }
+        }).catch(() => {});
+      }
     };
     try { font.start(inici); }
     catch (e) {
@@ -306,12 +461,14 @@ const modul = {
     if (!capa) this.capa = null;
     for (const node of objectius) {
       try {
-        if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(a.currentTime);
-        else {
-          node.gain.cancelScheduledValues(a.currentTime);
-          node.gain.setValueAtTime(Math.max(0.0001, node.gain.value), a.currentTime);
-        }
-        node.gain.linearRampToValueAtTime(0.0001, a.currentTime + FOS);
+        // Si el crescendo ja ha acabat, la rampa partiria de l'últim esdeveniment
+        // antic. Fixem el valor actual perquè el fos ocupe els 0,8 s sencers.
+        const ara = a.currentTime;
+        const nivell = Math.max(.0001, node.gain.value);
+        if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(ara);
+        else node.gain.cancelScheduledValues(ara);
+        node.gain.setValueAtTime(nivell, ara);
+        node.gain.linearRampToValueAtTime(.0001, ara + FOS);
       } catch { /* el node ja està desconnectat */ }
       if (typeof setTimeout === 'function') {
         setTimeout(() => { try { node.disconnect(); } catch { /* res */ } }, (FOS + 2) * 1000);
@@ -340,6 +497,53 @@ const modul = {
     this.capaFitxer = null;
   },
 
+  /** Alternem instrumentació, arpegis i silencis en un cicle de quatre voltes. */
+  _interpretar(p, i, temps) {
+    const motor = this.motor;
+    const desti = this.capa;
+    const pas = this.pasDuracio;
+    const lloc = i % 8;
+    const compas = Math.floor(i / 8);
+    const volta = this._volta;
+    const calma = p === PISTES.calma;
+    const resposta = compas >= 4;
+    const acord = p.acords[compas];
+    const inici = temps + (p === PISTES.combat && i % 2 ? .043 * pas : 0);
+    const tocar = (veu, nota, durada, volum, pan = 0, retard = 0) =>
+      motor.veuMusical(veu, { freq: freq(nota), durada, volum, pan, inici: inici + retard, desti });
+
+    const nota = p.mel[i];
+    if (nota && !(volta === 2 && compas < 2)) {
+      let veu = p.ins;
+      if (calma && resposta && volta % 2) veu = 'acordio';
+      if (p === PISTES.combat && resposta && volta % 2) veu = 'dolcaina';
+      if (p === PISTES.crema && !resposta && volta % 2) veu = 'metall';
+      const intensitat = (lloc === 0 ? 1 : lloc % 2 ? .79 : .90) * (resposta ? 1 : .93);
+      const llarg = llargaria(p.mel, i);
+      const articulacio = veu === 'corda' ? 1.24 : veu === 'metall' ? .92 : .78;
+      tocar(veu, nota, (llarg - 1 + articulacio) * pas,
+        intensitat * (veu === 'corda' ? .165 : .112), .075);
+    }
+    if (p.baix[i]) {
+      tocar('baix', p.baix[i], (llargaria(p.baix, i) - .16) * pas, lloc ? .079 : .109);
+    }
+    if (!lloc) {
+      // Entrades escalonades i conducció pròxima de les tres veus interiors.
+      for (let j = 1; j <= 3; j++) {
+        tocar('coixi', acord[j], pas * 7.7, calma ? .039 : .032, (j - 2) * .32, j * .014);
+      }
+    }
+    const arpegi = calma ? [1, 2, 3, 2] : [2, 1, 3, 2];
+    if (lloc % 2 && (!nota || volta !== 0 || !calma)) {
+      const index = arpegi[(Math.floor(lloc / 2) + volta) % 4];
+      tocar('corda', acord[index] + (volta === 2 && !nota ? 12 : 0),
+        pas * 1.18, nota ? .043 : .069, -.28, .012);
+    }
+    const accent = p.perc[i];
+    if (accent && (volta !== 2 || accent >= 2)) motor.tabaletMusical({ inici, accent, desti });
+    if (i === p.mel.length - 1) this._volta = (volta + 1) % 4;
+  },
+
   /** Programa un pas de la seqüència que encara està activa. */
   _programarPas(pas, temps) {
     const nom = this._seqPista;
@@ -347,6 +551,7 @@ const modul = {
     const motor = this.motor;
     if (!p?.mel?.length || !motor?.audio || !this.capa) return;
     const desti = this.capa;
+    if (p.acords) return this._interpretar(p, pas, temps);
     const nota = p.mel[pas % p.mel.length];
     if (Number.isFinite(nota)) motor[p.ins]({
       freq: freq(nota), inici: temps, durada: this.pasDuracio * 0.9, volum: 0.14, desti,

@@ -132,7 +132,7 @@ if (typeof globalThis.document === 'undefined') {
 }
 
 const THREE = await import('three');
-const { aplicarBellesaR23 } = await import(join(arrel, 'src/art/bellesa_r23.js'));
+const { aplicarBellesaR23 } = await import(pathToFileURL(join(arrel, 'src/art/bellesa_r23.js')).href);
 
 /* ── l'escena ────────────────────────────────────────────────────────────── */
 

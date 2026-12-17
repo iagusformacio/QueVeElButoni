@@ -9,6 +9,7 @@
  * o si `#ui` / `#fets-pantalla` no existixen.
  */
 import { EV, VERSIO_CONTRACTE } from '../../nucli/contracte.js';
+import { rutaAmbNivell } from './mapa_porta.js';
 
 /** Valors inicials de presentació (no són xifres d'equilibri). */
 const PER_DEFECTE = Object.freeze({
@@ -134,7 +135,7 @@ const modul = {
     const doc = this.doc;
     if (!doc?.addEventListener || this._gestEnganxat) return;
     this._gestEnganxat = true;
-    const gestos = ['pointerdown', 'keydown', 'touchstart'];
+    const gestos = ['pointerdown', 'keydown', 'touchstart', 'click'];
     const gest = (esdeveniment) => {
       if (esdeveniment?.type === 'keydown' && esdeveniment.repeat) return;
       try { this.so()?.desbloquejar?.(); } catch { /* sense audio, fora */ }
@@ -363,10 +364,12 @@ const modul = {
       el.style.placeItems = 'center';
       el.style.backgroundColor = '#0d0812';
     }
-    // El menú no va centrat en grid: és una làmina a pantalla completa.
+    // OC-07: el menú no va centrat en grid (és una làmina a pantalla completa),
+    // però el BESTIARI el pinta un altre mòdul i ha de recuperar el grid net.
     if (el.style) {
       el.style.display = nom === 'menu' ? 'block' : 'grid';
       el.style.placeItems = nom === 'menu' ? 'normal' : 'center';
+      if (nom === 'bestiari') { el.style.display = ''; el.style.placeItems = ''; }
     }
     this.aplicarFonsPintat(el, nom);
     // R18.2: tornar al menú (des de pausa, crèdits o el final) ha de recuperar la
@@ -474,22 +477,79 @@ const modul = {
     if (this._estatImatges.get(FONS_PANTALLA.logo) === true) {
       cap.querySelector?.('h1')?.classList.add('fets-nomes-lectors');
     }
-    this.linia(cap, 'nivell1.nom');
+    // OC-07: classe pròpia per a donar cos i contrast al subtítol del menú.
+    const pobleSeguent = this._pobleHistoriaSeguent();
+    const cerca = typeof location !== 'undefined' ? (location.search || '') : '';
+    const esEntradaDefecte = typeof location !== 'undefined' && !new URLSearchParams(cerca).has('nivell');
+    const subtitol = this.linia(cap, 'nivell1.nom');
+    subtitol.classList?.add('fets-menu-subtitul');
+    if (pobleSeguent && esEntradaDefecte) {
+      const progres = this.ctx.serveis?.obtenir?.('joc.campanya')?.progres?.()
+        ?? this.ctx.dades?.progresCampanya
+        ?? {};
+      const teAvanc = Array.isArray(progres?.guanyats) && progres.guanyats.length > 0;
+      subtitol.textContent = `${teAvanc ? 'Continua la història' : 'Mode història'} · ${pobleSeguent.nom ?? pobleSeguent.id}`;
+    }
     const g = this.grup(ac);
     this.boto(g, 'menu.jugar', () => {
       // PRIMER gest de l'usuari: ací es pot crear l'AudioContext (F.6).
       this.so()?.desbloquejar?.();
+      const obrirHistoria = esEntradaDefecte
+        && pobleSeguent?.id
+        && typeof window !== 'undefined'
+        && typeof window.location?.assign === 'function';
+      let jaNavegat = false;
+      const anarAHistoria = () => {
+        if (jaNavegat) return;
+        jaNavegat = true;
+        if (this.doc?.body && !this.doc.getElementById('carregant')) {
+          const tel = this.doc.createElement('div');
+          tel.id = 'carregant';
+          const caixa = this.doc.createElement('div');
+          caixa.className = 'carregant-caixa';
+          const anell = this.doc.createElement('div');
+          anell.className = 'carregant-escut';
+          const rot = this.doc.createElement('div');
+          rot.className = 'carregant-anell';
+          anell.appendChild(rot);
+          const titol = this.doc.createElement('p');
+          titol.className = 'carregant-sub';
+          titol.textContent = `Obrint ${pobleSeguent.nom || 'el poble'}…`;
+          caixa.append(anell, titol);
+          tel.appendChild(caixa);
+          this.doc.body.appendChild(tel);
+        }
+        window.location.assign(rutaAmbNivell(pobleSeguent.id));
+      };
       // V-13 · la primera vegada, la introducció (vinyetes + «Que ve el Butoni!»).
-      // La intro engega la partida ella sola quan acaba o es salta.
+      // En mode història defecte, quan acaba o es salta entra al poble que toca.
       const intro = this.ctx.serveis?.obtenir?.('motor')?.intro?.();
       let vista = false;
       try { vista = localStorage.getItem('butoni.intro.vista') === '1'; } catch { /* sense storage */ }
       if (intro?.reproduir && !vista && !intro.estadistiques?.()?.acabat) {
         try { localStorage.setItem('butoni.intro.vista', '1'); } catch { /* sense storage */ }
         this.servei.tancar?.();
+        if (obrirHistoria && typeof this.ctx?.bus?.on === 'function') {
+          const desub = this.ctx.bus.on(EV.INTRO_ACABADA, () => {
+            try { desub?.(); } catch { /* res */ }
+            anarAHistoria();
+          });
+        }
         Promise.resolve(intro.reproduir())
-          .then((ok) => { if (!ok) this.ctx.iniciarPartida(); })
-          .catch(() => this.ctx.iniciarPartida());
+          .then((ok) => {
+            if (!ok) {
+              if (obrirHistoria) anarAHistoria();
+              else this.ctx.iniciarPartida();
+            }
+          })
+          .catch(() => {
+            if (obrirHistoria) anarAHistoria();
+            else this.ctx.iniciarPartida();
+          });
+        return;
+      }
+      if (obrirHistoria) {
+        anarAHistoria();
         return;
       }
       this.ctx.iniciarPartida();
@@ -499,12 +559,70 @@ const modul = {
         pobles: this.ctx.dades.campanya.nivells,
         progres: this.ctx.serveis.obtenir('joc.campanya')?.progres?.() ?? this.ctx.dades.progresCampanya,
       }));
+      if (esEntradaDefecte) {
+        const bMicalet = this.doc.createElement('button');
+        bMicalet.type = 'button';
+        bMicalet.id = 'fets-menu-micalet';
+        bMicalet.className = 'secundari';
+        bMicalet.textContent = 'Cau del Micalet (lliure)';
+        bMicalet.addEventListener('click', () => {
+          this.so()?.desbloquejar?.();
+          this.ctx.iniciarPartida();
+        });
+        g.appendChild(bMicalet);
+      }
     }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);
     this.boto(g, 'menu.ajuda', () => this.servei.mostrar('ajuda'), true);
+    this._afegirBotoInstallar(g);
     this.linia(ac, 'ajuda.tecles');
+  },
+
+  /** Torna el primer poble pendent del Mode Història (o el primer de la campanya). */
+  _pobleHistoriaSeguent() {
+    const nivells = this.ctx?.dades?.campanya?.nivells;
+    if (!Array.isArray(nivells) || !nivells.length) return null;
+    const progres = this.ctx.serveis?.obtenir?.('joc.campanya')?.progres?.()
+      ?? this.ctx.dades?.progresCampanya
+      ?? {};
+    const guanyats = new Set(Array.isArray(progres?.guanyats) ? progres.guanyats : []);
+    return nivells.find((n) => n?.id && !guanyats.has(n.id)) ?? nivells[0] ?? null;
+  },
+
+  /** Botó discret d'instal·lació PWA: només apareix quan el navegador ofereix instal·lar. */
+  _afegirBotoInstallar(contenidor) {
+    const win = typeof window !== 'undefined' ? window : null;
+    const bInstall = this.doc.createElement('button');
+    bInstall.type = 'button';
+    bInstall.id = 'fets-menu-installar';
+    bInstall.className = 'secundari';
+    bInstall.textContent = 'Instal·la l’app';
+    bInstall.hidden = !win?.__butoniInstallPrompt;
+    bInstall.addEventListener('click', async () => {
+      const peticio = win?.__butoniInstallPrompt;
+      if (!peticio?.prompt) { bInstall.hidden = true; return; }
+      try {
+        await peticio.prompt();
+        await peticio.userChoice;
+      } catch { /* cancel·lada o no suportada */ }
+      if (win) win.__butoniInstallPrompt = null;
+      bInstall.hidden = true;
+    });
+    contenidor.appendChild(bInstall);
+
+    if (win?.addEventListener && !this._installOient) {
+      this._installOient = true;
+      win.addEventListener('butoni:install-disponible', () => {
+        const node = this.doc?.getElementById?.('fets-menu-installar');
+        if (node) node.hidden = false;
+      });
+      win.addEventListener('butoni:install-completada', () => {
+        const node = this.doc?.getElementById?.('fets-menu-installar');
+        if (node) node.hidden = true;
+      });
+    }
   },
 
   pintarPausa(cos, t) {
@@ -534,6 +652,21 @@ const modul = {
     this.linia(cos, 'credits.coordinacio');
     this.linia(cos, 'credits.impuls');
     this.linia(cos, 'credits.musica');
+    // OC-03: quan l'autor enganxe l'URL de YouTube a credits.musica_enllac,
+    // el crèdit es torna clicable sense tocar cap més codi.
+    const urlMusica = String(t('credits.musica_enllac') ?? '').trim();
+    if (/^https:\/\//.test(urlMusica)) {
+      const enllac = this.doc.createElement('a');
+      enllac.href = urlMusica;
+      enllac.target = '_blank';
+      enllac.rel = 'noopener noreferrer';
+      enllac.textContent = 'IAgus Formació — https://www.youtube.com/@iagusformacio';
+      enllac.title = t('credits.musica');
+      cos.appendChild(enllac);
+    }
+    if (this.ctx.t?.te?.('credits.contacte')) {
+      this.linia(cos, 'credits.contacte');
+    }
     this.linia(cos, 'credits.il·lustracions');
     this.linia(cos, 'credits.fonts');
     this.linia(cos, 'credits.fonts.text');

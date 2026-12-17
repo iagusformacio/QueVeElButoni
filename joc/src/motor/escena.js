@@ -45,17 +45,18 @@ export function crearEscena(ctx) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: false,
   });
-  // V-01b: densitat de píxels real de la pantalla (fins a 2). Abans era 1 fix.
-  const DPR_MAX = 2;
+  // Densitat de píxels nítida fins a 1,5 sense sobrecàrrega extrema en HiDPI 4K.
+  const DPR_MAX = 1.5;
   const dpr = () => Math.max(1, Math.min(DPR_MAX, Number(globalThis.devicePixelRatio) || 1));
   renderer.setPixelRatio(dpr());
   // ACES Filmic: els colors no es cremen i les torxes mantenen el detall.
   if ('toneMapping' in renderer) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16; // R11.2.2 · murs de roca llegibles
+    renderer.toneMappingExposure = 1.22; // contrast càlid sobre pedra, rajola i coure
   }
-  // Ombres reals (PCFSoft) — V-01b. Els mapes els demanen les llums de `torxes.js`.
-  renderer.shadowMap.enabled = true;
+  // Una sola ombra direccional suau (1024×1024 cada 3 frames) per defecte en qualitat alta.
+  const potOmbresReals = ctx?.config?.ombresReals !== false;
+  renderer.shadowMap.enabled = potOmbresReals && ctx?.config?.qualitat !== 'baixa' && ctx?.config?.qualitat !== 'retro';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(COLOR_FONS, 1);
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -124,15 +125,28 @@ export function crearEscena(ctx) {
    * Mesura el contenidor i redimensiona el buffer intern i el canvas CSS.
    */
   function redimensionar() {
+    pendent = false;
     const rect = contenidor.getBoundingClientRect();
     const amplada = Math.max(1, Math.round(rect.width || window.innerWidth));
     const alcada = Math.max(1, Math.round(rect.height || window.innerHeight));
+    // La càmera necessita l'aspecte anterior per conservar el zoom en caselles.
+    const aspecte = amplada / alcada;
+    if (cameraRef.three && cameraRef.three.aspect !== aspecte) {
+      if (cameraRef.ctl?.actualitzaAspecte) cameraRef.ctl.actualitzaAspecte(aspecte);
+      else {
+        cameraRef.three.aspect = aspecte;
+        cameraRef.three.updateProjectionMatrix();
+      }
+    }
     estat.amplada = amplada;
     estat.alcada = alcada;
-    renderer.setPixelRatio(estat.qualitat === 'retro' ? 1 : dpr());
+    const densitat = estat.qualitat === 'retro' ? 1 : dpr();
+    if (renderer.getPixelRatio() !== densitat) renderer.setPixelRatio(densitat);
     const ampleIntern = Math.max(1, Math.round(amplada * estat.escala));
     const altIntern = Math.max(1, Math.round(alcada * estat.escala));
-    renderer.setSize(ampleIntern, altIntern, false); // false: el CSS el portem nosaltres
+    if (llenç.width !== Math.floor(ampleIntern * densitat) || llenç.height !== Math.floor(altIntern * densitat)) {
+      renderer.setSize(ampleIntern, altIntern, false);
+    }
     llenç.style.width = `${amplada}px`;
     llenç.style.height = `${alcada}px`;
   }
@@ -144,8 +158,8 @@ export function crearEscena(ctx) {
   function posarQualitat(qualitat) {
     estat.qualitat = normalitzaQualitat(qualitat);
     estat.escala = estat.escalaFixada ?? ESCALES[estat.qualitat];
-    // Les ombres reals no caben en qualitat baixa (màquines fluixes).
-    if (renderer.shadowMap) renderer.shadowMap.enabled = estat.qualitat !== 'baixa' && estat.qualitat !== 'retro';
+    // Les ombres reals només entren si s'han demanat explícitament (?ombres=1) i la qualitat no és baixa/retro.
+    if (renderer.shadowMap) renderer.shadowMap.enabled = potOmbresReals && estat.qualitat !== 'baixa' && estat.qualitat !== 'retro';
     llenç.style.imageRendering = QUALITATS_PIXELADES.has(estat.qualitat) ? 'pixelated' : 'auto';
     redimensionar();
     if (typeof ctx?.log === 'function') ctx.log('motor', `qualitat: ${estat.qualitat} (escala ${estat.escala})`);
@@ -228,6 +242,7 @@ export function crearEscena(ctx) {
    * `render()` d'ací no s'executa mai).
    */
   function prepararFotograma() {
+    if (pendent) redimensionar();
     const sm = renderer.shadowMap;
     if (!sm?.enabled || OMBRES_CADA_FOTOGRAMES <= 1) return;
     sm.autoUpdate = false;
@@ -245,23 +260,10 @@ export function crearEscena(ctx) {
   // La càmera l'assigna `camera.js` (és el motor qui decidix quan i com).
   const cameraRef = { three: null, ctl: null };
 
-  let pendent = 0;
-  /** Redimensiona com a molt una vegada per fotograma. */
-  function demanarRedimensio() {
-    if (pendent) return;
-    pendent = requestAnimationFrame(() => {
-      pendent = 0;
-      redimensionar();
-    });
-  }
-
+  // Canviar la mida del llenç l'esborra. Esperem fins que el motor el torne a pintar.
+  let pendent = false;
   function enRedimensio() {
-    demanarRedimensio();
-    if (cameraRef.ctl) {
-      cameraRef.three.aspect = estat.amplada / estat.alcada;
-      cameraRef.three.updateProjectionMatrix();
-      cameraRef.ctl.actualitzaAspecte?.(estat.amplada / estat.alcada);
-    }
+    pendent = true;
   }
   window.addEventListener('resize', enRedimensio);
   let observador = null;
@@ -276,7 +278,6 @@ export function crearEscena(ctx) {
   function destruir() {
     window.removeEventListener('resize', enRedimensio);
     observador?.disconnect();
-    if (pendent) cancelAnimationFrame(pendent);
     renderer.dispose();
     llenç.remove();
   }

@@ -57,7 +57,7 @@ test('T4 · la qualitat baixa es decidix abans de construir art en una pantalla 
   const menus = llegir('src/contingut/ui/menus.js');
   assert.match(principal, /function esPantallaTactil\(\)/);
   assert.match(principal, /qualitat: qualitatUrl \|\| \(tactil \? qualitatTactil : 'alta'\)/);
-  assert.match(principal, /tactil,\n  qualitatTactil,/);
+  assert.match(principal, /tactil,\r?\n  qualitatTactil,/);
   assert.match(menus, /ctx\?\.config\?\.tactil === true/);
   assert.match(menus, /this\.opcions\.qualitat = ctx\.config\.qualitat/);
 });

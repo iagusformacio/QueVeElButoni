@@ -17,12 +17,13 @@ Tot en valencià. Un «continua» = **3 hores de treball sense parar**: acabes u
 ## Disseny (no es discutix)
 Ningú mor ni rep colps; valentia; derrota amable. La Iaia ho explica tot la primera vegada. Rajola valenciana, folklore real. Campanya La Terreta: 0 Morella · 1 Peníscola (Papa Luna) · 2 Castelló (Tombatossals) · 3 Vila-real (Pasqualet, Tirorí).
 
-## Prioritat ara (issues obertes amb etiqueta `lliure`, per orde)
-1. **#2 B16** Castelló i Vila-real (la PR #13 està feta: cal rebase sobre `main`).
-2. **#17 T1** playtest automàtic de tots els nivells · **#18 T2** equilibri · **#19 T3** tutorial de la Iaia · **#20 T4** mòbil i PWA · **#21 T5** finals i crèdits (depén de #2).
-3. #3 P3: comprova si la pantalla final ja diu el que diu el nivell; si és així, tanca-la amb un comentari.
+## Prioritat ara (estat real, 15/12/2026)
+1. **#2 B16** Castelló i Vila-real: integrats i jugables (Tombatossals i Pasqualet/Tirorí); làmines finals pròpies cablejades.
+2. **T1–T5** fetes: T1 playtest de nivells · T2 equilibri (pendent ampliar simulació a Castelló/Vila-real/Micalet a OC-04) · T3 tutorial de la Iaia · T4 mòbil i PWA · T5 finals i crèdits.
+3. **OC-01** tancat (582 proves portables a Windows/Linux) · **OC-02** HUD 412×915 / 1280×720 / 1600×800 fet · **OC-03** crèdits Agustin Gil i docs al dia · **OC-07** salt visual UI 2D i **OC-04** simulador T2, següents a la llista de `PLA_OPENCODE.md`.
+4. #3 P3: comprova si la pantalla final ja diu el que diu el nivell; si és així, tanca-la amb un comentari.
 
-Les issues T1–T5 són llargues (1–3 h cada una): fes-ne una de començament a fi, amb un sol push al final.
+Full complet: `PLA_OPENCODE.md`. Revisió amb evidències i priority: `REVISIO_ANTIGRAVITY.md`. Les proves s'executen amb `cd joc; node --test proves/*.prova.mjs` (0 fail).
 
 Si l'issue no te la pots marcar (error «Resource not accessible by integration»), escriu «AGAFE <nom>» al títol de la PR i continua.
 

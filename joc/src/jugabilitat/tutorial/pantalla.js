@@ -264,7 +264,10 @@ const pantalla = {
     bloc.innerHTML = '<b>Els set passos del començament</b><ol>'
       + PASSOS.map((id) => `<li><em>${OBJECTIUS[id]}</em> — ${DIU[id]}</li>`).join('')
       + '</ol>';
-    pantalla.appendChild(bloc);
+    // OC-07: dins de `.fets-targeta-cos`, que té scroll intern, perquè la llista
+    // no pengi per davall de la vora del modal (REVISIO_ANTIGRAVITY, punt 7).
+    const cos = pantalla.querySelector?.('.fets-targeta-cos');
+    (cos ?? pantalla).appendChild(bloc);
     this._blocAjuda = bloc;
   },
 

@@ -220,6 +220,117 @@ function pintarCelda(llenc, col, fila, fn) {
 }
 
 /** Genera i posa en memòria cau l'atles 64x64 (difús + emissiu) compartit per criatures i mobles. */
+// Detall fix del bestiari. Només s’actualitza l’atles emissiu menut durant el joc.
+function pintarAtlesFi(llenc) {
+  const base = construirTextura(llenc, false);
+  if (!base.image?.getContext) return base;
+  const full = document.createElement('canvas');
+  full.width = full.height = 512;
+  const g = full.getContext('2d');
+  if (!g?.drawImage || !g.createRadialGradient) return base;
+  g.drawImage(base.image, 0, 0, 512, 512);
+  const atzar = prng(713);
+  const cel = (x, y, pintar) => {
+    g.save();
+    g.translate(x * 128, y * 128);
+    g.beginPath();
+    g.rect(0, 0, 128, 128);
+    g.clip();
+    pintar();
+    g.restore();
+  };
+  cel(0, 0, () => {
+    // Metxes solapades, amb una veta de llum al llarg de cada fibra.
+    g.fillStyle = '#e0cfbc';
+    g.fillRect(0, 0, 128, 128);
+    g.lineCap = 'round';
+    for (let fila = 16; fila >= -3; fila--) {
+      for (let i = 0; i < 29; i++) {
+        const x = i * 5 - 8 + atzar() * 5;
+        const y = fila * 8 + atzar() * 7;
+        const gir = Math.sin(x * 0.13 + y * 0.061) * 5 + atzar() * 5 - 2;
+        const llarg = 11 + atzar() * 15;
+        g.fillStyle = atzar() < 0.5 ? '#68432f51' : '#fff3d97b';
+        g.beginPath();
+        g.moveTo(x - 4, y);
+        g.quadraticCurveTo(x + gir - 4, y + llarg * 0.7, x + gir, y + llarg);
+        g.quadraticCurveTo(x + gir + 4, y + llarg * 0.4, x + 3, y);
+        g.fill();
+        g.strokeStyle = '#fff9e975';
+        g.lineWidth = 0.6 + atzar();
+        g.beginPath(); g.moveTo(x, y);
+        g.quadraticCurveTo(x + gir, y + 6, x + gir, y + llarg * 0.84); g.stroke();
+      }
+    }
+  });
+  cel(2, 0, () => {
+    // Les espardenyes usen el marge que queda fora de la tela de les robes.
+    for (let x = 0; x < 128; x += 24) {
+      g.fillStyle = '#971c10';
+      g.fillRect(x, 0, 12, 13);
+    }
+    for (let i = 0; i < 128; i += 3) {
+      g.fillStyle = '#62395324'; g.fillRect(i, 0, 1, 128);
+      g.fillStyle = '#fff7dd78'; g.fillRect(0, i, 128, 1);
+    }
+  });
+  cel(2, 1, () => {
+    for (let i = 0; i < 11; i++) {
+      const y = i * 12 + 2;
+      g.strokeStyle = '#75422b4d';
+      g.beginPath(); g.moveTo(0, y);
+      g.quadraticCurveTo(64, y + 6, 128, y); g.stroke();
+    }
+  });
+  cel(3, 1, () => {
+    // Seda de flors amb tiges entrellaçades i un fil de llum al centre.
+    g.fillStyle = '#b2a1c2'; g.fillRect(0, 0, 128, 128);
+    for (let fila = 0; fila < 5; fila++) {
+      const y = 16 + fila * 24;
+      g.strokeStyle = '#fbe3ac'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(0, y);
+      for (let i = 0; i < 4; i++) g.quadraticCurveTo(i * 32 + 16, y + (i % 2 ? 14 : -14), i * 32 + 32, y);
+      g.stroke();
+      for (let i = 0; i < 4; i++) {
+        const x = 16 + i * 32 + fila % 2 * 12;
+        g.save(); g.translate(x, y); g.rotate(fila + i);
+        for (let j = 0; j < 5; j++) {
+          g.rotate(2 * Math.PI / 5);
+          g.fillStyle = j % 2 ? '#f5cb91' : '#fff5db';
+          g.beginPath(); g.ellipse(0, 5, 2.8, 5.2, 0, 0, 2 * Math.PI); g.fill();
+        }
+        g.fillStyle = '#642437'; g.beginPath(); g.arc(0, 0, 2.4, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+    }
+  });
+  cel(0, 2, () => {
+    const iris = g.createRadialGradient(64, 69, 4, 64, 64, 61);
+    for (const [lloc, color] of [[0, '#fff3ac'], [0.52, '#ffbe22'], [0.83, '#ae470a'], [1, '#35152a']]) {
+      iris.addColorStop(lloc, color);
+    }
+    g.fillStyle = iris; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 92; i++) {
+      const angle = i * 2.4;
+      const radi = 28 + atzar() * 16;
+      g.strokeStyle = i % 2 ? '#ffec8588' : '#611c154d';
+      g.beginPath(); g.moveTo(64 + Math.sin(angle) * radi, 64 + Math.cos(angle) * radi);
+      g.lineTo(64 + Math.sin(angle) * 54, 64 + Math.cos(angle) * 54); g.stroke();
+    }
+    g.fillStyle = '#1c1022'; g.beginPath(); g.ellipse(64, 65, 17, 29, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fffdf1';
+    for (const [x, y, radi] of [[53, 44, 9], [76, 80, 4]]) {
+      g.beginPath(); g.arc(x, y, radi, 0, Math.PI * 2); g.fill();
+    }
+  });
+  // Filtratge de les fibres a distància. Els marges de cada cel·la eviten barrejar teixits.
+  base.generateMipmaps = true;
+  base.minFilter = THREE.LinearMipmapLinearFilter;
+  base.image = full;
+  base.needsUpdate = true;
+  return base;
+}
+
 export function obtenirAtlesCriatures() {
   if (cacheAtles) return cacheAtles;
   const dif = crearLlenc(64, 64);
@@ -231,7 +342,7 @@ export function obtenirAtlesCriatures() {
     px(0xd8d2cc, ((x + (y >> 1)) % 4 === 0 && y % 3 !== 0 ? -26 : r > 0.72 ? 20 : -6) + (r - 0.5) * 18);
   });
   pintarCelda(dif, 1, 0, (x, y, px) => {
-    px(0xe8ded8, ((y === 5 || y === 9 || y === 12) && x > 2 && x < 13 ? -24 : 0) + (hash2d(x, y, 23) - 0.5) * 14);
+    px(0xfff2e8, (hash2d(x, y, 23) - 0.5) * 9 - Math.abs(x - 7.5) * 1.4);
   });
   pintarCelda(dif, 2, 0, (x, y, px) => {
     px(0xe6e1d6, ((x + y) & 1 ? 10 : -10) + (y === 13 && (x & 1) === 0 ? -38 : 0));
@@ -256,14 +367,14 @@ export function obtenirAtlesCriatures() {
     if (d < 1.25) px(0xffe042, 0);
     else if (d < 2.85) px(0xf472a8, (x + y) & 1 ? 10 : -8);
     else if (d < 3.6 && (x + y) % 3 === 0) px(0x56c266, 0);
-    else px(0x5e3c7e, (x + y) & 1 ? 8 : -8);
+    else px(0xe8d8ef, (x + y) & 1 ? 8 : -8);
   });
   pintarCelda(dif, 0, 2, (x, y, px) => {
     const dx = x - 7.5, dy = y - 7.5, d2 = dx * dx + dy * dy;
     if (x >= 6 && x <= 7 && y >= 5 && y <= 6) { px(0xffffff, 0); emi.posarHex(x, 32 + y, 0xfff6b0); }
     else if (Math.abs(dx) <= 1.8 && Math.abs(dy) <= 3.1) { px(0x1b0f1e, 0); emi.posarHex(x, 32 + y, 0x120810); }
-    else if (d2 < 34) { px(0xffe036, -d2 * 1.1); emi.posarHex(x, 32 + y, 0xffcc22, -d2 * 1.4); }
-    else { px(0xd99218, -14); emi.posarHex(x, 32 + y, 0x804800); }
+    else if (d2 < 34) { px(0xffe036, -d2 * 1.1); emi.posarHex(x, 32 + y, 0xb17612, -d2 * 2.2); }
+    else { px(0xd99218, -14); emi.posarHex(x, 32 + y, 0x3a1600); }
   });
   pintarCelda(dif, 1, 2, (x, y, px) => {
     const d2 = (x - 7.5) ** 2 + (y - 7.5) ** 2;
@@ -305,15 +416,16 @@ export function obtenirAtlesCriatures() {
   });
 
   const gen = generacioCache;
-  cacheAtles = { difus: construirTextura(dif, false), emissiu: construirTextura(emi, false), _dif: dif, _emi: emi, _pasMagia: -1 };
+  cacheAtles = { difus: pintarAtlesFi(dif), emissiu: construirTextura(emi, false), _dif: dif, _emi: emi, _pasMagia: -1 };
   if (cacheAtles.difus?.image?.getContext) {
     for (const [clauMat, [col, fila]] of CELDA_MATERIAL_ATLES) {
       void carregarImatgePintada(FITXERS_MATERIAL[clauMat]).then((img) => {
         if (!img || gen !== generacioCache || !cacheAtles) return;
         const c2d = cacheAtles.difus.image.getContext('2d');
         if (!c2d?.drawImage) return;
-        c2d.save(); c2d.imageSmoothingEnabled = false; c2d.globalAlpha = 0.65;
-        c2d.drawImage(img, col * 16, fila * 16, 16, 16); c2d.restore();
+        c2d.save(); c2d.imageSmoothingEnabled = true; c2d.globalAlpha = 0.49;
+        const mida = cacheAtles.difus.image.width / 4;
+        c2d.drawImage(img, col * mida, fila * mida, mida, mida); c2d.restore();
         cacheAtles.difus.needsUpdate = true;
       });
     }
@@ -541,24 +653,24 @@ export function actualitzarTextures(dt) {
   const pas = Math.floor(tempsAigua * 10);
   if (cacheAtles?._dif && pas !== cacheAtles._pasMagia) {
     cacheAtles._pasMagia = pas;
-    const { _dif: dif, _emi: emi, difus, emissiu } = cacheAtles;
+    const { _emi: emi, emissiu } = cacheAtles;
     const fase = tempsAigua * 4.2;
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
       const d = Math.hypot(x - 7.5, y - 7.5);
       const ona = Math.round(Math.sin(d * 1.4 - fase) * 22 + Math.cos((x - y) * 0.7 + fase) * 8);
-      dif.posarHex(48 + x, 48 + y, 0xffffff, (d < 3.6 ? 28 : -12) + ona);
       emi.posarHex(48 + x, 48 + y, 0x584e68, (d < 3.6 ? 28 : -14) + ona);
       const b2 = (x - 7.5) ** 2 + (y - 7.5) ** 2;
       const brasa = b2 < 8 ? 0xfff0a0 : b2 < 26 ? 0xff6224 : 0x8a1e14;
       const batec = Math.round(Math.sin(fase * 1.5 + d * 0.6) * 18);
-      dif.posarHex(16 + x, 32 + y, brasa, batec);
       emi.posarHex(16 + x, 32 + y, brasa, batec);
     }
-    for (const [ll, tx] of [[dif, difus], [emi, emissiu]]) {
-      const c2d = tx?.image?.getContext?.('2d');
-      if (c2d) { const im = c2d.createImageData(64, 64); im.data.set(ll.dades); c2d.putImageData(im, 0, 0); }
-      if (tx) tx.needsUpdate = true;
+    const g = emissiu.image?.getContext?.('2d');
+    if (g) {
+      const imatge = g.createImageData(64, 64);
+      imatge.data.set(emi.dades);
+      g.putImageData(imatge, 0, 0);
     }
+    emissiu.needsUpdate = true;
   }
   const aigua = cacheTerreny.get('aigua');
   if (!aigua) return;

@@ -116,6 +116,8 @@ export function actualitzarMaterialsRajola(escena) {
     mat.metalness = 0;
     mat.emissive?.setHex(0x000000);
     mat.userData.r10Rajola = true;
+    // Cada projecció de coordenades necessita el seu propi programa de GPU.
+    const clauAnterior = mat.customProgramCacheKey?.() ?? '';
     const abans = mat.onBeforeCompile;
     mat.onBeforeCompile = function (shader, renderer) {
       abans?.call(this, shader, renderer);
@@ -132,7 +134,7 @@ export function actualitzarMaterialsRajola(escena) {
       shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
         '#include <color_fragment>\n diffuseColor.rgb *= vRajolaTo;');
     };
-    mat.customProgramCacheKey = () => 'rajola-valenciana-R11.2.1';
+    mat.customProgramCacheKey = () => 'rajola-valenciana-R11.2.1:' + clauAnterior;
     mat.needsUpdate = true;
   });
   return nous;

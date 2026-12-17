@@ -471,9 +471,15 @@
 }
 #ui .fets-targeta-cos, #ui .fets-final-cos {
   overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: .2rem .8rem;
   scrollbar-color: var(--fets-morat) #1a1024;
 }
+/* OC-07 · el modal «Com es juga» no desborda: la llista dels set passos
+   vivix dins de `.fets-targeta-cos` i fa scroll intern dins del marc. */
+#ui .fets-targeta:has(.fets-tut-ajuda-llista) .fets-targeta-cos { max-height: 70vh; }
+#ui .fets-tut-ajuda-llista { max-height: none; overflow: visible; }
 #ui .fets-targeta h1, #ui .fets-final h1 { font-size: clamp(1.8rem, 5vw, 3rem); }
 #ui .fets-targeta h3, #ui .fets-final h3 {
   margin: .8rem 0 .25rem;
@@ -500,6 +506,26 @@
   border-color: #9b6fc0;
 }
 #ui .fets-menu-botons button.secundari:hover, #ui .fets-bestiari-tanca:hover { background: #5b3a75; }
+/* OC-07 · especificitat superior a `#ui .fets-pantalla button` (0,2,1):
+   tancar i pestanyes inactives musten text clar sobre morat fosc, no el fons
+   `ui_boto_normal.webp` amb text negre. */
+#ui .fets-pantalla .fets-bestiari-tanca,
+#ui #fets-pantalla .fets-bestiari-pestanyes button {
+  color: #ede3d1;
+  background: #412a55;
+  background-image: none;
+  border: 1px solid #9b6fc0;
+  border-radius: 4px;
+}
+#ui #fets-pantalla .fets-bestiari-pestanyes button.activa,
+#ui #fets-pantalla .fets-bestiari-pestanyes button[aria-selected="true"] {
+  color: #1a0f08;
+  background: var(--fets-taronja);
+  background-image: none;
+  border-color: var(--fets-taronja-clar);
+}
+#ui #fets-pantalla .fets-bestiari-pestanyes button:hover { background: #5b3a75; color: #ede3d1; }
+#ui #fets-pantalla .fets-bestiari-pestanyes button.activa:hover { background: var(--fets-taronja-clar); color: #1a0f08; }
 
 /* --- Opcions -------------------------------------------------------------- */
 #ui .fets-opcions { display: flex; flex-direction: column; gap: .55rem; margin: .8rem auto; max-width: 32rem; }
@@ -535,6 +561,21 @@
 }
 #ui .fets-fonts a { color: var(--fets-taronja-clar); font-size: .78rem; text-decoration: none; }
 #ui .fets-fonts a:hover { color: var(--fets-taronja); text-decoration: underline; }
+/* OC-07 · scrollbars fosques (morat/fusta/or), no la barra blanca de Chromium. */
+#ui .fets-fonts, #ui .fets-bestiari-llista, #ui .fets-targeta-cos {
+  scrollbar-width: thin;
+  scrollbar-color: #9b6fc0 #1a1024;
+}
+#ui .fets-fonts::-webkit-scrollbar, #ui .fets-bestiari-llista::-webkit-scrollbar,
+#ui .fets-targeta-cos::-webkit-scrollbar { width: 10px; height: 10px; }
+#ui .fets-fonts::-webkit-scrollbar-track, #ui .fets-bestiari-llista::-webkit-scrollbar-track,
+#ui .fets-targeta-cos::-webkit-scrollbar-track { background: #1a1024; }
+#ui .fets-fonts::-webkit-scrollbar-thumb, #ui .fets-bestiari-llista::-webkit-scrollbar-thumb,
+#ui .fets-targeta-cos::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9b6fc0, #412a55);
+  border: 2px solid #1a1024;
+  border-radius: 6px;
+}
 
 /* --- Bestiari ------------------------------------------------------------- */
 #ui .fets-bestiari { width: min(1050px, 95vw); }
@@ -692,16 +733,33 @@
   border: 0;
 }
 #ui .fets-menu-col h2 {
-  font-size: clamp(.95rem, 1.7vw, 1.3rem);
-  margin: 0 0 .2rem;
+  font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+  margin: 0 0 .25rem;
   letter-spacing: .02em;
-  text-shadow: 0 2px 8px #000e;
+  color: #f3e6cb;
+  font-weight: 600;
+  text-shadow: 0 2px 8px #000e, 0 0 18px #ff8a1f55;
+}
+/* OC-07 · «El Cau del Micalet» deixa de ser menut i fosc (REVISIO, punt 15). */
+#ui .fets-menu-col p.fets-menu-subtitul,
+#ui .fets-menu-capcal h2 {
+  color: #f0dfbd;
+  font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+  opacity: 1;
+  text-shadow: 0 2px 8px #000e, 0 0 18px #ff8a1f66;
 }
 #ui .fets-menu-col p {
   margin: .1rem 0;
   font-size: .86rem;
   opacity: .86;
   text-shadow: 0 2px 6px #000e;
+}
+#ui .fets-menu-col p.fets-menu-subtitul {
+  font-size: clamp(1.05rem, 1.9vw, 1.45rem);
+  font-weight: 600;
+  color: #f0dfbd;
+  opacity: 1;
+  text-shadow: 0 2px 8px #000e, 0 0 18px #ff8a1f66;
 }
 #ui .fets-menu-col .fets-menu-botons {
   justify-content: center;
@@ -759,4 +817,216 @@
      telèfon (mesurat: y=922 en una pantalla de 915). Amb dit, la tira sencera
      puja a 48 px i així els botons hi caben de dalt a baix. */
   #ui .fets-contingut { max-height: 48px; }
+}
+
+/* === Poliment modern v1 (glassmorphism, relleu, microinteraccions i FX) === */
+#ui .fets-marc,
+#ui .fets-hud,
+#ui .fets-panell,
+#ui .fets-minimapa,
+#ui .fets-targeta,
+#ui .fets-bestiari,
+#ui .fets-final {
+  backdrop-filter: blur(10px) saturate(1.16);
+  -webkit-backdrop-filter: blur(10px) saturate(1.16);
+  border-color: rgba(255, 198, 112, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 166, 0.2),
+    inset 0 0 22px rgba(8, 4, 14, 0.65),
+    0 12px 32px rgba(0, 0, 0, 0.56);
+}
+
+#ui .fets-hud {
+  background: linear-gradient(180deg, rgba(24, 14, 28, 0.88), rgba(16, 10, 22, 0.78));
+  border-bottom: 1px solid rgba(255, 174, 66, 0.38);
+}
+
+#ui .fets-panell {
+  background: linear-gradient(180deg, rgba(31, 18, 36, 0.88), rgba(15, 9, 20, 0.94));
+  border-radius: 10px 10px 0 0;
+}
+
+#ui .fets-element,
+#ui .fets-boto-mini,
+#ui .fets-pestanya {
+  transition: transform .14s cubic-bezier(.22, .68, .35, 1),
+    box-shadow .16s ease,
+    border-color .16s ease,
+    background-color .16s ease;
+}
+
+#ui .fets-element:hover {
+  box-shadow: 0 4px 12px rgba(255, 138, 31, 0.28);
+}
+
+#ui .fets-element:active,
+#ui .fets-boto-mini:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Menú principal i modals: entrada suau, llum daurada i reflex al botó clau */
+@keyframes fets-entrada-suau {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fets-reflex {
+  0%, 72% { transform: translateX(-140%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+#ui .fets-targeta,
+#ui .fets-bestiari,
+#ui .fets-final,
+#ui .fets-menu-col {
+  animation: fets-entrada-suau .28s cubic-bezier(.2, .8, .25, 1) both;
+}
+
+#ui .fets-menu-col h1,
+#ui .fets-targeta h1,
+#ui .fets-final h1 {
+  text-shadow: 0 2px 14px rgba(255, 152, 48, 0.36), 0 3px 6px rgba(0, 0, 0, 0.85);
+}
+
+#ui .fets-menu-botons button:not(.secundari),
+#ui #fets-jugar {
+  position: relative;
+  overflow: hidden;
+  transition: transform .14s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+#ui .fets-menu-botons button:not(.secundari)::after,
+#ui #fets-jugar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 224, 0.35), transparent);
+  pointer-events: none;
+  animation: fets-reflex 5.5s ease-in-out infinite;
+}
+
+#ui .fets-menu-botons button:hover,
+#ui #fets-jugar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 138, 31, 0.34);
+}
+
+/* Minimapa modern i avís visual d'amenaça */
+#ui .fets-minimapa {
+  border-radius: 8px;
+  padding: .42rem;
+  background: linear-gradient(180deg, rgba(26, 16, 32, 0.9), rgba(14, 9, 20, 0.94));
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+
+#ui .fets-minimapa.te-amenaca {
+  border-color: rgba(255, 96, 56, 0.85);
+  box-shadow:
+    inset 0 0 14px rgba(255, 80, 48, 0.25),
+    0 0 18px rgba(255, 88, 46, 0.36);
+}
+
+#ui .fets-minimapa.te-amenaca .fets-minimapa-titol {
+  color: #ffb69e;
+}
+
+#ui .fets-minimapa canvas {
+  image-rendering: auto;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 210, 140, 0.28);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.72);
+}
+
+/* Capa d'efectes especials 2D (partícules de torxa i vinyetes d'esdeveniments) */
+#ui .fets-fx-capa,
+#ui .fets-fx-vinyeta {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#ui .fets-fx-vinyeta {
+  z-index: 75;
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+
+#ui .fets-fx-vinyeta.fets-fx-vinyeta--onada {
+  opacity: 1;
+  box-shadow: inset 0 0 95px rgba(255, 162, 54, 0.42);
+}
+
+#ui .fets-fx-vinyeta.fets-fx-vinyeta--perill {
+  opacity: 1;
+  box-shadow: inset 0 0 105px rgba(255, 68, 48, 0.48);
+}
+
+#ui .fets-fx-capa {
+  z-index: 85;
+  overflow: hidden;
+}
+
+#ui .fets-fx-llenc {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui .fets-targeta,
+  #ui .fets-bestiari,
+  #ui .fets-final,
+  #ui .fets-menu-col,
+  #ui .fets-menu-botons button:not(.secundari)::after,
+  #ui #fets-jugar::after {
+    animation: none !important;
+  }
+  #ui .fets-fx-capa { display: none !important; }
+}
+
+/* === Millores QoL HUD (deltes, avisos econòmics i estreles finals) === */
+#ui .fets-hud-delta {
+  font-size: .78rem;
+  font-weight: bold;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .22s ease, transform .22s ease;
+  pointer-events: none;
+  margin-left: -.45rem;
+}
+#ui .fets-hud-delta.visible {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+#ui .fets-hud-delta.positiu { color: #9ef0a8; text-shadow: 0 0 8px rgba(158, 240, 168, 0.45); }
+#ui .fets-hud-delta.negatiu { color: #ffb36b; text-shadow: 0 0 8px rgba(255, 179, 107, 0.45); }
+#ui #fets-hud-caramels.ple b,
+#ui #fets-hud-caramels.ple { color: #ffe38a; text-shadow: 0 0 8px rgba(255, 227, 138, 0.4); }
+#ui #fets-hud-caramels.baix b,
+#ui #fets-hud-caramels.baix { color: #ff8b6b; }
+
+#ui .fets-final-estrelles {
+  display: flex;
+  justify-content: center;
+  gap: .55rem;
+  margin: .35rem 0 .45rem;
+}
+#ui .fets-final-estrela {
+  font-size: 1.85rem;
+  line-height: 1;
+  color: rgba(237, 227, 209, 0.25);
+}
+@keyframes fets-estrela-pop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+  70% { opacity: 1; transform: scale(1.18) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+#ui .fets-final-estrela.aconseguida {
+  color: #ffd56b;
+  text-shadow: 0 0 14px rgba(255, 196, 66, 0.65);
+  animation: fets-estrela-pop .42s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ui .fets-final-estrela.aconseguida { animation: none !important; }
 }

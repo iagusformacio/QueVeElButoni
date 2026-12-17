@@ -279,6 +279,8 @@ const motor = {
     this._t = 0;
     this._reintentDepuracio = 0;
     this._finestra = 0;
+    this._ultimTempsQualitat = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this._iniciAutoMs = null;
     this._fotogrames = 0;
     this._baixades = 0;
     this._qualitatAuto = ctx.config?.autoQualitat !== false;
@@ -318,7 +320,7 @@ const motor = {
     this.barraca.actualitzar(d);
     this.llumsSala.actualitzar(d);
     // Les llums de la Perola i del Pou mengen pressupost: les torxes cedixen.
-    this.torxes.posarPressupost(12 - Math.min(MAX_LLUMS_SALA, this.llumsSala.comptar()));
+    this.torxes.posarPressupost(7 - Math.min(MAX_LLUMS_SALA, this.llumsSala.comptar()));
     this.torxes.actualitzar(d);
     this.ambient?.actualitzar?.(d, this.cameraCtl.camera, this.cameraCtl.casellesVisibles?.() ?? null);
     this.seleccio.actualitzar(d);
@@ -344,7 +346,22 @@ const motor = {
    */
   _qualitatAutomatica(dt, ctx) {
     if (!this._qualitatAuto || ctx.estat?.temps?.pausat) return;
-    this._finestra += dt;
+    const araMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (this._iniciAutoMs === null) {
+      this._iniciAutoMs = araMs;
+      this._ultimTempsQualitat = araMs;
+      return;
+    }
+    // 5 s de gràcia inicial: la compilació de shaders en arrancar no ha d'abaixar la qualitat.
+    if (araMs - this._iniciAutoMs < 5000) {
+      this._ultimTempsQualitat = araMs;
+      this._finestra = 0;
+      this._fotogrames = 0;
+      return;
+    }
+    const realDt = Math.max(0, Math.min(2, (araMs - (this._ultimTempsQualitat ?? araMs)) / 1000)) || dt;
+    this._ultimTempsQualitat = araMs;
+    this._finestra += realDt;
     this._fotogrames++;
     if (this._finestra < FINESTRA_QUALITAT) return;
 
@@ -353,13 +370,12 @@ const motor = {
     this._fotogrames = 0;
 
     const qualitat = this.escenaCtl.qualitat;
-    if (fps < 42 && qualitat === 'alta' && this._baixades < 1) {
-      this._baixades++;
-      this._posarQualitat('mitjana');
-      this.postproces.posarActiu(false); // el bloom és el primer que cau
-    } else if (fps < 32 && (qualitat === 'mitjana' || qualitat === 'alta') && this._baixades < 2) {
+    if (fps < 30 && this._baixades < 1) {
+      this._baixades = 1;
+      this.postproces.posarActiu(false);
+    } else if (fps < 20 && qualitat === 'alta' && this._baixades < 2) {
       this._baixades = 2;
-      this._posarQualitat('baixa');
+      this._posarQualitat('mitjana');
       this.postproces.posarActiu(false);
     }
   },
@@ -461,8 +477,12 @@ const motor = {
     if (!this.escenaCtl) return;
     // D4 · els mapes d'ombra es refresquen un de cada tres fotogrames; el
     // comptador s'ha de moure encara que dibuixe el postprocessament.
-    this.escenaCtl.prepararFotograma?.();
-    if (!this.postproces.render(this._t)) this.escenaCtl.render();
+    if (this.postproces.actiu()) {
+      this.escenaCtl.prepararFotograma?.();
+      if (!this.postproces.render(this._t)) this.escenaCtl.render();
+    } else {
+      this.escenaCtl.render();
+    }
     // La foto es llig ací, amb el fotograma encara al buffer: és l'única manera
     // de traure un PNG sense pagar `preserveDrawingBuffer` a cada fotograma.
     this.foto.ferCapturaAra();

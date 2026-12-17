@@ -11,6 +11,7 @@ import { obtenirMaterialTranslucent } from '../materials.js';
 import {
   tubCorbat,
   prepararPeca,
+  taller,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -47,38 +48,29 @@ function construirPlantillaBubota(variantIdx) {
   const afegir = (os, geom) => peces.push({ os, geom });
 
   // 1. REMOLÍ TÈNUE DE BOIRA ARRAN DE TERRA (marca l'origen y ≈ 0 mentre el llençol flota a ~0,1 m)
-  afegir('boiraTerra', prepararPeca(
-    new THREE.CylinderGeometry(0.11, 0.145, 0.012, 8),
-    pal.boiraClara,
-    CELDA_ATLES.TELA,
-    { pos: [0, 0.006, 0], soroll: 0.004, llavor: 7 + variantIdx, ombraBaix: 0.12 }
-  ));
+  // L’espiral arranca a terra i puja fins al cos sense un pedestal sòlid.
   for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.4;
-    const floc = tubCorbat(
-      [
-        [Math.cos(a) * 0.08, 0.004, Math.sin(a) * 0.08],
-        [Math.cos(a + 0.5) * 0.065, 0.036, Math.sin(a + 0.5) * 0.065],
-        [Math.cos(a + 0.9) * 0.045, 0.075, Math.sin(a + 0.9) * 0.045],
-      ],
-      (t) => 0.016 * (1 - t * 0.65),
-      4,
-      4
-    );
-    afegir('boiraTerra', prepararPeca(floc, pal.boiraClara, CELDA_ATLES.TELA, { ombraBaix: 0.12 }));
+    const punts = [];
+    for (let j = 0; j <= 6; j++) {
+      const angle = i * Math.PI * 2 / 3 + j * 0.64;
+      const radi = 0.134 - j * 0.015;
+      punts.push([Math.cos(angle) * radi, 0.003 + j * j * 0.0043, Math.sin(angle) * radi]);
+    }
+    afegir('boiraTerra', prepararPeca(tubCorbat(punts, [0.002, 0.013, 0.022, 0.03], 11, 5),
+      i === 1 ? pal.boira : pal.boiraClara, CELDA_ATLES.TELA));
   }
 
   // 2. COS DE LLENÇOL VELL I ESFILAGARSAT (flota a ~0,11 m del sòl, sense peus!)
   const puntsCos = [
-    new THREE.Vector2(0.155, -0.01),
-    new THREE.Vector2(0.145, 0.055),
+    new THREE.Vector2(0.067, -0.024),
+    new THREE.Vector2(0.117, 0.055),
     new THREE.Vector2(0.132, 0.135),
-    new THREE.Vector2(0.118, 0.205),
+    new THREE.Vector2(0.14, 0.205),
     new THREE.Vector2(0.086, 0.255),
     new THREE.Vector2(0.015, 0.275),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(puntsCos, 10),
+    new THREE.LatheGeometry(puntsCos, 19),
     pal.boira,
     CELDA_ATLES.TELA,
     {
@@ -93,102 +85,80 @@ function construirPlantillaBubota(variantIdx) {
     }
   ));
 
-  // Pedaços vells cosits al llençol per remarcar que és antic i gastat
-  afegir('cos', prepararPeca(
-    new THREE.BoxGeometry(0.055, 0.048, 0.012),
-    pal.boiraFosca,
-    CELDA_ATLES.ESPART,
-    { rot: [0.15, 0.45, -0.2], pos: [0.082, 0.11, 0.095] }
-  ));
-  afegir('cos', prepararPeca(
-    new THREE.BoxGeometry(0.05, 0.044, 0.012),
-    pal.boiraClara,
-    CELDA_ATLES.TELA,
-    { rot: [-0.12, -0.6, 0.25], pos: [-0.085, 0.14, -0.075] }
-  ));
-
-  // 3. FALDONS ESFILAGARSATS DE BOIRA (sense peus: 7 tires irregulars penjant a y ≈ 0,10 m)
+  // Cintes de boira enrotllades al voltant del tors. Cada volta té un gruix diferent.
   for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    const llarg = 0.085 + (i % 3) * 0.018;
-    const tira = tubCorbat(
-      [
-        [Math.cos(a) * 0.132, 0.055, Math.sin(a) * 0.124],
-        [Math.cos(a + 0.15) * 0.142, 0.055 - llarg * 0.55, Math.sin(a + 0.15) * 0.132],
-        [Math.cos(a + 0.3) * 0.122, 0.055 - llarg, Math.sin(a + 0.3) * 0.115],
-      ],
-      (t) => 0.032 * (1 - t * 0.82),
-      4,
-      4
-    );
-    afegir('faldons', prepararPeca(
-      tira,
-      i % 2 === 0 ? pal.boira : pal.boiraFosca,
-      CELDA_ATLES.TELA,
-      { ombraBaix: 0.24 }
-    ));
+    const punts = [];
+    for (let j = 0; j <= 6; j++) {
+      const angle = i * Math.PI * 2 / 7 + j * 0.36;
+      const radi = [0.064, 0.113, 0.145, 0.137, 0.155, 0.141, 0.084][j];
+      punts.push([Math.cos(angle) * radi, -0.051 + j * 0.055 + Math.sin(i + j) * 0.013,
+        Math.sin(angle) * radi]);
+    }
+    const cinta = tubCorbat(punts, [0.001, 0.022, 0.037, 0.016, 0.002], 10, 5);
+    afegir('faldons', prepararPeca(cinta, i % 2 ? pal.boira : pal.boiraClara, CELDA_ATLES.TELA));
   }
 
   // 4. CAPUTXA ESPECTRAL, ULLS DE BRASA EMISSIUS I BOCA AMPLA FOSCA
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.105, 1),
+    new THREE.SphereGeometry(0.105, 18, 14),
     pal.boira,
     CELDA_ATLES.TELA,
     {
       escala: [0.98, 1.08, 0.96],
       pos: [0, 0.068, -0.005],
-      soroll: 0.005,
+      soroll: 0.004,
       llavor: 31,
       ombraBaix: 0.2,
     }
   ));
-  // Punta encorbada del llençol damunt del cap (arriba a y ≈ 0,60 m)
-  const puntaCaputxa = tubCorbat(
-    [
-      [0, 0.145, -0.01],
-      [-0.012, 0.182, -0.032],
-      [-0.024, 0.194, -0.068],
-    ],
-    (t) => 0.048 * (1 - t * 0.8),
-    4,
-    5
-  );
-  afegir('cap', prepararPeca(puntaCaputxa, pal.boiraClara, CELDA_ATLES.TELA));
+  // Remolins asimètrics en lloc d’una punta rígida.
+  for (const costat of [-1, 1]) {
+    const floc = tubCorbat([[0, 0.106, 0.041], [costat * 0.061, 0.153, 0.046],
+      [costat * 0.094, 0.134, 0.01], [costat * 0.134, 0.153, -0.028],
+      [costat * 0.141, 0.19, -0.045]], [0.032, 0.036, 0.024, 0.012, 0.002], 12, 8);
+    afegir('cap', prepararPeca(floc, pal.boiraClara, CELDA_ATLES.TELA));
+  }
 
-  // Cavitat fosca de la cara i gola profunda
+  // Cavitat fosca de la cara i celles espectrals
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.068, 7, 6),
+    new THREE.SphereGeometry(0.068, 14, 10),
     pal.gola,
     CELDA_ATLES.TELA,
     { escala: [1.08, 0.92, 0.45], pos: [0, 0.062, 0.074], ombraBaix: 0.35 }
   ));
 
-  // Dos ulls de brasa rogent que brillen en la foscor
+  // Dos ulls de brasa rogent que brillen en la foscor + celles corbes
   for (const signe of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.022, 6, 5),
+      new THREE.SphereGeometry(0.022, 14, 10),
       0xffffff,
       CELDA_ATLES.ULL_BRASA,
       {
         escala: [1.12, 0.95, 0.55],
         rot: [0, signe * 0.14, signe * -0.12],
-        pos: [signe * 0.034, 0.082, 0.092],
+        pos: [signe * 0.033, 0.082, 0.099],
         modeUV: 'planarZ',
         margeUV: 1 / 64,
         ombraBaix: 0,
       }
     ));
+    afegir('cap', prepararPeca(
+      tubCorbat([[signe * 0.014, 0.104, 0.094], [signe * 0.036, 0.114, 0.092], [signe * 0.058, 0.101, 0.082]],
+        [0.004, 0.007, 0.002], 6, 6),
+      pal.boiraClara,
+      CELDA_ATLES.TELA
+    ));
   }
 
-  // Mandíbula inferior de boira (s'obri de bat a bat en l'Esglai)
+  // Mandíbula inferior orgànica de boira (s'obri de bat a bat en l'Esglai)
   afegir('mandibula', prepararPeca(
-    new THREE.BoxGeometry(0.086, 0.028, 0.056),
+    new THREE.SphereGeometry(0.044, 12, 8),
     pal.gola,
     CELDA_ATLES.TELA,
-    { pos: [0, -0.008, 0.018], ombraBaix: 0.3 }
+    { escala: [1.15, 0.42, 0.72], pos: [0, -0.008, 0.018], ombraBaix: 0.3 }
   ));
   afegir('mandibula', prepararPeca(
-    new THREE.TorusGeometry(0.044, 0.011, 4, 7, Math.PI),
+    new THREE.TorusGeometry(0.044, 0.012, 8, 14, Math.PI),
     pal.boiraFosca,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, -0.014, 0.022] }
@@ -206,8 +176,8 @@ function construirPlantillaBubota(variantIdx) {
         [signe * 0.036, -0.108, 0.028],
       ],
       (t) => 0.036 * (1 - t * 0.25),
-      4,
-      5
+      6,
+      8
     );
     afegir(osSup, prepararPeca(maniga, pal.boira, CELDA_ATLES.TELA, { ombraBaix: 0.2 }));
 
@@ -218,15 +188,15 @@ function construirPlantillaBubota(variantIdx) {
         [signe * 0.018, -0.092, 0.056],
       ],
       (t) => 0.028 * (1 - t * 0.35),
-      4,
-      5
+      6,
+      8
     );
     afegir(osInf, prepararPeca(avant, pal.boiraClara, CELDA_ATLES.TELA));
 
     // Tres dits llargs de fum per mà
     for (let d = -1; d <= 1; d++) {
       afegir(osInf, prepararPeca(
-        new THREE.ConeGeometry(0.009, 0.058, 4),
+        new THREE.ConeGeometry(0.009, 0.058, 7),
         pal.boiraClara,
         CELDA_ATLES.TELA,
         {
@@ -238,6 +208,29 @@ function construirPlantillaBubota(variantIdx) {
     }
   }
 
+  for (const costat of [-1, 1]) {
+    const galta = tubCorbat([[0, 0.021, 0.092], [costat * 0.067, 0.042, 0.084],
+      [costat * 0.088, 0.085, 0.066], [costat * 0.064, 0.128, 0.064],
+      [costat * 0.018, 0.111, 0.096]], [0.006, 0.024, 0.033, 0.027, 0.002], 12, 6);
+    afegir('cap', prepararPeca(galta, pal.boiraClara, CELDA_ATLES.TELA));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  // Rínxols de boira oberts, amb la punta cada vegada més fina.
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const y = 0.03 + i * 0.042;
+      traç('cap', [[s * 0.067, y, 0.056], [s * 0.106, y + 0.01, 0.042],
+        [s * (0.155 - i * 0.007), y + 0.044, 0.023], [s * 0.109, y + 0.067, 0],
+        [s * 0.083, y + 0.053, 0.018]], [0.018, 0.025, 0.014, 0.008, 0.001], pal.boiraClara);
+    }
+    relleu('cap', [s * 0.033, 0.084, 0.111], [0.006, 0.009, 0.004], 0xffedb5, CELDA_ATLES.ULL_GROC);
+  }
+
+  // Reforcem el perfil des de dalt sense moure l’os ni variar l’alçada.
+  for (const { os, geom } of peces) {
+    if (os === 'cap') geom.scale(1.095, 1, 1.095);
+  }
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
 }
 
@@ -247,7 +240,8 @@ const ANIMS_BUBOTA = {
     const gir = Math.sin(t * 1.5);
     p.pos('maluc', 0, ona * 0.022, 0);
     p.rot('boiraTerra', 0, t * 0.9, 0);
-    p.rot('faldons', Math.sin(t * 3.1) * 0.08, gir * 0.16, Math.cos(t * 2.4) * 0.07);
+    p.rot('faldons', Math.sin(t * 3.1) * 0.08, t * 0.44, Math.cos(t * 2.4) * 0.07);
+    p.escala('faldons', 1 + ona * 0.054, 1 - ona * 0.045, 1 + ona * 0.054);
     p.rot('cos', 0.05 + ona * 0.04, gir * 0.1, Math.cos(t * 1.9) * 0.05);
     p.rot('cap', -0.04 - ona * 0.05, gir * 0.16, 0);
     p.rot('mandibula', 0.08 + Math.max(0, Math.sin(t * 2.2)) * 0.12, 0, 0);

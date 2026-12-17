@@ -7,10 +7,10 @@ import * as THREE from 'three';
 import { EV, TERRENY, BANDOL, ALT_MUR } from '../nucli/contracte.js';
 import { PilaInstancies } from './instancies.js';
 
-const MAX_LLUMS_ALTA = 12;
-/** V-01b: quantes torxes projecten ombra de veritat (cub de 6 cares, 2048). */
-const TORXES_AMB_OMBRA = 2;
-const MAX_LLUMS_BAIXA = 6;
+const MAX_LLUMS_ALTA = 7;
+/** Les ombres van sobre la llum direccional suau 1024×1024 per mantindre FPS alts. */
+const TORXES_AMB_OMBRA = 0;
+const MAX_LLUMS_BAIXA = 4;
 const RETRET_ART = 1.5;
 const INTERVAL_ORDRE = 0.2; // cada quant es reordenen les llums
 /** R-13: màxim de torxes amb sprites (2 plans per torxa). */
@@ -254,10 +254,12 @@ export function crearTorxes(ctx, { escenaCtl }) {
     const escala = 0.92 + ((Math.round(x * 7 + z * 13) % 10) + 10) % 10 / 50;
     const a = pila.afegir();
     const b = pila.afegir();
-    sprites.set(clau, { slots: [a, b], fase, x, z, escala });
+    const brasa = pila.afegir();
+    sprites.set(clau, { slots: [a, b, brasa], fase, x, z, escala });
     const y = ALT_MUR * 0.55 + 0.52;
     pila.posar(a, x, y, z, escala, fase);
     pila.posar(b, x, y, z, escala, fase + Math.PI / 2);
+    pila.posar(brasa, x, y, z, 0.01, fase);
   }
 
   function llevarFoc(clau) {
@@ -265,6 +267,7 @@ export function crearTorxes(ctx, { escenaCtl }) {
     if (!f || !pilaFoc) return;
     pilaFoc.alliberar(f.slots[0]);
     pilaFoc.alliberar(f.slots[1]);
+    pilaFoc.alliberar(f.slots[2]);
     sprites.delete(clau);
   }
 
@@ -279,15 +282,24 @@ export function crearTorxes(ctx, { escenaCtl }) {
     if (atlasFoc) vinyetaUV(Math.floor(t * 12) % (atlasFoc.cols * atlasFoc.files));
     for (const f of sprites.values()) {
       const pols = Math.sin(t * 11.3 + f.fase) * 0.6 + Math.sin(t * 27.1 + f.fase * 1.7) * 0.4;
-      const escala = f.escala * (1 + pols * 0.16);
+      const aire = Math.sin(t * 3.2 + f.fase) * 0.038;
+      const escala = f.escala * (1.06 + pols * 0.18);
       const y = ALT_MUR * 0.55 + 0.52 + pols * 0.022;
       const gir = t * 0.55 + f.fase;
-      pilaFoc.posar(f.slots[0], f.x, y, f.z, escala, gir);
-      pilaFoc.posar(f.slots[1], f.x, y, f.z, escala, gir + Math.PI / 2);
+      pilaFoc.posar(f.slots[0], f.x + aire, y, f.z, escala, gir);
+      pilaFoc.posar(f.slots[1], f.x, y - 0.04, f.z, escala * 0.81, gir + Math.PI / 2);
       const k = 0.5 + pols * 0.5;
       _colorFoc.setRGB(1, 0.62 + k * 0.26, 0.26 + k * 0.30);
       pilaFoc.color(f.slots[0], _colorFoc);
+      // Nucli de mel i llengua exterior rogenca, dins de la mateixa pila.
+      _colorFoc.setRGB(1, 0.31 + k * 0.19, 0.065 + k * 0.09);
       pilaFoc.color(f.slots[1], _colorFoc);
+      // Una brasa per torxa puja i s'apaga sense afegir llums ni crides de dibuix.
+      const vida = (t * 0.84 + f.fase) % 1;
+      const mida = 0.115 * Math.sin(vida * Math.PI);
+      pilaFoc.posar(f.slots[2], f.x + aire + vida * 0.11, y + 0.13 + vida * 0.48,
+        f.z + aire * 2, mida, gir);
+      pilaFoc.color(f.slots[2], _colorFoc);
     }
     pilaFoc.marcar();
   }
@@ -446,7 +458,7 @@ export function crearTorxes(ctx, { escenaCtl }) {
       const foco = new THREE.SpotLight(0xffb060, 0, 11, Math.PI * 0.42, 0.7, 1.4);
       foco.name = `foco_torxa_ombra_${focosOmbra.length}`;
       foco.castShadow = true;
-      foco.shadow.mapSize.set(2048, 2048);
+      foco.shadow.mapSize.set(512, 512);
       foco.shadow.camera.near = 0.4;
       foco.shadow.camera.far = 18;
       foco.shadow.bias = -0.0015;
@@ -478,7 +490,7 @@ export function crearTorxes(ctx, { escenaCtl }) {
         .slice(0, max);
 
       while (llums.length < max) {
-        const llum = new THREE.PointLight(0xffb060, 0, 8.8, 1.55);
+        const llum = new THREE.PointLight(0xffa455, 0, 8.8, 1.55);
         llum.name = `llum_torxa_${llums.length}`;
         grupLlums.add(llum);
         llums.push(llum);
@@ -523,7 +535,7 @@ export function crearTorxes(ctx, { escenaCtl }) {
     for (const llum of llums) {
       if (!llum.visible) continue;
       const fase = llum.userData.fase ?? 0;
-      llum.intensity = 6.2 + Math.sin(t * 9.3 + fase) * 1.1 + Math.sin(t * 21.7 + fase * 2) * 0.55;
+      llum.intensity = 7.6 + Math.sin(t * 9.3 + fase) * 1.1 + Math.sin(t * 21.7 + fase * 2) * 0.55;
     }
   }
 

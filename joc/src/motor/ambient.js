@@ -218,7 +218,7 @@ export function crearAmbient(ctx, escenaCtl, opcions = {}) {
     map: texPuff ?? null,
     color: 0xffffff,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.32,
     depthWrite: false,
     // El vapor va amb barreja NORMAL, no additiva: damunt de la pell rosa de la
     // Perola, sumar llum no es notava; un fum clar sí que es veu, i damunt de la
@@ -279,15 +279,16 @@ export function crearAmbient(ctx, escenaCtl, opcions = {}) {
       const cicle = ((t * 0.16 + i / PUFFS) % 1 + 1) % 1;
       // S'escampa cap als costats mentres puja: així es veu fins i tot quan la
       // càmera mira de dalt.
-      const escamp = 0.32 + cicle * 1.35;
+      const escamp = 0.27 + cicle * 0.85;
       const oneig = Math.sin(t * 0.9 + i * 2.1) * 0.26;
       const x = perola.x + oneig + Math.cos(i * 2.4) * escamp;
       const z = perola.z + Math.cos(t * 0.7 + i * 1.7) * 0.24 + Math.sin(i * 2.4) * escamp;
       const y = perola.y + VAPOR_ARREL + cicle * VAPOR_ALCADA;
-      const mida = 0.32 + cicle * 0.62;
+
       const vida = Math.sin(cicle * Math.PI) ** 1.25;
       _pos.set(x, y, z);
-      _escala.set(mida, mida, mida);
+      const mida = (0.32 + cicle * 0.84) * Math.sqrt(vida);
+      _escala.set(mida * 0.62, mida * 1.45, mida);
       _m.compose(_pos, gir, _escala);
       vapor.setMatrixAt(i, _m);
       // Brúixola cap al blanc càlid; la vida del puff la marca la textura (alpha).
@@ -324,8 +325,8 @@ export function crearAmbient(ctx, escenaCtl, opcions = {}) {
         post.regularRetoc?.({ to: 0.32, vinyeta: 0.22 });
         post.regularBloom?.(0.36, 0.74);
       } else {
-        post.regularRetoc?.({ to: 0.30, vinyeta: 0.16 });
-        post.regularBloom?.(0.30, 0.80);
+        post.regularRetoc?.({ to: 0.11, vinyeta: 0.28 });
+        post.regularBloom?.(0.20, 0.90);
       }
     } catch {
       /* el postprocessament és opcional: si peta, el joc seguix */
@@ -393,7 +394,7 @@ export function crearAmbient(ctx, escenaCtl, opcions = {}) {
       raigs: raigs.count,
       puffs: vapor.count,
       perola: perola ? { x: +perola.x.toFixed(2), z: +perola.z.toFixed(2) } : null,
-      retoc: retocAplicat ? { prop: ultimZoom, to: ultimZoom ? 0.32 : 0.30 } : null,
+      retoc: retocAplicat ? { prop: ultimZoom, to: ultimZoom ? 0.32 : 0.11 } : null,
     };
   }
 

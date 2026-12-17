@@ -11,6 +11,9 @@ import { CELDA_ATLES } from '../textures.js';
 import { obtenirMaterialCriatura } from '../materials.js';
 import {
   prepararPeca,
+  taller,
+  membre,
+  calcer,
   compilarPlantillaRigida,
   instanciarPlantillaRigida,
   crearControladorVisual,
@@ -52,7 +55,7 @@ function construirPlantillaXiquetFantasma(variantIdx) {
     new THREE.Vector2(0.04, 0.18),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilLlencol, 10),
+    new THREE.LatheGeometry(perfilLlencol, 30),
     pal.llencol,
     CELDA_ATLES.TELA,
     {
@@ -60,14 +63,15 @@ function construirPlantillaXiquetFantasma(variantIdx) {
       deformar: (x, y, z) => {
         const t = Math.max(0, (0.15 - y) / 0.22);
         const ona = Math.sin(Math.atan2(z, x) * 6) * 0.014 * t;
-        return [x + ona, y + Math.cos(Math.atan2(z, x) * 6) * 0.008 * t, z + ona];
+        const plec = 1 + ona * 7;
+        return [x * plec, y + Math.cos(Math.atan2(z, x) * 6) * 0.012 * t, z * plec];
       },
     }
   ));
 
   // Voraviu net de costura a la part baixa del llençol
   afegir('cos', prepararPeca(
-    new THREE.TorusGeometry(0.15, 0.009, 4, 10),
+    new THREE.TorusGeometry(0.15, 0.006, 4, 18),
     pal.vora,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, -0.06, 0], ombraBaix: 0.1 }
@@ -75,7 +79,7 @@ function construirPlantillaXiquetFantasma(variantIdx) {
 
   // 2. CAP RODÓ SOTA EL LLENÇOL BLANC (fins a y = 0,45 m) + FORATS D'ULLS + BOCA DE RETOLADOR
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.106, 8, 7),
+    new THREE.SphereGeometry(0.106, 18, 12),
     pal.llencol,
     CELDA_ATLES.TELA,
     { escala: [1.02, 1.06, 1.0], pos: [0, 0.032, 0], ombraBaix: 0.1 }
@@ -84,13 +88,13 @@ function construirPlantillaXiquetFantasma(variantIdx) {
   // Dos forats retallats amb tisores als ulls (amb puntet curiós dins)
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.CylinderGeometry(0.022, 0.022, 0.014, 6),
+      new THREE.CylinderGeometry(0.022, 0.022, 0.014, 14),
       0x140e1a,
       CELDA_ATLES.TELA,
       { escala: [0.92, 1.18, 1], rot: [Math.PI / 2 - 0.12, s * 0.22, 0], pos: [s * 0.036, 0.052, 0.098], ombraBaix: 0 }
     ));
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.007, 4, 4),
+      new THREE.SphereGeometry(0.007, 8, 6),
       0xffffff,
       CELDA_ATLES.PELL,
       { pos: [s * 0.034, 0.056, 0.104], ombraBaix: 0 }
@@ -99,7 +103,7 @@ function construirPlantillaXiquetFantasma(variantIdx) {
 
   // Boca d'esglai retallada en forma d'O ondulada al llençol («Uuuuuh!»)
   afegir('cap', prepararPeca(
-    new THREE.CylinderGeometry(0.017, 0.014, 0.014, 6),
+    new THREE.CylinderGeometry(0.017, 0.014, 0.014, 14),
     0x140e1a,
     CELDA_ATLES.TELA,
     { escala: [0.95, 1.35, 1], rot: [Math.PI / 2, 0, 0], pos: [0, 0.008, 0.1], ombraBaix: 0 }
@@ -108,7 +112,7 @@ function construirPlantillaXiquetFantasma(variantIdx) {
   // 3. MÀNIGUES CURTES DEL LLENÇOL + CUBELL DE CARABASSA TARONJA PER ALS CARAMELS
   for (const [nomOs, s] of [['bracEsq', -1], ['bracDret', 1]]) {
     afegir(nomOs, prepararPeca(
-      new THREE.ConeGeometry(0.044, 0.115, 6),
+      new THREE.ConeGeometry(0.044, 0.115, 14),
       pal.llencol,
       CELDA_ATLES.TELA,
       { rot: [0, 0, s * 0.18], pos: [s * 0.018, -0.05, 0.01], ombraBaix: 0.12 }
@@ -117,19 +121,22 @@ function construirPlantillaXiquetFantasma(variantIdx) {
 
   // Cubell de carabassa taronja amb nansa negra, careta tallada i caramels al capdamunt
   afegir('cubell', prepararPeca(
-    new THREE.SphereGeometry(0.058, 7, 6),
+    new THREE.SphereGeometry(0.058, 24, 10),
     pal.cubell,
     CELDA_ATLES.PELL,
-    { escala: [1.06, 0.88, 1.06], pos: [0, -0.035, 0], ombraBaix: 0.18 }
+    { escala: [1.06, 0.88, 1.06], deformar: (x, y, z) => {
+      const r = 1 + 0.073 * Math.cos(8 * Math.atan2(x, z));
+      return [x * r, y, z * r];
+    }, pos: [0, -0.035, 0], ombraBaix: 0.18 }
   ));
   afegir('cubell', prepararPeca(
-    new THREE.TorusGeometry(0.046, 0.006, 4, 7, Math.PI),
+    new THREE.TorusGeometry(0.046, 0.006, 8, 14, Math.PI),
     0x1c1620,
     CELDA_ATLES.METALL,
     { pos: [0, -0.005, 0] }
   ));
   afegir('cubell', prepararPeca(
-    new THREE.IcosahedronGeometry(0.036, 0),
+    new THREE.SphereGeometry(0.036, 12, 8),
     0xffffff,
     CELDA_ATLES.CARAMELS,
     { escala: [1.1, 0.55, 1.1], pos: [0, 0.008, 0], ombraBaix: 0.04 }
@@ -138,30 +145,45 @@ function construirPlantillaXiquetFantasma(variantIdx) {
     new THREE.BoxGeometry(0.042, 0.014, 0.012),
     0x1a1118,
     CELDA_ATLES.TELA,
-    { pos: [0, -0.038, 0.055], ombraBaix: 0 }
+    { pos: [0, -0.052, 0.058], ombraBaix: 0 }
   ));
 
   // 4. SABATILLES ESPORTIVES FLUORESCENTS BEN VISIBLES DAVALL DEL LLENÇOL (sola a y = 0)
   for (const nomOs of ['camaEsq', 'camaDreta']) {
     afegir(nomOs, prepararPeca(
-      new THREE.CylinderGeometry(0.022, 0.02, 0.068, 5),
-      0x28324a,
-      CELDA_ATLES.TELA,
-      { pos: [0, -0.06, 0] }
+      membre(0.022, [0, -0.094, 0], 'cama'),
+      0x28324a, CELDA_ATLES.TELA, { ombraBaix: 0.25 }
     ));
     // Cos fluorescent de la sabatilla esportiva + sola blanca grossa
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.056, 0.032, 0.1),
+      calcer(0.056, 0.032, 0.1),
       pal.sabatilla,
       CELDA_ATLES.LLUM_MAGICA,
       { pos: [0, -0.096, 0.018], ombraBaix: 0.05 }
     ));
     afegir(nomOs, prepararPeca(
-      new THREE.BoxGeometry(0.06, 0.014, 0.106),
+      calcer(0.06, 0.014, 0.106),
       0xf5f5fa,
       CELDA_ATLES.TELA,
       { pos: [0, -0.113, 0.018], ombraBaix: 0.15 }
     ));
+  }
+
+  // Plecs laterals del llençol i reflex de lluna als ulls.
+  for (const costat of [-1, 1]) {
+    afegir('cap', prepararPeca(new THREE.OctahedronGeometry(0.006), 0xf9f4d8, CELDA_ATLES.OS,
+      { pos: [costat * 0.037, 0.049, 0.114], ombraBaix: 0.13, escala: [1, 1.4, 0.68] }));
+  }
+
+  const { relleu, traç } = taller(afegir);
+  for (const s of [-1, 1]) {
+    relleu('cubell', [s * 0.022, -0.026, 0.056], [0.01, 0.012, 0.006], 0x321427);
+  }
+  for (const s of [-1, 1]) {
+    traç('cap', [[s * 0.014, 0.077, 0.1], [s * 0.034, 0.086, 0.096],
+      [s * 0.062, 0.07, 0.084]], [0.002, 0.007, 0.001], 0xab8983);
+    traç('cos', [[s * 0.043, 0.147, 0.093], [s * 0.053, 0.078, 0.127],
+      [s * 0.089, -0.048, 0.122]], [0.003, 0.011, 0.002], pal.llencol);
   }
 
   return compilarPlantillaRigida(ESPEC_OSSOS, peces);
