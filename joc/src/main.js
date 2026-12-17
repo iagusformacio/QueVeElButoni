@@ -176,7 +176,10 @@ async function arrencar() {
     ctx.serveis.obtenir('ui')?.mostrar('mapa', { pobles: campanya.nivells, progres: campanya.estat() });
   }
   if (params.has('jugar') && !params.has('intro') && !params.has('mapa')) {
-    await prepararIntroB17(ctx, params, ctx.dades?.nivell?.id);
+    // La intro provisional Canvas 2D (B17) es desactiva per defecte; només entra amb ?b17=1.
+    if (params.get('b17') === '1') {
+      await prepararIntroB17(ctx, params, ctx.dades?.nivell?.id);
+    }
     ctx.iniciarPartida();
   }
 }
