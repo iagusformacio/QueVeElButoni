@@ -7,10 +7,10 @@ import * as THREE from 'three';
 import { EV, TERRENY, BANDOL, ALT_MUR } from '../nucli/contracte.js';
 import { PilaInstancies } from './instancies.js';
 
-const MAX_LLUMS_ALTA = 12;
-/** V-01b: quantes torxes projecten ombra de veritat (cub de 6 cares, 2048). */
-const TORXES_AMB_OMBRA = 2;
-const MAX_LLUMS_BAIXA = 6;
+const MAX_LLUMS_ALTA = 6;
+/** V-01b: quantes torxes projecten ombra de veritat si ?ombres=1. */
+const TORXES_AMB_OMBRA = 1;
+const MAX_LLUMS_BAIXA = 4;
 const RETRET_ART = 1.5;
 const INTERVAL_ORDRE = 0.2; // cada quant es reordenen les llums
 /** R-13: màxim de torxes amb sprites (2 plans per torxa). */
@@ -458,7 +458,7 @@ export function crearTorxes(ctx, { escenaCtl }) {
       const foco = new THREE.SpotLight(0xffb060, 0, 11, Math.PI * 0.42, 0.7, 1.4);
       foco.name = `foco_torxa_ombra_${focosOmbra.length}`;
       foco.castShadow = true;
-      foco.shadow.mapSize.set(2048, 2048);
+      foco.shadow.mapSize.set(512, 512);
       foco.shadow.camera.near = 0.4;
       foco.shadow.camera.far = 18;
       foco.shadow.bias = -0.0015;

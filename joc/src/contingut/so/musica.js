@@ -75,50 +75,62 @@ const PISTES = Object.freeze({
   mapa: { fitxer: 'butoni_02_entre_nivells.mp3', bucle: false, reserva: 'calma' },
   // Festa de victòria fora del Micalet, una sola volta.
   festa: { fitxer: 'butoni_03_tornada_festa.mp3', bucle: false, reserva: 'crema' },
-  // «Llum de cresol». La corda pregunta en re menor i puja fins al do de la resposta.
-  calma: partitura(76, 'corda', [
-    ['rem9', '69 0 . 65 64 0 62 .', '00000000', '1---..5.'],
-    ['sib7M','65 0 0 . 69 0 70 .', '00000001', '1---....'],
-    ['fa',   '72 0 69 . 67 65 0 .', '20000000', '1--.5-..'],
-    ['do',   '64 0 0 . . . 60 64', '00000000', '1---....'],
-    ['solm', '67 0 70 0 74 0 . 72', '20000000', '1--.5-..'],
-    ['sib',  '70 0 . 69 65 0 62 .', '00000001', '1---..5.'],
-    ['la7',  '64 0 67 . 65 64 61 0', '20000000', '1--.5-..'],
-    ['rem',  '62 0 0 0 . . . .', '00000000', '1----...'],
-  ]),
-  // «Qui toca a la porta?». Contratemps i respostes curtes del tabalet.
-  combat: partitura(124, 'acordio', [
-    ['rem',  '62 . 65 69 . 67 65 .', '30102010', '1-.5-.8.'],
-    ['do',   '64 67 . 72 0 . 67 64', '30012021', '1.5.8..5'],
-    ['sib',  '65 . 62 65 . 70 69 65', '30102010', '1-.5-.8.'],
-    ['la',   '64 0 . 61 64 . . .', '30022011', '1.5.8-..'],
-    ['solm', '70 0 67 . 62 67 . 70', '30102010', '1-.5-.8.'],
-    ['rem',  '69 65 . 62 . 65 69 72', '30012021', '1.5.8..5'],
-    ['la7',  '73 0 69 . 67 64 61 .', '30203022', '1-.5-.8.'],
-    ['rem',  '62 . 69 65 62 0 . .', '30002011', '1.5.1-..'],
-  ]),
-  // «Sota l'arc». Segona menor i tercera major sobre re, amb pas de marxa.
-  entrada_mora: partitura(92, 'metall', [
-    ['re',   '62 0 0 63 66 0 67 .', '40013020', '1--.5-..'],
-    ['mib',  '70 0 67 0 63 0 . .', '40023011', '1--.5-.5'],
-    ['solm', '62 0 67 69 70 0 69 67', '40013020', '1--.5-..'],
-    ['re',   '66 0 0 0 . . 62 66', '40023022', '1--.8-..'],
-    ['sib',  '70 0 0 72 74 0 72 .', '40013020', '1--.5-..'],
-    ['mib',  '75 0 74 72 70 0 . 67', '40023011', '1--.5-.5'],
-    ['solm', '69 70 67 0 . 66 67 63', '40213022', '1--.5-..'],
-    ['re',   '62 0 0 0 0 . . .', '40002011', '1----...'],
-  ]),
-  // «Espurnes al Micalet». El motiu de re s'obri en major, amb accents de 3+3+2.
-  crema: partitura(132, 'dolcaina', [
-    ['re',   '62 66 69 74 0 . 73 69', '40130120', '1-.5-.8.'],
-    ['sol',  '71 0 67 74 . 71 69 67', '40030121', '1-.5-.8.'],
-    ['sim',  '66 . 71 73 74 0 71 .', '40130120', '1-.5-.8.'],
-    ['la',   '69 0 0 . 64 66 67 69', '40023022', '1--.5-..'],
-    ['re',   '74 0 73 74 0 69 66 .', '40130120', '1-.5-.8.'],
-    ['mim',  '67 71 74 76 0 74 71 .', '40030121', '1-.5-.8.'],
-    ['la7',  '73 0 69 67 64 . 69 73', '40213022', '1-.5-.8.'],
-    ['re',   '74 0 69 66 62 0 . .', '40003011', '1-.5-.1.'],
-  ]),
+  // «Llum de cresol» — MP3 atmosfèric de Suno en bucle (reserva sintetitzada offline).
+  calma: {
+    fitxer: 'butoni_02_entre_nivells.mp3', bucle: true, volum: 0.62, reserva: 'calma',
+    ...partitura(76, 'corda', [
+      ['rem9', '69 0 . 65 64 0 62 .', '00000000', '1---..5.'],
+      ['sib7M','65 0 0 . 69 0 70 .', '00000001', '1---....'],
+      ['fa',   '72 0 69 . 67 65 0 .', '20000000', '1--.5-..'],
+      ['do',   '64 0 0 . . . 60 64', '00000000', '1---....'],
+      ['solm', '67 0 70 0 74 0 . 72', '20000000', '1--.5-..'],
+      ['sib',  '70 0 . 69 65 0 62 .', '00000001', '1---..5.'],
+      ['la7',  '64 0 67 . 65 64 61 0', '20000000', '1--.5-..'],
+      ['rem',  '62 0 0 0 . . . .', '00000000', '1----...'],
+    ]),
+  },
+  // «Qui toca a la porta?» — MP3 rítmic de Suno en bucle per a les onades.
+  combat: {
+    fitxer: 'butoni_04_menu.mp3', bucle: true, volum: 0.88, reserva: 'combat',
+    ...partitura(124, 'acordio', [
+      ['rem',  '62 . 65 69 . 67 65 .', '30102010', '1-.5-.8.'],
+      ['do',   '64 67 . 72 0 . 67 64', '30012021', '1.5.8..5'],
+      ['sib',  '65 . 62 65 . 70 69 65', '30102010', '1-.5-.8.'],
+      ['la',   '64 0 . 61 64 . . .', '30022011', '1.5.8-..'],
+      ['solm', '70 0 67 . 62 67 . 70', '30102010', '1-.5-.8.'],
+      ['rem',  '69 65 . 62 . 65 69 72', '30012021', '1.5.8..5'],
+      ['la7',  '73 0 69 . 67 64 61 .', '30203022', '1-.5-.8.'],
+      ['rem',  '62 . 69 65 62 0 . .', '30002011', '1.5.1-..'],
+    ]),
+  },
+  // «Sota l'arc» — MP3 èpic de Suno en bucle per a l'Entrada Mora.
+  entrada_mora: {
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.92, reserva: 'entrada_mora',
+    ...partitura(92, 'metall', [
+      ['re',   '62 0 0 63 66 0 67 .', '40013020', '1--.5-..'],
+      ['mib',  '70 0 67 0 63 0 . .', '40023011', '1--.5-.5'],
+      ['solm', '62 0 67 69 70 0 69 67', '40013020', '1--.5-..'],
+      ['re',   '66 0 0 0 . . 62 66', '40023022', '1--.8-..'],
+      ['sib',  '70 0 0 72 74 0 72 .', '40013020', '1--.5-..'],
+      ['mib',  '75 0 74 72 70 0 . 67', '40023011', '1--.5-.5'],
+      ['solm', '69 70 67 0 . 66 67 63', '40213022', '1--.5-..'],
+      ['re',   '62 0 0 0 0 . . .', '40002011', '1----...'],
+    ]),
+  },
+  // «Espurnes al Micalet» — MP3 de festa de Suno per al clímax de la Cremà.
+  crema: {
+    fitxer: 'butoni_03_tornada_festa.mp3', bucle: true, volum: 1.0, reserva: 'crema',
+    ...partitura(132, 'dolcaina', [
+      ['re',   '62 66 69 74 0 . 73 69', '40130120', '1-.5-.8.'],
+      ['sol',  '71 0 67 74 . 71 69 67', '40030121', '1-.5-.8.'],
+      ['sim',  '66 . 71 73 74 0 71 .', '40130120', '1-.5-.8.'],
+      ['la',   '69 0 0 . 64 66 67 69', '40023022', '1--.5-..'],
+      ['re',   '74 0 73 74 0 69 66 .', '40130120', '1-.5-.8.'],
+      ['mim',  '67 71 74 76 0 74 71 .', '40030121', '1-.5-.8.'],
+      ['la7',  '73 0 69 67 64 . 69 73', '40213022', '1-.5-.8.'],
+      ['re',   '74 0 69 66 62 0 . .', '40003011', '1-.5-.1.'],
+    ]),
+  },
 });
 
 const modul = {
@@ -323,12 +335,7 @@ const modul = {
   _prepararFitxer(nom, token) {
     if (this._fitxerIntentatToken === token) return;
     this._fitxerIntentatToken = token;
-    this._carregarBuffer(nom).then((buffer) => {
-      if (token !== this._canvi || nom !== this.pista) return;
-      this._reproduirFitxer(nom, buffer, token);
-    }).catch((err) => {
-      if (token !== this._canvi || nom !== this.pista) return;
-      this.ctx?.log?.('contingut.so.musica', `fitxer ${nom}`, err?.message ?? err);
+    const activarReserva = () => {
       const reserva = PISTES[nom]?.reserva;
       if (reserva && PISTES[reserva]?.mel?.length) {
         this._activarSeq(reserva);
@@ -338,6 +345,18 @@ const modul = {
         this._fundir(null);
         this._fondreFitxers();
       }
+    };
+    if (!this.motor?.audio?.decodeAudioData) {
+      activarReserva();
+      return;
+    }
+    this._carregarBuffer(nom).then((buffer) => {
+      if (token !== this._canvi || nom !== this.pista) return;
+      this._reproduirFitxer(nom, buffer, token);
+    }).catch((err) => {
+      if (token !== this._canvi || nom !== this.pista) return;
+      this.ctx?.log?.('contingut.so.musica', `fitxer ${nom}`, err?.message ?? err);
+      activarReserva();
     });
   },
 
@@ -358,7 +377,8 @@ const modul = {
     font.connect(guany);
     guany.connect(this.motor.busMusica);
     const inici = a.currentTime + 0.04;
-    guany.gain.linearRampToValueAtTime(GUANY_PISTA, inici + FOS);
+    const guanyDesti = GUANY_PISTA * (Number.isFinite(pista.volum) ? pista.volum : 1);
+    guany.gain.linearRampToValueAtTime(guanyDesti, inici + FOS);
     const veu = { font, guany, nom, token, acabada: false };
     this._fitxersActius.add(veu);
     this.capaFitxer = veu;

@@ -58,6 +58,9 @@ const config = {
   qualitat: qualitatUrl || (tactil ? qualitatTactil : 'alta'),
   tactil,
   qualitatTactil,
+  postproces: params.get('postproces') === '1',
+  ombresReals: params.get('ombres') === '1',
+  gtao: params.get('gtao') === '1',
 };
 
 /** L'ordre importa: init, tick i frame es criden en aquest ordre. */

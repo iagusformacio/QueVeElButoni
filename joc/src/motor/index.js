@@ -279,6 +279,7 @@ const motor = {
     this._t = 0;
     this._reintentDepuracio = 0;
     this._finestra = 0;
+    this._ultimTempsQualitat = typeof performance !== 'undefined' ? performance.now() : Date.now();
     this._fotogrames = 0;
     this._baixades = 0;
     this._qualitatAuto = ctx.config?.autoQualitat !== false;
@@ -318,7 +319,7 @@ const motor = {
     this.barraca.actualitzar(d);
     this.llumsSala.actualitzar(d);
     // Les llums de la Perola i del Pou mengen pressupost: les torxes cedixen.
-    this.torxes.posarPressupost(12 - Math.min(MAX_LLUMS_SALA, this.llumsSala.comptar()));
+    this.torxes.posarPressupost(6 - Math.min(MAX_LLUMS_SALA, this.llumsSala.comptar()));
     this.torxes.actualitzar(d);
     this.ambient?.actualitzar?.(d, this.cameraCtl.camera, this.cameraCtl.casellesVisibles?.() ?? null);
     this.seleccio.actualitzar(d);
@@ -344,7 +345,10 @@ const motor = {
    */
   _qualitatAutomatica(dt, ctx) {
     if (!this._qualitatAuto || ctx.estat?.temps?.pausat) return;
-    this._finestra += dt;
+    const araMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const realDt = Math.max(0, Math.min(2, (araMs - (this._ultimTempsQualitat ?? araMs)) / 1000)) || dt;
+    this._ultimTempsQualitat = araMs;
+    this._finestra += realDt;
     this._fotogrames++;
     if (this._finestra < FINESTRA_QUALITAT) return;
 
@@ -461,8 +465,12 @@ const motor = {
     if (!this.escenaCtl) return;
     // D4 · els mapes d'ombra es refresquen un de cada tres fotogrames; el
     // comptador s'ha de moure encara que dibuixe el postprocessament.
-    this.escenaCtl.prepararFotograma?.();
-    if (!this.postproces.render(this._t)) this.escenaCtl.render();
+    if (this.postproces.actiu()) {
+      this.escenaCtl.prepararFotograma?.();
+      if (!this.postproces.render(this._t)) this.escenaCtl.render();
+    } else {
+      this.escenaCtl.render();
+    }
     // La foto es llig ací, amb el fotograma encara al buffer: és l'única manera
     // de traure un PNG sense pagar `preserveDrawingBuffer` a cada fotograma.
     this.foto.ferCapturaAra();

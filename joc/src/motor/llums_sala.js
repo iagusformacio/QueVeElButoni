@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { EV } from '../nucli/contracte.js';
 
 /** Quantes llums pot demanar este mòdul com a molt. */
-export const MAX_LLUMS_SALA = 4;
+export const MAX_LLUMS_SALA = 2;
 
 /** Configuració de cada sala amb llum pròpia (V-02: Perola, Pou i sales càlides #FFB060). */
 const CONFIG = Object.freeze({
@@ -52,7 +52,7 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
   // R8.5 (V-02c): activem ombres suaus reals PCFSoft (mapa 2048) a Alta/Nítida,
   // rebot morat més alt sobre `escenaCtl.llums`, passadissos en penombra visible
   // i ombra real de torxa càlida #FFB060 a les sales.
-  const ombresReals = escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
+  const ombresReals = ctx?.config?.ombresReals === true && escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
   if (escenaCtl.renderer?.shadowMap) {
     escenaCtl.renderer.shadowMap.enabled = ombresReals;
     escenaCtl.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -188,7 +188,7 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
     const d = Math.min(0.1, Math.max(0, dt || 0));
     t += d;
     tempsOrdre += d;
-    const actiuOmbres = escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
+    const actiuOmbres = ctx?.config?.ombresReals === true && escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
     if (escenaCtl.renderer?.shadowMap && escenaCtl.renderer.shadowMap.enabled !== actiuOmbres) {
       escenaCtl.renderer.shadowMap.enabled = actiuOmbres;
     }
@@ -198,7 +198,7 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
       const cz = escenaCtl.cameraRef?.ctl?.centre?.z ?? (cam.position.z - 8);
       llumContornCalid.target.position.set(cx, 0, cz);
       llumContornCalid.position.set(cx + 8.5, 16.5, cz + 10.5);
-      llumContornCalid.castShadow = actiuOmbres;
+      llumContornCalid.castShadow = actiuOmbres && OMBRES_DEL_SOL;
     }
     if (pendent || tempsOrdre >= 0.45) {
       pendent = false;

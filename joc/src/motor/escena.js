@@ -45,8 +45,8 @@ export function crearEscena(ctx) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: false,
   });
-  // V-01b: densitat de píxels real de la pantalla (fins a 2). Abans era 1 fix.
-  const DPR_MAX = 2;
+  // Densitat de píxels limitada a 1,25 per defecte per evitar sobrecàrrega de píxels en pantalles HiDPI.
+  const DPR_MAX = 1.25;
   const dpr = () => Math.max(1, Math.min(DPR_MAX, Number(globalThis.devicePixelRatio) || 1));
   renderer.setPixelRatio(dpr());
   // ACES Filmic: els colors no es cremen i les torxes mantenen el detall.
@@ -54,8 +54,9 @@ export function crearEscena(ctx) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.16; // R11.2.2 · murs de roca llegibles
   }
-  // Ombres reals (PCFSoft) — V-01b. Els mapes els demanen les llums de `torxes.js`.
-  renderer.shadowMap.enabled = true;
+  // Ombres reals desactivades per defecte (només amb ?ombres=1); les taques de contacte (`ombres.js`) donen lectura neta sense cost de GPU.
+  const potOmbresReals = ctx?.config?.ombresReals === true;
+  renderer.shadowMap.enabled = potOmbresReals;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(COLOR_FONS, 1);
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -157,8 +158,8 @@ export function crearEscena(ctx) {
   function posarQualitat(qualitat) {
     estat.qualitat = normalitzaQualitat(qualitat);
     estat.escala = estat.escalaFixada ?? ESCALES[estat.qualitat];
-    // Les ombres reals no caben en qualitat baixa (màquines fluixes).
-    if (renderer.shadowMap) renderer.shadowMap.enabled = estat.qualitat !== 'baixa' && estat.qualitat !== 'retro';
+    // Les ombres reals només entren si s'han demanat explícitament (?ombres=1) i la qualitat no és baixa/retro.
+    if (renderer.shadowMap) renderer.shadowMap.enabled = potOmbresReals && estat.qualitat !== 'baixa' && estat.qualitat !== 'retro';
     llenç.style.imageRendering = QUALITATS_PIXELADES.has(estat.qualitat) ? 'pixelated' : 'auto';
     redimensionar();
     if (typeof ctx?.log === 'function') ctx.log('motor', `qualitat: ${estat.qualitat} (escala ${estat.escala})`);
