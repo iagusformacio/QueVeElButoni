@@ -308,3 +308,48 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
     bottom: max(calc(var(--tactil-alt) + var(--onada-alt) + 20px), 220px) !important;
   }
 }
+
+/* Poliment HUD v3 — fitxa .fets-info sempre visible sense xocar amb la Iaia ni el tutorial */
+@media (min-width: 901px) {
+  #ui .fets-iaia {
+    bottom: 0.75rem !important;
+    z-index: 26;
+  }
+  #ui .fets-iaia-retrats {
+    width: 6.8rem !important;
+    height: 7.2rem !important;
+  }
+  #ui .fets-info {
+    top: 132px !important;
+    right: 12px !important;
+    z-index: 28;
+    padding: .42rem .58rem;
+    line-height: 1.25;
+  }
+  #ui:has(.fets-tut-objectiu.visible) .fets-info {
+    top: 132px !important;
+    right: 290px !important;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 580px) {
+  #ui .fets-info {
+    top: 132px !important;
+    right: 248px !important;
+  }
+}
+
+#ui .fets-iaia.es-monstre .fets-iaia-bafarada {
+  border-color: #52d1a0;
+  box-shadow: 0 4px 18px #000a, inset 0 0 0 1px #52d1a044;
+}
+#ui .fets-iaia.es-monstre .fets-iaia-bafarada::after {
+  border-right-color: #52d1a0;
+  border-bottom-color: #52d1a0;
+}
+#ui .fets-iaia.es-monstre .fets-iaia-nom {
+  color: #7ef2c4;
+}
+#ui .fets-iaia.es-monstre .fets-iaia-retrats {
+  border-color: #52d1a0;
+}

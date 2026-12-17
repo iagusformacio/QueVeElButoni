@@ -373,3 +373,90 @@ test('Pou de Morella · Bubota ix pel costat de la Perola i camina cap dins', as
   for (let i = 0; i < 60; i++) boucle.pas(0.05);
   assert.ok(ent.x > xInicial + 0.8, `la Bubota ha d’avançar cap a la sala (x0=${xInicial}, x=${ent.x})`);
 });
+
+test('Poliment HUD v3 · fitxa dreta sense xocar amb Iaia ni tutorial', () => {
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment HUD v3/);
+  assert.match(arr, /#ui \.fets-iaia\s*\{[\s\S]*bottom:\s*0\.75rem\s*!important;/);
+  assert.match(arr, /#ui:has\(\.fets-tut-objectiu\.visible\) \.fets-info\s*\{[\s\S]*right:\s*290px\s*!important;/);
+  assert.match(arr, /#ui \.fets-iaia\.es-monstre \.fets-iaia-nom/);
+});
+
+test('Frases dels monstres · textos_va.json inclou el bunyol i tots els monstres', () => {
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  assert.ok(Array.isArray(textos['monstre.frase.gana']));
+  assert.ok(textos['monstre.frase.gana'].includes('Tinc un buit que sols pot omplir un bon bunyol.'));
+  for (const tipus of ['butoni', 'bubota', 'quarantamaula', 'bruixa', 'home_del_sac', 'dimoni_xicotet', 'moro_mussa']) {
+    const clau = `monstre.frase.${tipus}`;
+    assert.ok(Array.isArray(textos[clau]) && textos[clau].length >= 3, `falta ${clau}`);
+  }
+});
+
+test('Iaia + Monstres · iaia.js mostra retrat i nom del monstre i restaura la Iaia en amagar', async () => {
+  const { default: iaia } = await import('../src/contingut/ui/iaia.js');
+  const antDoc = globalThis.document;
+  const ui = crearNode('div', 'ui');
+  const sub = {
+    '#fets-iaia-bafarada': crearNode('div', 'fets-iaia-bafarada'),
+    '#fets-iaia-text': crearNode('span', 'fets-iaia-text'),
+    '#fets-iaia-cursor': crearNode('span', 'fets-iaia-cursor'),
+    '.fets-iaia-nom': crearNode('div'),
+    '#fets-iaia-retrat': Object.assign(crearNode('img', 'fets-iaia-retrat'), {
+      src: '',
+      alt: '',
+      getAttribute(k) { return k === 'src' ? this.src : this.attributes[k]; },
+    }),
+  };
+  globalThis.document = {
+    getElementById: (id) => (id === 'ui' ? ui : null),
+    createElement: (tag) => {
+      const n = crearNode(tag);
+      n.querySelector = (sel) => sub[sel] ?? null;
+      return n;
+    },
+  };
+  try {
+    const ctx = nouContext();
+    const mod = Object.create(iaia);
+    mod.init(ctx);
+    mod.mostrar({
+      text: 'Tinc un buit que sols pot omplir un bon bunyol.',
+      parlant: { tipus: 'quarantamaula', nom: 'Quarantamaula' },
+    });
+    assert.ok(mod.el.contenidor.classList.contains('es-monstre'));
+    assert.equal(mod.el.nom.textContent, 'Quarantamaula');
+    assert.match(mod.el.retrat.src, /retrat_quarantamaula\.webp$/);
+
+    mod.amagar();
+    assert.ok(!mod.el.contenidor.classList.contains('es-monstre'));
+    assert.equal(mod.el.nom.textContent, ctx.t('mentora.nom'));
+    assert.match(mod.el.retrat.src, /iaia_normal\.webp$/);
+  } finally {
+    globalThis.document = antDoc;
+  }
+});
+
+test('Director · _fraseMonstre emet EV.MENTORA amb parlant i prioritza la gana', async () => {
+  const { default: director } = await import('../src/contingut/mentora/director.js');
+  const { BANDOL, CATEGORIA } = await import('../src/nucli/contracte.js');
+  const ctx = nouContext();
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  ctx.t = (clau) => (Array.isArray(textos[clau]) ? textos[clau][0] : (textos[clau] ?? clau));
+  ctx.t.te = (clau) => clau in textos;
+  ctx.t.llista = (clau) => (Array.isArray(textos[clau]) ? textos[clau] : (textos[clau] ? [textos[clau]] : []));
+
+  const emesos = [];
+  ctx.bus.on(EV.MENTORA, (d) => emesos.push(d));
+  ctx.entitats.crear('quarantamaula', {
+    categoria: CATEGORIA.MONSTRE, bandol: BANDOL.MONSTRES, x: 15, z: 15, dades: { gana: 60, son: 0 },
+  });
+
+  const mod = Object.create(director);
+  mod.init(ctx);
+  const ok = mod._fraseMonstre(ctx);
+  assert.equal(ok, true);
+  assert.equal(emesos.length, 1);
+  assert.equal(emesos[0].clau, 'monstre.frase.gana');
+  assert.deepEqual(emesos[0].parlant, { tipus: 'quarantamaula', nom: 'Quarantamaula' });
+  assert.equal(emesos[0].text, 'Tinc un buit que sols pot omplir un bon bunyol.');
+});

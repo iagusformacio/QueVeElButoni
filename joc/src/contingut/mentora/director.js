@@ -20,6 +20,7 @@ import {
 
 const SEPARACIO = 8;        // segons reals entre bafarades
 const CALMA = 90;           // segons de calma abans d'una curiositat
+const XARRADA_MONSTRE = 32; // segons reals entre comentaris dels monstres
 const FINESTRA_REPETICIO = 25;
 const MAX_CUA = 3;
 
@@ -41,6 +42,8 @@ const director = {
     this._restant = 0;
     this._calma = 0;
     this._curiositat = 0;
+    this._xarradaMonstre = 14;
+    this._tornMonstre = 0;
     this._pista = null;
     this._forcada = null;
     this._entradaMoraFins = 0;
@@ -88,6 +91,7 @@ const director = {
     this._cua.length = 0;
     this._restant = 0;
     this._calma = 0;
+    this._xarradaMonstre = 14;
     this._posarMusica(ctx, 'calma');
     this.pas(ctx, 'benvinguda', 'mentora.tutorial.benvinguda', 2);
   },
@@ -160,13 +164,15 @@ const director = {
 
   /** Emet la bafarada cap a ui/iaia.js. */
   _emitir(ctx, item) {
-    ctx.bus.emit(EV.MENTORA, {
+    const dades = {
       clau: item.clau,
       params: item.params,
       prioritat: item.prioritat,
       text: item.text,
       origen: 'director',
-    });
+    };
+    if (item.parlant) dades.parlant = item.parlant;
+    ctx.bus.emit(EV.MENTORA, dades);
   },
 
   /** Un altre mòdul demana una línia amb EV.MENTORA. */
@@ -417,6 +423,49 @@ const director = {
       }
       this._calma = 0;
     }
+
+    // Frases enginyoses dels monstres en els buits sense avisos de la Iaia.
+    if (this._restant <= 0 && !this._cua.length) {
+      this._xarradaMonstre += pas;
+      if (this._xarradaMonstre >= XARRADA_MONSTRE) {
+        this._xarradaMonstre = 0;
+        this._fraseMonstre(ctx);
+      }
+    }
+  },
+
+  /** Selecciona un monstre actiu i emet una frase enginyosa amb el seu retrat. */
+  _fraseMonstre(ctx) {
+    const candidats = (ctx.entitats?.perCategoria?.(CATEGORIA.MONSTRE) ?? [])
+      .filter((m) => m.bandol === BANDOL.MONSTRES && !m.enMa && !m.dades?.estabornit);
+    if (!candidats.length) return false;
+    const grans = candidats.filter((m) => m.tipus !== 'butoni');
+    const llista = grans.length ? grans : candidats;
+    const famolenc = llista.find((m) => (m.dades?.gana ?? 0) >= 45);
+    const adormit = llista.find((m) => (m.dades?.son ?? 0) >= 55);
+    let triat, clau;
+    if (famolenc && ctx.t.te?.('monstre.frase.gana')) {
+      triat = famolenc;
+      clau = 'monstre.frase.gana';
+    } else if (adormit && ctx.t.te?.('monstre.frase.son')) {
+      triat = adormit;
+      clau = 'monstre.frase.son';
+    } else {
+      triat = llista[this._tornMonstre % llista.length];
+      this._tornMonstre++;
+      const propia = `monstre.frase.${triat.tipus}`;
+      clau = ctx.t.te?.(propia) ? propia : 'monstre.frase.gana';
+    }
+    const variants = typeof ctx.t.llista === 'function' ? ctx.t.llista(clau) : [ctx.t(clau)];
+    if (!variants.length) return false;
+    const i = this._variant[clau] ?? 0;
+    const text = variants[i % variants.length];
+    this._variant[clau] = i + 1;
+    if (!text) return false;
+    const nom = ctx.t.te?.(`monstre.${triat.tipus}.nom`) ? ctx.t(`monstre.${triat.tipus}.nom`) : triat.tipus;
+    this._emitir(ctx, { clau, params: {}, prioritat: 0, text, parlant: { tipus: triat.tipus, nom } });
+    this._restant = SEPARACIO;
+    return true;
   },
 };
 

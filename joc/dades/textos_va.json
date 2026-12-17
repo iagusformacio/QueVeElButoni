@@ -938,5 +938,62 @@
   "mentora.vilareal.onada.1": "Nit de Reis, xiquets! El Moro Mussa ja ha eixit pel portal del Cau.",
   "mentora.vilareal.onada.2": "Per a fer recular Pasqualet cal Tombatossals i pirotècnia. Res de BU a soles!",
   "mentora.vilareal.onada.3": "Quan els gegants hagen fugit i les onades s’acaben, cantarem el Tirorí!",
-  "mapa.entrar": "Tria un poble"
+  "mapa.entrar": "Tria un poble",
+  "monstre.frase.gana": [
+    "Tinc un buit que sols pot omplir un bon bunyol.",
+    "Esta panxa ja sona més que una mascletà… passeu pel Forn!",
+    "Un bunyol de carabassa ara mateix i espante fins al campanar.",
+    "Sense bunyol calentet no em ix ni un BU en condicions."
+  ],
+  "monstre.frase.son": [
+    "Si no faig una becadeta al Cau, m’adormiré espantant.",
+    "Un poc de palla seca i a somiar en caramels…",
+    "La nit és llarga i fins els monstres necessitem dormir un ratet."
+  ],
+  "monstre.frase.butoni": [
+    "Pica que pica! Esta pedra té més caramels que la festa del poble.",
+    "Algu ha dit bunyols o només ho he somiat mentre cavava?",
+    "Si em dones una altra espardenyada muntaré el sindicat de Butonis.",
+    "Una rajola més colonitzada i ja em mereixc un esmorzaret."
+  ],
+  "monstre.frase.bubota": [
+    "Sóc boira de la terreta: a vore si trobe un bunyol sense que em travesse.",
+    "Estic assajant el BU davant l’espill; hui faig tremolar les persianes.",
+    "Ulls de brasa a punt i zero ganes d’alçar llençols de basar.",
+    "Passejar pel cau de nit dona una set… sort que hi ha bunyols."
+  ],
+  "monstre.frase.quarantamaula": [
+    "Tinc un buit que sols pot omplir un bon bunyol.",
+    "Meitat gallina, meitat home, però fam de tres monstres junts.",
+    "Amb esta ploma i estes urpes no queda xiquet que s’acoste al Sac.",
+    "Qui ha dit que les gallines s’espanten? Ací els que fugen són ells!"
+  ],
+  "monstre.frase.bruixa": [
+    "Estic traduint una rondalla antiga… o és la recepta dels bunyols?",
+    "Si algú vol un mal d’ull verd oliva, que passe per la Sala de Rondalles.",
+    "Entre llibres vells i un bon bunyol per sucar, no em falta de res."
+  ],
+  "monstre.frase.home_del_sac": [
+    "Els caramels del Sac estan ben comptats; que no en falte ni un!",
+    "No s’emporten ni un caramel sense passar abans pel meu sac.",
+    "Si entra xicalla llaminera, l’acompanye amablement cap a la porta."
+  ],
+  "monstre.frase.dimoni_xicotet": [
+    "Ací falta més pólvora i menys xarrameca!",
+    "Un masclet ací, una traca allà… açò sí que és festa major!",
+    "Amb una miqueta de foc el Forn fa bunyols i jo faig trampes."
+  ],
+  "monstre.frase.moro_mussa": [
+    "Amb música d’Entrada i un bon esmorzaret, no hi ha muralla que aguante.",
+    "Que sone la dolçaina, que hui defensem la Perola amb elegància!",
+    "Quan faig el BU retrunyixen fins als merlets del poble."
+  ],
+  "monstre.frase.home_dels_nassos": [
+    "Tinc tants nassos com dies de l’any i tots m’oloren el Forn de Bunyols.",
+    "Si entra algun xiquet a furtar caramels, l’ensume abans que arribe."
+  ],
+  "monstre.frase.drac_patriarca": [
+    "Quatre segles penjat al Patriarca sense esmorzar… passeu un bunyol!",
+    "Quan desperte el meu baf calentet, no queda xicalla ni a la plaça."
+  ]
 }

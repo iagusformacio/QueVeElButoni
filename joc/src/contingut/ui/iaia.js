@@ -56,6 +56,15 @@ function urlRetratIaia(nomBase = 'iaia_normal') {
   }
 }
 
+function urlRetratMonstre(tipus) {
+  const net = String(tipus || 'butoni').replace(/[^a-z0-9_]/gi, '');
+  try {
+    return new URL(`../../../recursos/retrats/retrat_${net}.webp`, import.meta.url).href;
+  } catch {
+    return `./recursos/retrats/retrat_${net}.webp`;
+  }
+}
+
 const iaia = {
   id: 'contingut.iaia',
   contracte: VERSIO_CONTRACTE,
@@ -72,6 +81,7 @@ const iaia = {
     this._visible = false;
     this._desubscriure = [];
     this._humor = 'normal';
+    this._parlant = null;
 
     const ui = typeof document !== 'undefined' ? document.getElementById('ui') : null;
     if (ui) {
@@ -83,9 +93,11 @@ const iaia = {
         <img class="fets-iaia-retrats" id="fets-iaia-retrat" alt="Retrat de la Iaia Amparo" width="160" height="170">`;
       ui.appendChild(contenidor);
       this.el = {
+        contenidor,
         bafarada: contenidor.querySelector('#fets-iaia-bafarada'),
         text: contenidor.querySelector('#fets-iaia-text'),
         cursor: contenidor.querySelector('#fets-iaia-cursor'),
+        nom: contenidor.querySelector('.fets-iaia-nom'),
         retrat: contenidor.querySelector('#fets-iaia-retrat'),
       };
       this._posarRetrat('normal');
@@ -102,18 +114,44 @@ const iaia = {
   },
 
   /** Canvia el PNG del retrat; si no existix, es queda el darrer que ha carregat. */
-  _posarRetrat(humor) {
+  _posarRetrat(humor, forcar = false) {
     const img = this.el?.retrat;
     if (!img) return;
     const clau = RETRATS_IAIA[humor] ? humor : 'normal';
-    if (clau === this._humor && img.getAttribute('src')) return;
+    if (!forcar && !this._parlant && clau === this._humor && img.getAttribute('src')) return;
     this._humor = clau;
     img.src = urlRetratIaia(RETRATS_IAIA[clau]);
   },
 
+  /** Mostra el retrat i el nom d'un monstre o torna a la Iaia Amparo. */
+  _posarParlant(parlant, humor = 'normal') {
+    const img = this.el?.retrat;
+    if (!img) return;
+    if (parlant?.tipus) {
+      this._parlant = parlant.tipus;
+      this.el.contenidor?.classList?.add('es-monstre');
+      const nom = parlant.nom || this.ctx?.t?.(`monstre.${parlant.tipus}.nom`) || parlant.tipus;
+      if (this.el.nom) this.el.nom.textContent = nom;
+      img.alt = nom;
+      img.onerror = () => {
+        img.onerror = null;
+        this._posarParlant(null, 'normal');
+      };
+      img.src = urlRetratMonstre(parlant.tipus);
+      return;
+    }
+    const canvia = !!this._parlant;
+    this._parlant = null;
+    this.el.contenidor?.classList?.remove('es-monstre');
+    if (this.el.nom && this.ctx?.t) this.el.nom.textContent = this.ctx.t('mentora.nom');
+    img.alt = 'Retrat de la Iaia Amparo';
+    img.onerror = null;
+    this._posarRetrat(humor, canvia);
+  },
+
   /**
    * Mostra una bafarada amb efecte de màquina d'escriure.
-   * @param {object} dades { clau, params, prioritat, text?, origen?, humor? }
+   * @param {object} dades { clau, params, prioritat, text?, origen?, humor?, parlant? }
    */
   mostrar(dades = {}) {
     if (!this.el) return;
@@ -121,7 +159,7 @@ const iaia = {
     let text = dades.text;
     if (!text && dades.clau) text = ctx.t(dades.clau, dades.params ?? {});
     if (!text || typeof text !== 'string') return;
-    this._posarRetrat(dades.humor || dades.estat || 'normal');
+    this._posarParlant(dades.parlant ?? null, dades.humor || dades.estat || 'normal');
     // Les urgents tallen; la resta també reemplacen perquè el director les separa 8 s.
     this._complet = text;
     this._mostrats = 0;
@@ -130,7 +168,7 @@ const iaia = {
     this.el.text.textContent = '';
     this.el.cursor.style.display = 'inline-block';
     this.el.bafarada.classList.add('visible');
-    this._parlar(text);
+    if (!dades.parlant) this._parlar(text);
   },
 
   /** Amaga la bafarada i cancel·la la veu. */
@@ -138,6 +176,7 @@ const iaia = {
     this._visible = false;
     this._resta = 0;
     if (this.el) this.el.bafarada.classList.remove('visible');
+    if (this._parlant) this._posarParlant(null, 'normal');
     this._cancelarVeu();
   },
 
