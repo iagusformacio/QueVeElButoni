@@ -4,10 +4,14 @@ import { readFileSync } from 'node:fs';
 import { nouContext } from './arnes.mjs';
 import alertes from '../src/contingut/ui/alertes.js';
 import musica from '../src/contingut/so/musica.js';
+import { register } from 'node:module';
 import { EV } from '../src/nucli/contracte.js';
 import contingut from '../src/contingut/index.js';
 import menus from '../src/contingut/ui/menus.js';
 import finalUi from '../src/contingut/ui/final.js';
+
+register('./_resol_three.mjs', import.meta.url);
+const { crearMoble, alliberarMobles } = await import('../src/art/mobles/index.js');
 
 const arrel = new URL('../', import.meta.url);
 const llig = (ruta) => readFileSync(new URL(ruta, arrel), 'utf8');
@@ -227,5 +231,37 @@ test('Analítica · index.html inclou GoatCounter i contingut/index.js registra 
     ctx.bus.emit(EV.JOC_FI, { resultat: 'derrota' });
   } finally {
     globalThis.window = antWindow;
+  }
+});
+
+test('Mobles 3D · tots els mobles de sales tenen base a terra, triangles vàlids i zero NaNs', () => {
+  const nomSales = [
+    'jac_palla',
+    'forn_bunyols',
+    'sac_jute',
+    'barra_bar',
+    'paret_trinquet',
+    'prestatgeria',
+    'banc_taller',
+    'cadira_raco',
+  ];
+  try {
+    for (const nom of nomSales) {
+      const malla = crearMoble(nom);
+      const geom = malla.geometry;
+      geom.computeBoundingBox();
+      const bb = geom.boundingBox;
+      const pos = geom.attributes.position.array;
+      for (let i = 0; i < pos.length; i++) {
+        assert.ok(Number.isFinite(pos[i]), `${nom}: vèrtex no finit`);
+      }
+      assert.ok(Math.abs(bb.min.y) <= 0.02, `${nom}: min.y=${bb.min.y} ha d'estar arran de terra`);
+      const alcada = bb.max.y - bb.min.y;
+      assert.ok(alcada >= 0.45 && alcada <= 2.0, `${nom}: alçària fora de rang (${alcada})`);
+      const triangles = geom.index ? geom.index.count / 3 : geom.attributes.position.count / 3;
+      assert.ok(triangles >= 200 && triangles <= 6500, `${nom}: triangles=${triangles}`);
+    }
+  } finally {
+    alliberarMobles();
   }
 });

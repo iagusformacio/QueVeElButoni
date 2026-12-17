@@ -1,15 +1,14 @@
 /**
  * Mobles de vida quotidiana dels monstres (joc/src/art/mobles/sales_vida.js):
- * - jac_palla (Cau): llit rústic de fusta i palla daurada amb coixí blanc i flassada morada apedaçada.
- * - forn_bunyols (Forn): llar de rajola amb fumeral alt, boca de foc viva, perol d'oli, bunyols i safata ensucrada.
- * - sac_jute (Sac): palet de fusta amb sac gros de jute curull de caramels vius, segon sac i muntó vessat.
- * - barra_bar (Bar de l'Esmorzaret): barra gran amb taulellets valencians, 2 tamborets, porró, entrepà, cacau i cremaet flamejant!
- * Tots els colors pertanyen a PALETA (C15 / V-04) i cada geometria té 50-400 triangles.
+ * - jac_palla (Cau): estora trenada d'espart, llit artesanal de noguera tornejada, matalàs de palla daurada, coixins i manta morellana + espelma.
+ * - forn_bunyols (Forn): llar en cúpula de rajola roja, arc de boca amb foc viu, gran perol de coure/ferro amb bunyols redons bullint i tauleta amb piràmide de bunyols ensucrats.
+ * - sac_jute (Sac): palet de fusta de llistons reals, sac panxut de jute amb caramels i embolcalls brillants, saquets apilats i balança de llautó.
+ * - barra_bar (Bar de l'Esmorzaret): taulell amb rajoles de Manises, tamborets tornejats, bota de moscatell, porró de vidre, entrepà i cremaet flamejant.
  */
 import * as THREE from 'three';
 import { CELDA_ATLES } from '../textures.js';
 import { PALETA } from '../materials.js';
-import { prepararPeca, fusionarGeometries } from '../esquelet.js';
+import { prepararPeca, fusionarGeometries, tubCorbat } from '../esquelet.js';
 
 function normalitzarBase(geom) {
   geom.computeBoundingBox();
@@ -20,565 +19,747 @@ function normalitzarBase(geom) {
   return geom;
 }
 
-/** Jaç de palla i fusta per al Cau ('totes', ~0,86 x 0,74 m, ben llegible al costat dels Butonis). */
+/** Bunyol tornejat ben redó i esponjós amb la seua rosca. */
+function afegirBunyol(p, x, y, z, color, radi = 0.062, tub = 0.028, rotZ = 0, rotX = 0) {
+  p.push(prepararPeca(
+    new THREE.TorusGeometry(radi, tub, 10, 14),
+    color,
+    CELDA_ATLES.PALLA,
+    { rot: [Math.PI / 2 + rotX, 0, rotZ], pos: [x, y, z], ombraBaix: 0.06 }
+  ));
+}
+
+/** Caramel embolicat tradicional (cos cilíndric brillant + dos llacets als extrems). */
+function afegirCaramelEmbolicat(p, x, y, z, rotY, color) {
+  const cos = prepararPeca(
+    new THREE.CylinderGeometry(0.026, 0.026, 0.056, 10),
+    color,
+    CELDA_ATLES.CARAMELS,
+    { rot: [0, 0, Math.PI / 2], ombraBaix: 0.04 }
+  );
+  const dreta = prepararPeca(
+    new THREE.ConeGeometry(0.024, 0.032, 8),
+    PALETA.paper,
+    CELDA_ATLES.TELA,
+    { rot: [0, 0, Math.PI / 2], pos: [0.040, 0, 0] }
+  );
+  const esq = prepararPeca(
+    new THREE.ConeGeometry(0.024, 0.032, 8),
+    PALETA.paper,
+    CELDA_ATLES.TELA,
+    { rot: [0, 0, -Math.PI / 2], pos: [-0.040, 0, 0] }
+  );
+  const conjunt = fusionarGeometries([cos, dreta, esq]);
+  conjunt.rotateY(rotY);
+  conjunt.translate(x, y, z);
+  p.push(conjunt);
+}
+
+/** Jaç artesanal de noguera, palla i manta morellana per al Cau ('totes'). */
 export function construirGeometriaJacPalla() {
   const p = [];
   const af = (g) => p.push(g);
 
-  // Estora ampla d'espart + bastiment de fusta amb 4 potes curtes
+  // 1. Estora ovalada d'espart trenat amb vorell fosc
   af(prepararPeca(
-    new THREE.BoxGeometry(0.86, 0.05, 0.74),
+    new THREE.CylinderGeometry(0.49, 0.51, 0.028, 20),
     PALETA.coure,
     CELDA_ATLES.ESPART,
-    { pos: [0, 0.025, 0], ombraBaix: 0.18 }
+    { escala: [1.08, 1, 0.96], pos: [0, 0.014, 0.02], ombraBaix: 0.16 }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.82, 0.10, 0.68),
+    new THREE.TorusGeometry(0.49, 0.018, 6, 20),
+    PALETA.fusta_clara,
+    CELDA_ATLES.ESPART,
+    { escala: [1.08, 0.96, 0.7], rot: [Math.PI / 2, 0, 0], pos: [0, 0.024, 0.02] }
+  ));
+
+  // 2. Bastiment de fusta amb baranes laterals i 4 pilars tornejats amb poms de llautó
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.84, 0.09, 0.74),
     PALETA.fusta,
     CELDA_ATLES.FUSTA,
-    { pos: [0, 0.09, 0], ombraBaix: 0.20 }
+    { pos: [0, 0.11, 0], ombraBaix: 0.22 }
   ));
-  // Capçal alt de fusta rústica al darrere (-Z) amb bola/pom tornejat
+  const perfilPilar = [
+    new THREE.Vector2(0.036, 0.0),
+    new THREE.Vector2(0.042, 0.05),
+    new THREE.Vector2(0.032, 0.16),
+    new THREE.Vector2(0.044, 0.24),
+    new THREE.Vector2(0.030, 0.31),
+    new THREE.Vector2(0.036, 0.36),
+    new THREE.Vector2(0.004, 0.39),
+  ];
+  const perfilPeu = [
+    new THREE.Vector2(0.034, 0.0),
+    new THREE.Vector2(0.040, 0.06),
+    new THREE.Vector2(0.030, 0.16),
+    new THREE.Vector2(0.038, 0.23),
+    new THREE.Vector2(0.004, 0.26),
+  ];
+  for (const sx of [-1, 1]) {
+    af(prepararPeca(new THREE.LatheGeometry(perfilPilar, 12), PALETA.fusta_fosca, CELDA_ATLES.FUSTA,
+      { pos: [sx * 0.40, 0.03, -0.35], ombraBaix: 0.18 }));
+    af(prepararPeca(new THREE.SphereGeometry(0.042, 10, 8), PALETA.or, CELDA_ATLES.METALL,
+      { pos: [sx * 0.40, 0.44, -0.35], ombraBaix: 0.05 }));
+    af(prepararPeca(new THREE.LatheGeometry(perfilPeu, 12), PALETA.fusta_fosca, CELDA_ATLES.FUSTA,
+      { pos: [sx * 0.40, 0.03, 0.35], ombraBaix: 0.18 }));
+    af(prepararPeca(new THREE.SphereGeometry(0.036, 10, 8), PALETA.or, CELDA_ATLES.METALL,
+      { pos: [sx * 0.40, 0.30, 0.35], ombraBaix: 0.05 }));
+  }
+
+  // Capçal arquejat amb barrots de noguera + peuera baixa
   af(prepararPeca(
-    new THREE.BoxGeometry(0.82, 0.34, 0.07),
+    new THREE.BoxGeometry(0.76, 0.26, 0.048),
     PALETA.fusta_clara,
     CELDA_ATLES.FUSTA,
-    { pos: [0, 0.24, -0.32], ombraBaix: 0.14 }
+    { pos: [0, 0.28, -0.35], ombraBaix: 0.16 }
+  ));
+  af(prepararPeca(
+    tubCorbat([[-0.40, 0.38, -0.35], [-0.20, 0.45, -0.35], [0, 0.48, -0.35], [0.20, 0.45, -0.35], [0.40, 0.38, -0.35]],
+      [0.026, 0.032, 0.036, 0.032, 0.026], 12, 8),
+    PALETA.fusta_fosca,
+    CELDA_ATLES.FUSTA,
+    { ombraBaix: 0.10 }
+  ));
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.76, 0.12, 0.044),
+    PALETA.fusta_clara,
+    CELDA_ATLES.FUSTA,
+    { pos: [0, 0.20, 0.35], ombraBaix: 0.16 }
   ));
 
-  // Matalàs esponjós de palla daurada viva + coixí blanc gran + flassada morada amb vora màgica
+  // 3. Matalàs gruixut de palla daurada teixida (suau i acolxat)
   af(prepararPeca(
-    new THREE.IcosahedronGeometry(0.36, 1),
+    new THREE.SphereGeometry(0.41, 18, 12),
     PALETA.caramel_groc,
     CELDA_ATLES.PALLA,
-    { escala: [1.08, 0.38, 0.88], pos: [0, 0.19, 0.02], soroll: 0.012, ombraBaix: 0.10 }
+    { escala: [0.95, 0.25, 0.84], pos: [0, 0.20, 0.0], soroll: 0.008, ombraBaix: 0.12 }
   ));
+  // Vora cosida del matalàs
   af(prepararPeca(
-    new THREE.SphereGeometry(1, 10, 6).scale(0.267, 0.079, 0.154),
+    new THREE.BoxGeometry(0.76, 0.075, 0.64),
+    PALETA.or,
+    CELDA_ATLES.PALLA,
+    { pos: [0, 0.19, 0.0], ombraBaix: 0.14 }
+  ));
+
+  // 4. Dos coixins tous al capçal amb rivet daurat
+  af(prepararPeca(
+    new THREE.SphereGeometry(1, 14, 10).scale(0.24, 0.075, 0.14),
     PALETA.paper,
     CELDA_ATLES.TELA,
-    { rot: [0.16, 0, 0], pos: [0, 0.27, -0.17], ombraBaix: 0.05 }
+    { rot: [0.22, 0.06, 0], pos: [-0.15, 0.28, -0.19], ombraBaix: 0.06 }
   ));
-  const plec = (x, z) => -0.13 * (x / 0.37) ** 4 + 0.013 * Math.sin(x * 29 + z * 7);
   af(prepararPeca(
-    new THREE.BoxGeometry(0.74, 0.10, 0.34, 10, 1, 3),
+    new THREE.SphereGeometry(1, 14, 10).scale(0.22, 0.068, 0.13),
+    PALETA.llum,
+    CELDA_ATLES.TELA,
+    { rot: [0.30, -0.10, 0], pos: [0.16, 0.29, -0.18], ombraBaix: 0.06 }
+  ));
+
+  // 5. Manta morellana morada que envolta el matalàs i cau pels costats
+  const plec = (x, z) => -0.11 * (x / 0.39) ** 4 + 0.010 * Math.sin(x * 24 + z * 6);
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.78, 0.11, 0.38, 12, 1, 4),
     PALETA.monstre,
     CELDA_ATLES.TELA,
-    { pos: [0, 0.265, 0.14], ombraBaix: 0.19, deformar: (x, y, z) => [
-      x, y + 0.035 + plec(x, z), z,
-    ] }
+    {
+      pos: [0, 0.255, 0.13],
+      ombraBaix: 0.16,
+      deformar: (x, y, z) => [x, y + 0.03 + plec(x, z), z],
+    }
   ));
+  // Doblegat superior de la flassada + ratlles tradicionals morellanes
   af(prepararPeca(
-    new THREE.BoxGeometry(0.75, 0.04, 0.08, 10, 1, 1),
+    new THREE.CylinderGeometry(0.042, 0.042, 0.77, 10),
     PALETA.magia,
     CELDA_ATLES.TELA,
-    { pos: [0, 0.339, 0.0], ombraBaix: 0.12, deformar: (x, y, z) => [x, y + plec(x, z), z] }
+    { rot: [0, 0, Math.PI / 2], pos: [0, 0.295, -0.055], ombraBaix: 0.08 }
   ));
-
-    // V-12 · el Cau és un dormitori de veritat: tres detalls més, damunt del jaç.
-  // 1) Flassada enrotllada als peus del llit, lligada amb un cordó daurat.
+  for (const [rx, col] of [[-0.27, PALETA.foc_palid], [-0.22, PALETA.paper], [0.22, PALETA.paper], [0.27, PALETA.foc_palid]]) {
+    af(prepararPeca(
+      new THREE.BoxGeometry(0.020, 0.115, 0.385, 1, 1, 4),
+      col,
+      CELDA_ATLES.TELA,
+      {
+        pos: [rx, 0.29, 0.13],
+        deformar: (u, y, z) => [u, y + plec(rx + u, z), z],
+      }
+    ));
+  }
+  // Randa enrotllada als peus del llit lligada amb cordó d'or
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.055, 0.055, 0.52, 8),
+    new THREE.CylinderGeometry(0.050, 0.050, 0.56, 12),
     PALETA.morat_fosc,
     CELDA_ATLES.TELA,
-    { rot: [0, 0, Math.PI / 2], pos: [0, 0.379, 0.27], soroll: 0.004, ombraBaix: 0.10 }
+    { rot: [0, 0, Math.PI / 2], pos: [0, 0.34, 0.26], ombraBaix: 0.10 }
   ));
+  for (const ox of [-0.17, 0.17]) {
+    af(prepararPeca(
+      new THREE.TorusGeometry(0.053, 0.009, 6, 12),
+      PALETA.or,
+      CELDA_ATLES.METALL,
+      { rot: [0, Math.PI / 2, 0], pos: [ox, 0.34, 0.26] }
+    ));
+  }
+
+  // 6. Canelobre baix de llautó amb espelma càlida al capçal dret
   af(prepararPeca(
-    new THREE.TorusGeometry(0.058, 0.010, 4, 10),
+    new THREE.CylinderGeometry(0.048, 0.056, 0.018, 12),
     PALETA.or,
     CELDA_ATLES.METALL,
-    { rot: [0, Math.PI / 2, 0], pos: [0.16, 0.379, 0.27] }
-  ));
-  // 2) Coixinet extra recolzat al capçal, amb rivet de caramel.
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.30, 0.09, 0.15),
-    PALETA.paper,
-    CELDA_ATLES.TELA,
-    { rot: [0.55, 0.12, 0], pos: [-0.20, 0.33, -0.24], ombraBaix: 0.05 }
+    { pos: [0.40, 0.45, -0.35] }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.31, 0.02, 0.05),
-    PALETA.caramel_rosa,
-    CELDA_ATLES.TELA,
-    { rot: [0.55, 0.12, 0], pos: [-0.20, 0.375, -0.24] }
-  ));
-  // 3) Espelma curta al pom del capçal: la llum de nit del Cau.
-  af(prepararPeca(
-    new THREE.CylinderGeometry(0.020, 0.023, 0.09, 8),
+    new THREE.CylinderGeometry(0.020, 0.022, 0.095, 10),
     PALETA.paper,
     CELDA_ATLES.OS,
-    { pos: [0.34, 0.44, -0.32], ombraBaix: 0.04 }
+    { pos: [0.40, 0.505, -0.35], ombraBaix: 0.04 }
   ));
   af(prepararPeca(
-    new THREE.ConeGeometry(0.016, 0.045, 6),
+    new THREE.ConeGeometry(0.018, 0.050, 8),
     PALETA.ull,
     CELDA_ATLES.ULL_GROC,
-    { pos: [0.34, 0.505, -0.32], ombraBaix: 0 }
+    { pos: [0.40, 0.575, -0.35], ombraBaix: 0 }
   ));
-
-  // Ratlles de la manta morellana que giren pel peu del jaç.
-  for (const x of [-0.276, -0.24, 0.24, 0.276]) {
-    af(prepararPeca(new THREE.BoxGeometry(0.016, 0.11, 0.345, 1, 1, 3),
-      Math.abs(x) > 0.26 ? PALETA.foc_palid : PALETA.paper, CELDA_ATLES.TELA,
-      { pos: [x, 0.30, 0.14], deformar: (u, y, z) => {
-        // Seguim les cares planes entre dos plecs perquè el rivet no s'enfonse.
-        const pas = 0.074;
-        const inici = Math.floor((x + u) / pas) * pas;
-        const fraccio = (x + u - inici) / pas;
-        return [u, y + THREE.MathUtils.lerp(plec(inici, z), plec(inici + pas, z), fraccio), z];
-      } }));
-  }
 
   return normalitzarBase(fusionarGeometries(p));
 }
 
-/** Forn tradicional valencià de bunyols de carabassa amb fumeral, foc viu, perol d'oli i safata ('interiors'). */
+/** Forn tradicional valencià de bunyols de carabassa amb cúpula de rajola, oli bullint, bunyols suaus i tauleta ensucrada ('interiors'). */
 export function construirGeometriaFornBunyols() {
   const p = [];
   const af = (g) => p.push(g);
 
-  // Plataforma empedrada circular davall del fogó i taula auxiliar
+  // 1. Plataforma circular de pedra ben suavitzada (18 segments)
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.68, 0.72, 0.06, 7),
+    new THREE.CylinderGeometry(0.66, 0.70, 0.06, 18),
     PALETA.pedra_mitjana,
     CELDA_ATLES.PEDRA,
     { pos: [0, 0.03, 0], ombraBaix: 0.20 }
   ));
 
-  // Llar massissa de rajola roja (socarrat) + FUMERAL alt de rajola al darrere (-Z)
+  // 2. Cos del forn de rajola roja en cúpula bombada (LatheGeometry 18 segs)
+  const perfilLlar = [
+    new THREE.Vector2(0.49, 0.05),
+    new THREE.Vector2(0.48, 0.24),
+    new THREE.Vector2(0.45, 0.44),
+    new THREE.Vector2(0.41, 0.52),
+    new THREE.Vector2(0.01, 0.52),
+  ];
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.46, 0.50, 0.48, 7),
+    new THREE.LatheGeometry(perfilLlar, 18),
     PALETA.brasa,
     CELDA_ATLES.SOCARRAT,
-    { pos: [-0.08, 0.28, -0.02], ombraBaix: 0.22 }
+    { pos: [-0.08, 0, -0.02], ombraBaix: 0.22 }
   ));
+
+  // 3. Fumeral cònic de rajola amb cèrcols de pedra i barretet metàl·lic
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.13, 0.18, 0.78, 6),
+    new THREE.CylinderGeometry(0.115, 0.165, 0.74, 14),
     PALETA.coure,
     CELDA_ATLES.SOCARRAT,
-    { pos: [-0.14, 0.76, -0.34], ombraBaix: 0.16 }
+    { pos: [-0.15, 0.78, -0.34], ombraBaix: 0.16 }
   ));
+  for (const [y, r] of [[0.62, 0.16], [0.88, 0.14], [1.14, 0.14]]) {
+    af(prepararPeca(
+      new THREE.TorusGeometry(r, 0.020, 6, 14),
+      PALETA.pedra_fosca,
+      CELDA_ATLES.METALL,
+      { rot: [Math.PI / 2, 0, 0], pos: [-0.15, y, -0.34] }
+    ));
+  }
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.18, 0.15, 0.07, 6),
+    new THREE.ConeGeometry(0.17, 0.09, 14),
     PALETA.pedra_fosca,
     CELDA_ATLES.METALL,
-    { pos: [-0.14, 1.15, -0.34] }
+    { pos: [-0.15, 1.24, -0.34] }
   ));
 
-  // Boca ampla del fogó encarada a càmera (+Z) amb brasa i flama viva!
+  // 4. Boca arquejada del fogó amb foc viu i troncs ardents
   af(prepararPeca(
-    new THREE.BoxGeometry(0.32, 0.24, 0.14),
-    PALETA.foc,
-    CELDA_ATLES.ULL_BRASA,
-    { pos: [-0.08, 0.18, 0.44], ombraBaix: 0 }
-  ));
-  af(prepararPeca(
-    new THREE.ConeGeometry(0.12, 0.20, 5),
-    PALETA.ull,
-    CELDA_ATLES.ULL_GROC,
-    { rot: [0.35, 0, 0], pos: [-0.08, 0.19, 0.49], ombraBaix: 0 }
-  ));
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.38, 0.07, 0.15),
+    new THREE.TorusGeometry(0.16, 0.042, 8, 14, Math.PI),
     PALETA.pedra_clara,
     CELDA_ATLES.PEDRA,
-    { pos: [-0.08, 0.33, 0.44] }
-  ));
-
-  // Gran perol negre de ferro amb oli daurat bullint
-  af(prepararPeca(
-    new THREE.CylinderGeometry(0.50, 0.39, 0.21, 7),
-    PALETA.pedra_fosca,
-    CELDA_ATLES.METALL,
-    { pos: [-0.08, 0.58, -0.02], ombraBaix: 0.14 }
+    { pos: [-0.08, 0.17, 0.42], ombraBaix: 0.10 }
   ));
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.45, 0.45, 0.04, 7),
+    new THREE.BoxGeometry(0.26, 0.18, 0.10),
+    PALETA.foc,
+    CELDA_ATLES.ULL_BRASA,
+    { pos: [-0.08, 0.15, 0.41], ombraBaix: 0 }
+  ));
+  af(prepararPeca(
+    new THREE.ConeGeometry(0.09, 0.18, 10),
     PALETA.ull,
     CELDA_ATLES.ULL_GROC,
-    { pos: [-0.08, 0.67, -0.02], ombraBaix: 0 }
+    { rot: [0.30, 0, 0], pos: [-0.08, 0.18, 0.44], ombraBaix: 0 }
   ));
 
-  // Quatre bunyols daurats amb forat surant dins de l'oli + escumadora llarga
-  for (const [bx, bz] of [[-0.22, 0.08], [0.09, 0.09], [-0.17, -0.15], [0.08, -0.14]]) {
+  // 5. Gran perol de ferro i vora de coure amb oli daurat bullint
+  const perfilPerol = [
+    new THREE.Vector2(0.02, 0.48),
+    new THREE.Vector2(0.36, 0.49),
+    new THREE.Vector2(0.45, 0.56),
+    new THREE.Vector2(0.48, 0.68),
+    new THREE.Vector2(0.51, 0.72),
+    new THREE.Vector2(0.46, 0.72),
+    new THREE.Vector2(0.43, 0.64),
+    new THREE.Vector2(0.02, 0.62),
+  ];
+  af(prepararPeca(
+    new THREE.LatheGeometry(perfilPerol, 20),
+    PALETA.pedra_fosca,
+    CELDA_ATLES.METALL,
+    { pos: [-0.08, 0, -0.02], ombraBaix: 0.16 }
+  ));
+  af(prepararPeca(
+    new THREE.TorusGeometry(0.485, 0.028, 8, 20),
+    PALETA.coure,
+    CELDA_ATLES.METALL,
+    { rot: [Math.PI / 2, 0, 0], pos: [-0.08, 0.71, -0.02] }
+  ));
+  // Nanses corbes laterals del perol
+  for (const sx of [-1, 1]) {
     af(prepararPeca(
-      new THREE.TorusGeometry(0.078, 0.034, 3, 5),
-      PALETA.foc,
-      CELDA_ATLES.PALLA,
-      { rot: [Math.PI / 2, 0, 0], pos: [bx, 0.70, bz], ombraBaix: 0.02 }
+      tubCorbat([
+        [-0.08 + sx * 0.45, 0.66, -0.10],
+        [-0.08 + sx * 0.55, 0.68, -0.02],
+        [-0.08 + sx * 0.45, 0.66, 0.06],
+      ], [0.018, 0.022, 0.018], 8, 6),
+      PALETA.or,
+      CELDA_ATLES.METALL
     ));
   }
+  // Oli daurat brillant
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.022, 0.022, 0.64, 5),
+    new THREE.CylinderGeometry(0.43, 0.43, 0.035, 20),
+    PALETA.ull,
+    CELDA_ATLES.ULL_GROC,
+    { pos: [-0.08, 0.655, -0.02], ombraBaix: 0 }
+  ));
+
+  // 6. Cinc bunyols daurats ben redons i suaus fregint-se dins de l'oli + escumadora de llautó
+  for (const [bx, bz, col] of [
+    [-0.22, 0.11, PALETA.foc],
+    [0.06, 0.10, PALETA.foc_palid],
+    [-0.18, -0.14, PALETA.foc_palid],
+    [0.08, -0.13, PALETA.foc],
+    [-0.05, -0.01, PALETA.or],
+  ]) {
+    afegirBunyol(p, bx, 0.685, bz, col, 0.064, 0.028);
+  }
+  // Escumadora recolzada al cantell del perol
+  af(prepararPeca(
+    new THREE.CylinderGeometry(0.016, 0.018, 0.58, 8),
     PALETA.fusta_clara,
     CELDA_ATLES.FUSTA,
-    { rot: [0.35, 0, -0.55], pos: [0.22, 0.84, -0.06] }
-  ));
-
-  // Tauleta lateral amb safata blanca plena de bunyols ensucrats
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.34, 0.42, 0.34),
-    PALETA.fusta,
-    CELDA_ATLES.FUSTA,
-    { pos: [0.46, 0.24, 0.14], ombraBaix: 0.22 }
+    { rot: [0.35, 0, -0.58], pos: [0.22, 0.85, -0.06] }
   ));
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.18, 0.15, 0.05, 7),
-    PALETA.paper,
-    CELDA_ATLES.OS,
-    { pos: [0.46, 0.47, 0.14] }
-  ));
-  af(prepararPeca(
-    new THREE.ConeGeometry(0.15, 0.18, 6),
-    PALETA.foc_palid,
-    CELDA_ATLES.PALLA,
-    { pos: [0.46, 0.56, 0.14], ombraBaix: 0.05 }
-  ));
-
-    // V-12 · el Forn fa olor des de fora: quatre detalls més.
-  // 1) Fum de bunyol sortint del fumeral.
-  for (let i = 0; i < 3; i++) {
-    af(prepararPeca(
-      new THREE.SphereGeometry(0.062 + i * 0.030, 14, 10),
-      PALETA.paper,
-      CELDA_ATLES.OS,
-      { escala: [1, 0.82, 1], pos: [-0.14 - i * 0.035, 1.26 + i * 0.10, -0.34 - i * 0.02], ombraBaix: 0.04 }
-    ));
-  }
-  // 2) Ristra de bunyols penjada de la paret.
-  af(prepararPeca(
-    new THREE.CylinderGeometry(0.005, 0.005, 0.20, 4),
+    new THREE.CylinderGeometry(0.075, 0.065, 0.012, 12),
     PALETA.or,
-    CELDA_ATLES.PALLA,
-    { pos: [-0.60, 0.92, 0.20] }
-  ));
-  for (let i = 0; i < 3; i++) {
-    af(prepararPeca(
-      new THREE.TorusGeometry(0.055, 0.026, 4, 7),
-      PALETA.foc,
-      CELDA_ATLES.PALLA,
-      { rot: [Math.PI / 2, 0, 0], pos: [-0.60, 0.80 - i * 0.11, 0.20], ombraBaix: 0.04 }
-    ));
-  }
-  // 3) Piló de bunyols ensucrats damunt de la tauleta (segona tongada).
-  const pilaBunyols = [[0.40, 0.51], [0.52, 0.51], [0.46, 0.51], [0.46, 0.575]];
-  for (const [px, py] of pilaBunyols) {
-    af(prepararPeca(
-      new THREE.TorusGeometry(0.048, 0.023, 4, 7),
-      PALETA.foc_palid,
-      CELDA_ATLES.PALLA,
-      { rot: [Math.PI / 2, 0, 0], pos: [px, py, 0.14], ombraBaix: 0.03 }
-    ));
-  }
-  // 4) Sac de sucre obert i vessat al costat.
-  af(prepararPeca(
-    new THREE.CylinderGeometry(0.070, 0.098, 0.14, 10),
-    PALETA.paper,
-    CELDA_ATLES.ESPART,
-    { pos: [0.62, 0.07, -0.20], soroll: 0.005, ombraBaix: 0.12 }
-  ));
-  af(prepararPeca(
-    new THREE.SphereGeometry(0.052, 12, 8),
-    PALETA.paper,
-    CELDA_ATLES.OS,
-    { escala: [1, 0.42, 1], pos: [0.62, 0.135, -0.20], ombraBaix: 0 }
+    CELDA_ATLES.METALL,
+    { rot: [0.35, 0, -0.58], pos: [0.02, 0.69, 0.02] }
   ));
 
-  for (const y of [0.68, 0.88, 1.07]) {
-    const radi = 0.178 - (y - 0.5) * 0.064;
-    af(prepararPeca(new THREE.CylinderGeometry(radi, radi + 0.006, 0.036, 6, 1, true),
-      PALETA.brasa, CELDA_ATLES.PEDRA, { pos: [-0.14, y, -0.34] }));
+  // 7. Tauleta artesanal de 4 potes amb safata de Manises i piràmide de bunyols ensucrats
+  for (const [px, pz] of [[0.34, 0.01], [0.58, 0.01], [0.34, 0.27], [0.58, 0.27]]) {
+    af(prepararPeca(
+      new THREE.CylinderGeometry(0.024, 0.020, 0.41, 8),
+      PALETA.fusta_fosca,
+      CELDA_ATLES.FUSTA,
+      { pos: [px, 0.225, pz], ombraBaix: 0.20 }
+    ));
   }
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.36, 0.042, 0.36),
+    PALETA.fusta_clara,
+    CELDA_ATLES.FUSTA,
+    { pos: [0.46, 0.44, 0.14], ombraBaix: 0.08 }
+  ));
+  // Plat ceràmic blanc i blau
+  af(prepararPeca(
+    new THREE.CylinderGeometry(0.165, 0.125, 0.028, 16),
+    PALETA.paper,
+    CELDA_ATLES.SOCARRAT,
+    { pos: [0.46, 0.475, 0.14], ombraBaix: 0.04 }
+  ));
+  af(prepararPeca(
+    new THREE.TorusGeometry(0.155, 0.010, 6, 16),
+    PALETA.caramel_blau,
+    CELDA_ATLES.SOCARRAT,
+    { rot: [Math.PI / 2, 0, 0], pos: [0.46, 0.488, 0.14] }
+  ));
+  // Piràmide real de 7 bunyols ensucrats individuals (res de con!)
+  for (const [dx, dy, dz, col] of [
+    [-0.06, 0.515, 0.04, PALETA.foc_palid],
+    [0.06, 0.515, 0.04, PALETA.or],
+    [0.0, 0.515, -0.06, PALETA.foc_palid],
+    [-0.03, 0.558, -0.01, PALETA.foc],
+    [0.04, 0.558, 0.01, PALETA.foc_palid],
+    [0.0, 0.598, 0.0, PALETA.paper],
+  ]) {
+    afegirBunyol(p, 0.46 + dx, dy, 0.14 + dz, col, 0.044, 0.021, dx * 2, dz * 2);
+  }
+
+  // 8. Pot de fang/coure amb massa de carabassa al costat del forn
+  const perfilPot = [
+    new THREE.Vector2(0.08, 0.05),
+    new THREE.Vector2(0.125, 0.14),
+    new THREE.Vector2(0.105, 0.24),
+    new THREE.Vector2(0.12, 0.27),
+    new THREE.Vector2(0.09, 0.27),
+    new THREE.Vector2(0.085, 0.18),
+    new THREE.Vector2(0.01, 0.18),
+  ];
+  af(prepararPeca(
+    new THREE.LatheGeometry(perfilPot, 14),
+    PALETA.coure,
+    CELDA_ATLES.ESPART,
+    { pos: [0.54, 0, -0.24], ombraBaix: 0.14 }
+  ));
+  af(prepararPeca(
+    new THREE.SphereGeometry(0.085, 10, 8),
+    PALETA.foc,
+    CELDA_ATLES.PALLA,
+    { escala: [1, 0.55, 1], pos: [0.54, 0.24, -0.24], ombraBaix: 0 }
+  ));
 
   return normalitzarBase(fusionarGeometries(p));
 }
 
-/** Sac de jute panxut sobre palet de fusta curull de caramels de colors ('totes'). */
+/** Sac de jute panxut sobre palet real de llistons curull de caramels de colors i balança de llautó ('totes'). */
 export function construirGeometriaSacJute() {
   const p = [];
   const af = (g) => p.push(g);
 
-  // Palet rústic de llistons de fusta a la base perquè el Rebost tinga textura de magatzem
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.76, 0.055, 0.72),
-    PALETA.fusta,
-    CELDA_ATLES.FUSTA,
-    { pos: [0, 0.028, 0], ombraBaix: 0.20 }
-  ));
+  // 1. Palet de fusta real amb 3 travessers i 5 llistons separats
+  for (const tx of [-0.30, 0, 0.30]) {
+    af(prepararPeca(
+      new THREE.BoxGeometry(0.075, 0.035, 0.72),
+      PALETA.fusta_fosca,
+      CELDA_ATLES.FUSTA,
+      { pos: [tx, 0.018, 0], ombraBaix: 0.22 }
+    ));
+  }
+  for (let i = 0; i < 5; i++) {
+    const lz = -0.30 + i * 0.15;
+    af(prepararPeca(
+      new THREE.BoxGeometry(0.76, 0.022, 0.115),
+      PALETA.fusta,
+      CELDA_ATLES.FUSTA,
+      { pos: [0, 0.046, lz], ombraBaix: 0.12 }
+    ));
+  }
 
-  // Cos gran i panxut del sac principal de jute clar
+  // 2. Cos orgànic i suau del sac gran de jute (18 segments)
   const perfilSac = [
-    new THREE.Vector2(0.08, 0.05),
-    new THREE.Vector2(0.34, 0.11),
-    new THREE.Vector2(0.36, 0.31),
-    new THREE.Vector2(0.26, 0.50),
-    new THREE.Vector2(0.16, 0.59),
-    new THREE.Vector2(0.25, 0.70),
+    new THREE.Vector2(0.06, 0.055),
+    new THREE.Vector2(0.32, 0.10),
+    new THREE.Vector2(0.36, 0.26),
+    new THREE.Vector2(0.32, 0.42),
+    new THREE.Vector2(0.18, 0.56),
+    new THREE.Vector2(0.15, 0.61),
+    new THREE.Vector2(0.24, 0.71),
+    new THREE.Vector2(0.20, 0.72),
+    new THREE.Vector2(0.14, 0.63),
+    new THREE.Vector2(0.02, 0.61),
   ];
   af(prepararPeca(
-    new THREE.LatheGeometry(perfilSac, 8),
+    new THREE.LatheGeometry(perfilSac, 18),
     PALETA.pedra_clara,
     CELDA_ATLES.ESPART,
-    { pos: [-0.05, 0, -0.03], soroll: 0.012, ombraBaix: 0.22 }
+    { pos: [-0.06, 0, -0.04], soroll: 0.008, ombraBaix: 0.20 }
   ));
 
-  // Corda roja/daurada lligada al coll del sac
+  // Corda roja lligada amb llaçada penjant
   af(prepararPeca(
-    new THREE.TorusGeometry(0.17, 0.028, 4, 8),
+    new THREE.TorusGeometry(0.16, 0.022, 8, 16),
     PALETA.brasa,
     CELDA_ATLES.TELA,
-    { rot: [Math.PI / 2, 0, 0], pos: [-0.05, 0.58, -0.03] }
+    { rot: [Math.PI / 2, 0, 0], pos: [-0.06, 0.59, -0.04] }
+  ));
+  af(prepararPeca(
+    tubCorbat([[-0.06, 0.59, 0.12], [-0.02, 0.52, 0.17], [0.02, 0.44, 0.18]], [0.016, 0.014, 0.010], 6, 6),
+    PALETA.brasa,
+    CELDA_ATLES.TELA
   ));
 
-  // Muntanya de caramels vius al coll obert + saquet secundari recolzat + caramels pel terra
+  // Costura lateral vertical del sac
+  for (let i = 0; i < 8; i++) {
+    const y = 0.14 + i * 0.046;
+    const radi = y < 0.28 ? 0.34 : 0.35 - (y - 0.28) * 0.45;
+    af(prepararPeca(
+      new THREE.BoxGeometry(0.055, 0.012, 0.018),
+      PALETA.fusta_fosca,
+      CELDA_ATLES.ESPART,
+      { rot: [0, 0, i % 2 ? 0.32 : -0.32], pos: [-0.06, y, radi - 0.04] }
+    ));
+  }
+
+  // 3. Muntanya de caramels vius sobreeixint del coll + caramels embolicats
   af(prepararPeca(
-    new THREE.IcosahedronGeometry(0.19, 0),
-    0xffffff,
+    new THREE.IcosahedronGeometry(0.175, 1),
+    PALETA.caramel_roig,
     CELDA_ATLES.CARAMELS,
-    { escala: [1.12, 0.72, 1.12], pos: [-0.05, 0.70, -0.03], ombraBaix: 0 }
-  ));
-  af(prepararPeca(
-    new THREE.IcosahedronGeometry(0.17, 0),
-    PALETA.coure,
-    CELDA_ATLES.ESPART,
-    { escala: [1.05, 1.22, 1.0], pos: [0.24, 0.22, 0.16], ombraBaix: 0.18 }
+    { escala: [1.10, 0.72, 1.10], pos: [-0.06, 0.69, -0.04], ombraBaix: 0 }
   ));
   for (const [cx, cy, cz, col] of [
-    [-0.05, 0.82, -0.01, PALETA.caramel_roig],
-    [-0.16, 0.76, 0.08, PALETA.caramel_groc],
-    [0.07, 0.75, 0.06, PALETA.caramel_blau],
-    [-0.24, 0.09, 0.24, PALETA.caramel_rosa],
-    [0.08, 0.09, 0.29, PALETA.caramel_verd],
+    [-0.06, 0.80, -0.02, PALETA.caramel_groc],
+    [-0.16, 0.75, 0.06, PALETA.caramel_blau],
+    [0.05, 0.75, 0.05, PALETA.caramel_verd],
+    [-0.02, 0.77, -0.13, PALETA.caramel_rosa],
   ]) {
     af(prepararPeca(
-      new THREE.OctahedronGeometry(0.062, 0),
+      new THREE.OctahedronGeometry(0.052, 0),
       col,
       CELDA_ATLES.LLUM_MAGICA,
       { pos: [cx, cy, cz], ombraBaix: 0 }
     ));
   }
+  afegirCaramelEmbolicat(p, -0.18, 0.085, 0.24, 0.5, PALETA.caramel_roig);
+  afegirCaramelEmbolicat(p, 0.06, 0.085, 0.27, -0.4, PALETA.caramel_blau);
+  afegirCaramelEmbolicat(p, 0.24, 0.085, 0.02, 1.1, PALETA.caramel_verd);
 
-    // V-12 · el Rebost és un magatzem: quatre detalls més.
-  // 1) Tres sacs xicotets apilats darrere.
-  for (const [sx, sy, sz, esc] of [[0.44, 0.10, -0.28, 1], [0.60, 0.10, -0.30, 0.92], [0.52, 0.26, -0.29, 0.86]]) {
+  // 4. Segon sac gros ajagut + 3 saquets apilats darrere
+  af(prepararPeca(
+    new THREE.LatheGeometry(perfilSac, 14),
+    PALETA.coure,
+    CELDA_ATLES.ESPART,
+    { escala: [0.58, 0.58, 0.58], rot: [0.22, 0.3, -0.18], pos: [0.24, 0.08, 0.16], ombraBaix: 0.18 }
+  ));
+  for (const [sx, sy, sz, esc] of [[0.28, 0.06, -0.22, 1], [0.46, 0.06, -0.23, 0.90], [0.37, 0.23, -0.22, 0.84]]) {
     af(prepararPeca(
-      new THREE.CylinderGeometry(0.105 * esc, 0.125 * esc, 0.20 * esc, 10),
+      new THREE.CylinderGeometry(0.095 * esc, 0.115 * esc, 0.18 * esc, 12),
       PALETA.pedra_clara,
       CELDA_ATLES.ESPART,
-      { pos: [sx, sy, sz], soroll: 0.006, ombraBaix: 0.14 }
+      { pos: [sx, sy + 0.09 * esc, sz], soroll: 0.005, ombraBaix: 0.14 }
     ));
     af(prepararPeca(
-      new THREE.TorusGeometry(0.062 * esc, 0.014, 4, 9),
+      new THREE.TorusGeometry(0.056 * esc, 0.013, 6, 12),
       PALETA.brasa,
       CELDA_ATLES.TELA,
-      { rot: [Math.PI / 2, 0, 0], pos: [sx, sy + 0.085 * esc, sz] }
+      { rot: [Math.PI / 2, 0, 0], pos: [sx, sy + 0.175 * esc, sz] }
     ));
   }
-  // 2) Balança de dos plats per a pesar els caramels.
+
+  // 5. Balança de llautó amb peu tornejat, braç i dos plats penjats
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.012, 0.016, 0.30, 6),
+    new THREE.CylinderGeometry(0.060, 0.075, 0.025, 12),
+    PALETA.or,
+    CELDA_ATLES.METALL,
+    { pos: [-0.34, 0.07, 0.23] }
+  ));
+  af(prepararPeca(
+    new THREE.CylinderGeometry(0.013, 0.017, 0.28, 8),
     PALETA.pedra_fosca,
     CELDA_ATLES.METALL,
-    { pos: [-0.46, 0.15, 0.24] }
+    { pos: [-0.34, 0.22, 0.23] }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.34, 0.016, 0.024),
-    PALETA.ull,
+    new THREE.BoxGeometry(0.30, 0.016, 0.022),
+    PALETA.or,
     CELDA_ATLES.METALL,
-    { pos: [-0.46, 0.31, 0.24] }
+    { rot: [0, 0, 0.06], pos: [-0.34, 0.36, 0.23] }
   ));
-  for (const costa of [-1, 1]) {
+  for (const s of [-1, 1]) {
     af(prepararPeca(
-      new THREE.CylinderGeometry(0.050, 0.032, 0.020, 10),
+      new THREE.CylinderGeometry(0.005, 0.005, 0.08, 4),
+      PALETA.pedra,
+      CELDA_ATLES.METALL,
+      { pos: [-0.34 + s * 0.14, 0.31, 0.23] }
+    ));
+    af(prepararPeca(
+      new THREE.CylinderGeometry(0.052, 0.032, 0.020, 12),
       PALETA.ull,
       CELDA_ATLES.METALL,
-      { pos: [-0.46 + costa * 0.16, 0.26, 0.24] }
+      { pos: [-0.34 + s * 0.14, 0.265 + (s > 0 ? 0.008 : -0.008), 0.23] }
     ));
-  }
-  // 3) Caramels escampats pel palet, dels colors del cistell del Butoni.
-  const caramelsTerra = [
-    [0.30, 0.34, PALETA.caramel_roig], [-0.34, 0.30, PALETA.caramel_groc],
-    [0.18, -0.36, PALETA.caramel_verd], [-0.28, -0.34, PALETA.caramel_rosa],
-    [0.38, 0.02, PALETA.caramel_blau],
-  ];
-  caramelsTerra.forEach(([cx, cz, col], i) => {
-    af(prepararPeca(
-      new THREE.IcosahedronGeometry(0.030, 1),
-      col,
-      CELDA_ATLES.OS,
-      { escala: [1.35, 0.9, 1], rot: [0, i * 1.1, 0], pos: [cx, 0.075, cz], ombraBaix: 0.05 }
-    ));
-  });
-  // 4) Pissarra del preu, clavada al palet.
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.030, 0.22, 0.20),
-    PALETA.pedra_fosca,
-    CELDA_ATLES.SOCARRAT,
-    { pos: [-0.40, 0.16, -0.40], ombraBaix: 0.10 }
-  ));
-
-  // Costura d’espiga de la cara davantera.
-  for (let i = 0; i < 9; i++) {
-    const y = 0.14 + i * 0.039;
-    const radi = y < 0.31 ? 0.34 + (y - 0.11) * 0.1 : 0.36 - (y - 0.31) * 0.526;
-    af(prepararPeca(new THREE.BoxGeometry(0.068, 0.012, 0.022), PALETA.fusta_fosca,
-      CELDA_ATLES.ESPART, { rot: [0, 0, i % 2 ? 0.36 : -0.36], pos: [-0.05, y, radi - 0.03] }));
   }
 
   return normalitzarBase(fusionarGeometries(p));
 }
 
-/** Barra del Bar de l'Esmorzaret amb taulellets valencians, 2 tamborets, entrepà, cacau, porró i cremaet! */
+/** Barra del Bar de l'Esmorzaret amb manises valencianes, tamborets tornejats, porró de vidre, entrepà i cremaet flamejant. */
 export function construirGeometriaBarraBar() {
   const p = [];
   const af = (g) => p.push(g);
 
-  // Catifa de rajola hidràulica davall de la barra + prestatge alt posterior amb bota de vi
+  // 1. Tarima de pedra i prestatgeria posterior amb bota de vi i pissarra
   af(prepararPeca(
-    new THREE.BoxGeometry(1.16, 0.04, 0.96),
+    new THREE.BoxGeometry(1.14, 0.038, 0.94),
     PALETA.pedra,
     CELDA_ATLES.PEDRA,
-    { pos: [0, 0.02, 0.04], ombraBaix: 0.16 }
+    { pos: [0, 0.019, 0.03], ombraBaix: 0.16 }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(1.06, 0.98, 0.14),
+    new THREE.BoxGeometry(1.04, 0.96, 0.13),
     PALETA.fusta_fosca,
     CELDA_ATLES.FUSTA,
-    { pos: [0, 0.51, -0.34], ombraBaix: 0.20 }
+    { pos: [0, 0.50, -0.35], ombraBaix: 0.20 }
   ));
-  // Bota petita de vi moscatell i pissarra del dia («ESMORZARET») dalt del prestatge posterior
+  // Bota panxuda de moscatell sobre cavallet
+  const perfilBota = [
+    new THREE.Vector2(0.01, -0.14),
+    new THREE.Vector2(0.11, -0.13),
+    new THREE.Vector2(0.145, 0.0),
+    new THREE.Vector2(0.11, 0.13),
+    new THREE.Vector2(0.01, 0.14),
+  ];
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.12, 0.14, 0.28, 7),
+    new THREE.LatheGeometry(perfilBota, 14),
     PALETA.coure,
     CELDA_ATLES.FUSTA,
-    { rot: [0, 0, Math.PI / 2], pos: [-0.26, 0.88, -0.26], ombraBaix: 0.12 }
+    { rot: [0, 0, Math.PI / 2], pos: [-0.26, 0.88, -0.25], ombraBaix: 0.12 }
   ));
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.38, 0.24, 0.04),
-    PALETA.nit,
-    CELDA_ATLES.PEDRA,
-    { pos: [0.24, 0.86, -0.26] }
-  ));
-
-  // Cos de la barra amb frontal blanc i blau/roig de manises valencianes i taulell de fusta clara
-  af(prepararPeca(
-    new THREE.BoxGeometry(1.08, 0.62, 0.42),
-    PALETA.fusta,
-    CELDA_ATLES.FUSTA,
-    { pos: [0, 0.33, -0.02], ombraBaix: 0.22 }
-  ));
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.98, 0.46, 0.04),
-    PALETA.paper,
-    CELDA_ATLES.SOCARRAT,
-    { pos: [0, 0.33, 0.20], ombraBaix: 0.06 }
-  ));
-  af(prepararPeca(
-    new THREE.BoxGeometry(0.98, 0.08, 0.05),
-    PALETA.caramel_blau,
-    CELDA_ATLES.TELA,
-    { pos: [0, 0.52, 0.20], ombraBaix: 0 }
-  ));
-  af(prepararPeca(
-    new THREE.BoxGeometry(1.14, 0.08, 0.50),
-    PALETA.fusta_clara,
-    CELDA_ATLES.FUSTA,
-    { pos: [0, 0.67, -0.02], ombraBaix: 0.06 }
-  ));
-
-  // Dos tamborets rojos de bar al davant (+Z)
-  for (const sx of [-0.30, 0.30]) {
+  for (const bx of [-0.34, -0.18]) {
     af(prepararPeca(
-      new THREE.CylinderGeometry(0.14, 0.14, 0.06, 7),
-      PALETA.caramel_roig,
-      CELDA_ATLES.TELA,
-      { pos: [sx, 0.44, 0.36], ombraBaix: 0.06 }
-    ));
-    af(prepararPeca(
-      new THREE.CylinderGeometry(0.04, 0.09, 0.40, 6),
+      new THREE.TorusGeometry(0.135, 0.010, 6, 14),
       PALETA.pedra_fosca,
       CELDA_ATLES.METALL,
-      { pos: [sx, 0.22, 0.36], ombraBaix: 0.18 }
+      { rot: [0, Math.PI / 2, 0], pos: [bx, 0.88, -0.25] }
+    ));
+  }
+  // Pissarra emmarcada amb fusta
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.40, 0.26, 0.035),
+    PALETA.fusta_clara,
+    CELDA_ATLES.FUSTA,
+    { pos: [0.24, 0.86, -0.28] }
+  ));
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.35, 0.21, 0.040),
+    PALETA.nit,
+    CELDA_ATLES.PEDRA,
+    { pos: [0.24, 0.86, -0.275] }
+  ));
+
+  // 2. Cos de la barra amb taulell bisellat, manises i reposapeus de llautó
+  af(prepararPeca(
+    new THREE.BoxGeometry(1.06, 0.60, 0.40),
+    PALETA.fusta,
+    CELDA_ATLES.FUSTA,
+    { pos: [0, 0.32, -0.02], ombraBaix: 0.22 }
+  ));
+  af(prepararPeca(
+    new THREE.BoxGeometry(1.12, 0.075, 0.48),
+    PALETA.fusta_clara,
+    CELDA_ATLES.FUSTA,
+    { pos: [0, 0.65, -0.02], ombraBaix: 0.06 }
+  ));
+  for (let i = -3; i <= 3; i++) {
+    af(prepararPeca(
+      new THREE.BoxGeometry(0.125, 0.125, 0.016),
+      i % 2 ? PALETA.caramel_blau : PALETA.paper,
+      CELDA_ATLES.SOCARRAT,
+      { pos: [i * 0.135, 0.36, 0.19] }
+    ));
+  }
+  af(prepararPeca(
+    new THREE.BoxGeometry(0.98, 0.065, 0.032),
+    PALETA.caramel_blau,
+    CELDA_ATLES.TELA,
+    { pos: [0, 0.51, 0.185] }
+  ));
+  af(prepararPeca(
+    new THREE.CylinderGeometry(0.016, 0.016, 1.00, 10),
+    PALETA.or,
+    CELDA_ATLES.METALL,
+    { rot: [0, 0, Math.PI / 2], pos: [0, 0.13, 0.225] }
+  ));
+
+  // 3. Dos tamborets tornejats amb reposapeus i coixí roig bombat
+  for (const sx of [-0.30, 0.30]) {
+    af(prepararPeca(
+      new THREE.CylinderGeometry(0.145, 0.135, 0.065, 14),
+      PALETA.caramel_roig,
+      CELDA_ATLES.TELA,
+      { pos: [sx, 0.44, 0.35], ombraBaix: 0.06 }
+    ));
+    af(prepararPeca(
+      new THREE.CylinderGeometry(0.032, 0.085, 0.40, 10),
+      PALETA.pedra_fosca,
+      CELDA_ATLES.METALL,
+      { pos: [sx, 0.22, 0.35], ombraBaix: 0.18 }
+    ));
+    af(prepararPeca(
+      new THREE.TorusGeometry(0.095, 0.011, 6, 14),
+      PALETA.or,
+      CELDA_ATLES.METALL,
+      { rot: [Math.PI / 2, 0, 0], pos: [sx, 0.15, 0.35] }
     ));
   }
 
-  // 1) Porró brillant de vidre + 2) Gran entrepà d'esmorzaret i plat de cacau + 3) Cremaet flamejant!
+  // 4. Porró valencià de vidre amb panxa, coll i broc inclinat
+  const perfilPorro = [
+    new THREE.Vector2(0.01, 0.0),
+    new THREE.Vector2(0.095, 0.02),
+    new THREE.Vector2(0.10, 0.09),
+    new THREE.Vector2(0.026, 0.20),
+    new THREE.Vector2(0.035, 0.24),
+    new THREE.Vector2(0.024, 0.24),
+  ];
   af(prepararPeca(
-    new THREE.ConeGeometry(0.10, 0.24, 7),
+    new THREE.LatheGeometry(perfilPorro, 14),
     PALETA.caramel_blau,
     CELDA_ATLES.LLUM_MAGICA,
-    { pos: [-0.34, 0.83, -0.02], ombraBaix: 0 }
+    { pos: [-0.35, 0.69, -0.02], ombraBaix: 0 }
   ));
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.15, 0.12, 0.04, 7),
+    tubCorbat([[-0.28, 0.74, -0.02], [-0.24, 0.80, 0.01], [-0.21, 0.87, 0.03]], [0.022, 0.014, 0.007], 8, 8),
+    PALETA.caramel_blau,
+    CELDA_ATLES.LLUM_MAGICA
+  ));
+
+  // 5. Entrepà d'esmorzaret en plat ceràmic + bol de cacauets
+  af(prepararPeca(
+    new THREE.CylinderGeometry(0.15, 0.12, 0.026, 16),
     PALETA.paper,
     CELDA_ATLES.OS,
-    { pos: [0.0, 0.73, 0.0] }
+    { pos: [0.0, 0.70, 0.02] }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.26, 0.095, 0.12),
+    new THREE.CylinderGeometry(0.052, 0.052, 0.22, 12),
     PALETA.or,
     CELDA_ATLES.PALLA,
-    { rot: [0, 0.22, 0], pos: [0.0, 0.79, 0.0], ombraBaix: 0.05 }
+    { rot: [0, 0.25, Math.PI / 2], pos: [0.0, 0.74, 0.02], ombraBaix: 0.05 }
   ));
   af(prepararPeca(
-    new THREE.CylinderGeometry(0.07, 0.058, 0.13, 7),
+    new THREE.CylinderGeometry(0.048, 0.048, 0.19, 10),
+    PALETA.caramel_verd,
+    CELDA_ATLES.PALLA,
+    { rot: [0, 0.25, Math.PI / 2], pos: [0.0, 0.735, 0.02], ombraBaix: 0.02 }
+  ));
+
+  // 6. Cassoleta de fang del cremaet flamejant amb brancó de canyella
+  const perfilCremaet = [
+    new THREE.Vector2(0.01, 0.0),
+    new THREE.Vector2(0.062, 0.01),
+    new THREE.Vector2(0.075, 0.10),
+    new THREE.Vector2(0.062, 0.10),
+    new THREE.Vector2(0.052, 0.03),
+    new THREE.Vector2(0.01, 0.03),
+  ];
+  af(prepararPeca(
+    new THREE.LatheGeometry(perfilCremaet, 14),
     PALETA.brasa,
     CELDA_ATLES.SOCARRAT,
-    { pos: [0.34, 0.77, -0.02] }
+    { pos: [0.34, 0.69, -0.02] }
   ));
   af(prepararPeca(
-    new THREE.ConeGeometry(0.062, 0.16, 6),
+    new THREE.ConeGeometry(0.052, 0.14, 10),
     PALETA.ull,
     CELDA_ATLES.ULL_GROC,
-    { pos: [0.34, 0.91, -0.02], ombraBaix: 0 }
-  ));
-
-    // V-12 · el bar a hora punta: tres detalls més.
-  // 1) Rellotge octogonal de paret amb agulla (l'hora del tancament).
-  af(prepararPeca(
-    new THREE.CylinderGeometry(0.115, 0.115, 0.020, 8),
-    PALETA.paper,
-    CELDA_ATLES.OS,
-    { rot: [Math.PI / 2, 0, 0], pos: [0.52, 0.86, -0.46], ombraBaix: 0.04 }
+    { pos: [0.34, 0.85, -0.02], ombraBaix: 0 }
   ));
   af(prepararPeca(
-    new THREE.BoxGeometry(0.010, 0.070, 0.012),
-    PALETA.pedra_fosca,
-    CELDA_ATLES.METALL,
-    { pos: [0.52, 0.885, -0.446] }
+    new THREE.ConeGeometry(0.035, 0.09, 8),
+    PALETA.caramel_blau,
+    CELDA_ATLES.LLUM_MAGICA,
+    { pos: [0.34, 0.81, -0.02], ombraBaix: 0 }
   ));
-  // 2) Plat de melindros per acompanyar el cacau.
-  af(prepararPeca(
-    new THREE.CylinderGeometry(0.090, 0.078, 0.016, 12),
-    PALETA.paper,
-    CELDA_ATLES.OS,
-    { pos: [-0.34, 0.60, 0.16], ombraBaix: 0.06 }
-  ));
-  for (let i = 0; i < 3; i++) {
-    af(prepararPeca(
-      new THREE.CylinderGeometry(0.020, 0.026, 0.075, 7),
-      PALETA.foc_palid,
-      CELDA_ATLES.PALLA,
-      { rot: [1.32, i * 0.7, 0.3 - i * 0.3], pos: [-0.34 + (i - 1) * 0.040, 0.625, 0.16 + (i - 1) * 0.018] }
-    ));
-  }
-  // 3) Monedes de caramel damunt del taulell (el canvi del dia).
-  for (let i = 0; i < 4; i++) {
-    af(prepararPeca(
-      new THREE.CylinderGeometry(0.017, 0.017, 0.008, 8),
-      i % 2 ? PALETA.caramel_groc : PALETA.ull,
-      CELDA_ATLES.METALL,
-      { pos: [0.12 + i * 0.030, 0.588, 0.20 - i * 0.022], ombraBaix: 0.03 }
-    ));
-  }
-
-  for (let i = -3; i <= 3; i++) {
-    af(prepararPeca(new THREE.BoxGeometry(0.128, 0.128, 0.012), PALETA.paper,
-      CELDA_ATLES.SOCARRAT, { pos: [i * 0.136, 0.333, 0.224], rot: [0, 0, i * Math.PI / 2] }));
-  }
-  af(prepararPeca(new THREE.CylinderGeometry(0.017, 0.017, 1.02, 8), PALETA.or,
-    CELDA_ATLES.METALL, { pos: [0, 0.144, 0.232], rot: [0, 0, Math.PI / 2] }));
 
   return normalitzarBase(fusionarGeometries(p));
 }
