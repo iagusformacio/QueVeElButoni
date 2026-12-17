@@ -100,13 +100,13 @@ function construirPlantillaBubota(variantIdx) {
 
   // 4. CAPUTXA ESPECTRAL, ULLS DE BRASA EMISSIUS I BOCA AMPLA FOSCA
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.105, 1),
+    new THREE.SphereGeometry(0.105, 18, 14),
     pal.boira,
     CELDA_ATLES.TELA,
     {
       escala: [0.98, 1.08, 0.96],
       pos: [0, 0.068, -0.005],
-      soroll: 0.005,
+      soroll: 0.004,
       llavor: 31,
       ombraBaix: 0.2,
     }
@@ -115,22 +115,22 @@ function construirPlantillaBubota(variantIdx) {
   for (const costat of [-1, 1]) {
     const floc = tubCorbat([[0, 0.106, 0.041], [costat * 0.061, 0.153, 0.046],
       [costat * 0.094, 0.134, 0.01], [costat * 0.134, 0.153, -0.028],
-      [costat * 0.141, 0.19, -0.045]], [0.032, 0.036, 0.024, 0.012, 0.001], 11, 6);
+      [costat * 0.141, 0.19, -0.045]], [0.032, 0.036, 0.024, 0.012, 0.002], 12, 8);
     afegir('cap', prepararPeca(floc, pal.boiraClara, CELDA_ATLES.TELA));
   }
 
-  // Cavitat fosca de la cara i gola profunda
+  // Cavitat fosca de la cara i celles espectrals
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.068, 7, 6),
+    new THREE.SphereGeometry(0.068, 14, 10),
     pal.gola,
     CELDA_ATLES.TELA,
     { escala: [1.08, 0.92, 0.45], pos: [0, 0.062, 0.074], ombraBaix: 0.35 }
   ));
 
-  // Dos ulls de brasa rogent que brillen en la foscor
+  // Dos ulls de brasa rogent que brillen en la foscor + celles corbes
   for (const signe of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.022, 10, 7),
+      new THREE.SphereGeometry(0.022, 14, 10),
       0xffffff,
       CELDA_ATLES.ULL_BRASA,
       {
@@ -142,17 +142,23 @@ function construirPlantillaBubota(variantIdx) {
         ombraBaix: 0,
       }
     ));
+    afegir('cap', prepararPeca(
+      tubCorbat([[signe * 0.014, 0.104, 0.094], [signe * 0.036, 0.114, 0.092], [signe * 0.058, 0.101, 0.082]],
+        [0.004, 0.007, 0.002], 6, 6),
+      pal.boiraClara,
+      CELDA_ATLES.TELA
+    ));
   }
 
-  // Mandíbula inferior de boira (s'obri de bat a bat en l'Esglai)
+  // Mandíbula inferior orgànica de boira (s'obri de bat a bat en l'Esglai)
   afegir('mandibula', prepararPeca(
-    new THREE.BoxGeometry(0.086, 0.028, 0.056),
+    new THREE.SphereGeometry(0.044, 12, 8),
     pal.gola,
     CELDA_ATLES.TELA,
-    { pos: [0, -0.008, 0.018], ombraBaix: 0.3 }
+    { escala: [1.15, 0.42, 0.72], pos: [0, -0.008, 0.018], ombraBaix: 0.3 }
   ));
   afegir('mandibula', prepararPeca(
-    new THREE.TorusGeometry(0.044, 0.011, 4, 7, Math.PI),
+    new THREE.TorusGeometry(0.044, 0.012, 8, 14, Math.PI),
     pal.boiraFosca,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, -0.014, 0.022] }
@@ -170,8 +176,8 @@ function construirPlantillaBubota(variantIdx) {
         [signe * 0.036, -0.108, 0.028],
       ],
       (t) => 0.036 * (1 - t * 0.25),
-      4,
-      5
+      6,
+      8
     );
     afegir(osSup, prepararPeca(maniga, pal.boira, CELDA_ATLES.TELA, { ombraBaix: 0.2 }));
 
@@ -182,15 +188,15 @@ function construirPlantillaBubota(variantIdx) {
         [signe * 0.018, -0.092, 0.056],
       ],
       (t) => 0.028 * (1 - t * 0.35),
-      4,
-      5
+      6,
+      8
     );
     afegir(osInf, prepararPeca(avant, pal.boiraClara, CELDA_ATLES.TELA));
 
     // Tres dits llargs de fum per mà
     for (let d = -1; d <= 1; d++) {
       afegir(osInf, prepararPeca(
-        new THREE.ConeGeometry(0.009, 0.058, 4),
+        new THREE.ConeGeometry(0.009, 0.058, 7),
         pal.boiraClara,
         CELDA_ATLES.TELA,
         {

@@ -58,10 +58,10 @@ function construirPlantillaHomeSac(variantIdx) {
     new THREE.Vector2(0.05, 0.055),
   ];
   afegir('maluc', prepararPeca(
-    new THREE.LatheGeometry(perfilFaldons, 9),
+    new THREE.LatheGeometry(perfilFaldons, 18),
     pal.abric,
     CELDA_ATLES.TELA,
-    { escala: [1.02, 1, 0.94], soroll: 0.004, llavor: 13 + variantIdx, ombraBaix: 0.28 }
+    { escala: [1.02, 1, 0.94], soroll: 0.003, llavor: 13 + variantIdx, ombraBaix: 0.28 }
   ));
 
   const perfilTors = [
@@ -72,15 +72,15 @@ function construirPlantillaHomeSac(variantIdx) {
     new THREE.Vector2(0.04, 0.36),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilTors, 9),
+    new THREE.LatheGeometry(perfilTors, 18),
     pal.abric,
     CELDA_ATLES.TELA,
-    { escala: [1.04, 1, 0.92], soroll: 0.005, llavor: 23, ombraBaix: 0.22 }
+    { escala: [1.04, 1, 0.92], soroll: 0.004, llavor: 23, ombraBaix: 0.22 }
   ));
 
   // Solapes de l'abric, corda de cànem a la cintura i pedaços cosits
   afegir('cos', prepararPeca(
-    new THREE.TorusGeometry(0.148, 0.014, 4, 8),
+    new THREE.TorusGeometry(0.148, 0.014, 8, 16),
     0xa88454,
     CELDA_ATLES.ESPART,
     { rot: [Math.PI / 2, 0, 0], pos: [0, 0.02, 0] }
@@ -100,15 +100,15 @@ function construirPlantillaHomeSac(variantIdx) {
 
   // 2. CAP, BARBA GRISA EMBOLICADA, NAS GROS I BARRET D'ALA AMPLA FORADAT
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.088, 1),
+    new THREE.SphereGeometry(0.088, 16, 12),
     0xd6a583,
     CELDA_ATLES.PELL,
-    { escala: [0.95, 1.05, 0.98], pos: [0, 0.08, 0.01], soroll: 0.003, llavor: 37 }
+    { escala: [0.95, 1.05, 0.98], pos: [0, 0.08, 0.01], soroll: 0.0025, llavor: 37 }
   ));
 
   // Nas gros prominent i vermellós pel fred de la nit
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.036, 6, 5),
+    new THREE.SphereGeometry(0.036, 12, 10),
     0xc97b63,
     CELDA_ATLES.PELL,
     { escala: [0.92, 0.88, 1.32], pos: [0, 0.078, 0.098] }
@@ -117,28 +117,28 @@ function construirPlantillaHomeSac(variantIdx) {
   // Celles espesses grises i ulls profunds que brillen tènuement
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.019, 8, 6),
+      new THREE.SphereGeometry(0.019, 12, 8),
       0xffffff,
       CELDA_ATLES.ULL_GROC,
       { pos: [s * 0.034, 0.098, 0.089], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
     ));
     afegir('cap', prepararPeca(
-      new THREE.BoxGeometry(0.038, 0.015, 0.026),
+      tubCorbat([[s * 0.014, 0.112, 0.084], [s * 0.034, 0.118, 0.082], [s * 0.056, 0.109, 0.070]],
+        [0.007, 0.010, 0.004], 6, 6),
       pal.barba,
-      CELDA_ATLES.PEL,
-      { rot: [0, 0, s * -0.18], pos: [s * 0.034, 0.114, 0.082] }
+      CELDA_ATLES.PEL
     ));
   }
 
-  // Barba grisa llarga i embolicada en flocs
+  // Barba grisa llarga i embolicada en flocs suaus
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.085, 1),
+    new THREE.SphereGeometry(0.084, 14, 10),
     pal.barba,
     CELDA_ATLES.PEL,
     {
       escala: [1.04, 1.22, 0.92],
       pos: [0, 0.012, 0.048],
-      soroll: 0.009,
+      soroll: 0.007,
       llavor: 43,
       ombraBaix: 0.22,
     }
@@ -147,7 +147,7 @@ function construirPlantillaHomeSac(variantIdx) {
   for (let i = -3; i <= 3; i++) {
     const x = 0.019 * i;
     const barba = tubCorbat([[x, 0.048, 0.084], [x, 0.003, 0.122 - Math.abs(x) * 0.41],
-      [x * 0.76, -0.095 + Math.abs(x), 0.114]], [0.009, 0.018, 0.001], 5, 5);
+      [x * 0.76, -0.095 + Math.abs(x), 0.114]], [0.009, 0.018, 0.002], 7, 7);
     afegir('cap', prepararPeca(barba, i % 2 ? pal.barba : 0xd5c4a8, CELDA_ATLES.PEL));
   }
 
@@ -173,8 +173,8 @@ function construirPlantillaHomeSac(variantIdx) {
       [0.018, 0.268, -0.022],
     ],
     (t) => 0.095 * (1 - t * 0.42),
-    4,
-    7
+    7,
+    12
   );
   afegir('cap', prepararPeca(copaBarret, pal.barret, CELDA_ATLES.TELA, { ombraBaix: 0.18 }));
   // Forat fosc visibile a la copa del barret
@@ -187,23 +187,23 @@ function construirPlantillaHomeSac(variantIdx) {
 
   // 3. EL SAC DE JUTE ENORME A L'ESQUENA (més gran que el tors, amb os propi!)
   afegir('sac', prepararPeca(
-    new THREE.IcosahedronGeometry(0.225, 1),
+    new THREE.SphereGeometry(0.225, 16, 12),
     pal.sac,
     CELDA_ATLES.ESPART,
     {
       escala: [1.06, 1.24, 0.98],
       pos: [0, 0.02, -0.04],
-      soroll: 0.014,
+      soroll: 0.010,
       llavor: 79 + variantIdx,
       ombraBaix: 0.26,
     }
   ));
   // Bony asimètric dins del sac (com si hi portara trastos o algú bellugant!)
   afegir('sac', prepararPeca(
-    new THREE.SphereGeometry(0.11, 6, 5),
+    new THREE.SphereGeometry(0.11, 12, 9),
     pal.sac,
     CELDA_ATLES.ESPART,
-    { pos: [-0.085, 0.06, -0.12], soroll: 0.008, llavor: 83 }
+    { pos: [-0.085, 0.06, -0.12], soroll: 0.006, llavor: 83 }
   ));
   afegir('sac', prepararPeca(
     new THREE.BoxGeometry(0.082, 0.074, 0.016),
@@ -214,16 +214,16 @@ function construirPlantillaHomeSac(variantIdx) {
 
   // Coll nuat i boca frunzida del sac (s'obri en «especial»)
   afegir('bocaSac', prepararPeca(
-    new THREE.TorusGeometry(0.068, 0.016, 4, 7),
+    new THREE.TorusGeometry(0.068, 0.016, 8, 14),
     0x6e4226,
     CELDA_ATLES.ESPART,
     { rot: [Math.PI / 2, 0, 0], pos: [0, 0.02, -0.02] }
   ));
   afegir('bocaSac', prepararPeca(
-    new THREE.CylinderGeometry(0.115, 0.058, 0.095, 7),
+    new THREE.CylinderGeometry(0.115, 0.058, 0.095, 14),
     pal.sac,
     CELDA_ATLES.ESPART,
-    { pos: [0, 0.068, -0.02], soroll: 0.006, llavor: 89 }
+    { pos: [0, 0.068, -0.02], soroll: 0.005, llavor: 89 }
   ));
 
   // Corda gruixuda que passa per damunt de l'espatla esquerra per subjectar el sac
@@ -234,8 +234,8 @@ function construirPlantillaHomeSac(variantIdx) {
       [-0.09, 0.18, 0.12],
     ],
     () => 0.016,
-    4,
-    5
+    8,
+    8
   );
   afegir('cos', prepararPeca(cordaEspatla, 0x9c7a4c, CELDA_ATLES.ESPART));
 

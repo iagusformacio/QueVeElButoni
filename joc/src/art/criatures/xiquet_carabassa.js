@@ -57,7 +57,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
     new THREE.Vector2(0.025, 0.175),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilCos, 8),
+    new THREE.LatheGeometry(perfilCos, 18),
     pal.dessuadora,
     CELDA_ATLES.TELA,
     { escala: [1.05, 1, 0.92], ombraBaix: 0.2 }
@@ -75,7 +75,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
 
   // Caputxa negra plegada al clatell
   afegir('cos', prepararPeca(
-    new THREE.TorusGeometry(0.068, 0.022, 4, 7),
+    new THREE.TorusGeometry(0.068, 0.022, 8, 16),
     pal.dessuadora,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2 + 0.25, 0, 0], pos: [0, 0.158, -0.015] }
@@ -97,7 +97,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
     }
   ));
 
-  // Rabeta verda cargolada dalt del casc (corona a y ≈ 0,50 m)
+  // Rabeta verda cargolada dalt del casc + fulla verda (corona a y ≈ 0,50 m)
   const rabeta = tubCorbat(
     [
       [0, 0.145, 0],
@@ -105,10 +105,16 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
       [-0.01, 0.188, -0.018],
     ],
     (t) => 0.018 * (1 - t * 0.55),
-    4,
-    5
+    7,
+    8
   );
   afegir('cap', prepararPeca(rabeta, 0x2d8a34, CELDA_ATLES.TELA));
+  afegir('cap', prepararPeca(
+    new THREE.SphereGeometry(0.022, 8, 6),
+    0x4fc86b,
+    CELDA_ATLES.TELA,
+    { escala: [1.4, 0.22, 0.7], rot: [0.25, 0.4, 0.15], pos: [0.028, 0.156, 0.014] }
+  ));
 
   afegir('cap', prepararPeca(
     new THREE.ConeGeometry(0.014, 0.022, 3),
@@ -150,7 +156,7 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
 
   // Espasa de plàstic verda brillant a la mà dreta (mànec, guarda redona i fulla ampla de joguet)
   afegir('avantbracDret', prepararPeca(
-    new THREE.CylinderGeometry(0.01, 0.011, 0.068, 5),
+    new THREE.CylinderGeometry(0.01, 0.011, 0.068, 10),
     0x2c2238,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2, 0, 0], pos: [0, -0.078, 0.02] }
@@ -168,18 +174,24 @@ function construirPlantillaXiquetCarabassa(variantIdx) {
     { pos: [0, -0.078, 0.16], ombraBaix: 0 }
   ));
   afegir('avantbracDret', prepararPeca(
-    new THREE.ConeGeometry(0.02, 0.042, 4),
+    new THREE.ConeGeometry(0.02, 0.042, 6),
     pal.espasa,
     CELDA_ATLES.LLUM_MAGICA,
     { escala: [1, 1, 0.4], rot: [Math.PI / 2, 0, 0], pos: [0, -0.078, 0.285], ombraBaix: 0 }
   ));
 
-  // Escudet casolà de cartó morat al braç esquerre
+  // Escudet casolà amb rivet daurat al braç esquerre
   afegir('avantbracEsq', prepararPeca(
-    new THREE.CylinderGeometry(0.058, 0.052, 0.012, 6),
+    new THREE.CylinderGeometry(0.058, 0.052, 0.012, 14),
     0x6e329e,
     CELDA_ATLES.TELA,
     { rot: [0, 0, Math.PI / 2 - 0.2], pos: [-0.025, -0.055, 0.03] }
+  ));
+  afegir('avantbracEsq', prepararPeca(
+    new THREE.SphereGeometry(0.018, 10, 8),
+    0xd9a441,
+    CELDA_ATLES.METALL,
+    { escala: [0.45, 1, 1], rot: [0, 0, -0.2], pos: [-0.032, -0.055, 0.03] }
   ));
 
   // 4. PANTALONS TEXANS I ESPORTIVES ARRAN DE TERRA (y = 0)

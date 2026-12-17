@@ -60,13 +60,13 @@ function construirPlantillaBruixeta(variantIdx) {
     new THREE.Vector2(0.025, 0.155),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilVestit, 8),
+    new THREE.LatheGeometry(perfilVestit, 18),
     pal.barret,
     CELDA_ATLES.TELA,
     { ombraBaix: 0.18 }
   ));
   afegir('cos', prepararPeca(
-    new THREE.CylinderGeometry(0.098, 0.126, 0.036, 8),
+    new THREE.CylinderGeometry(0.098, 0.126, 0.036, 18),
     pal.cinta,
     CELDA_ATLES.TELA,
     { pos: [0, -0.032, 0] }
@@ -74,7 +74,7 @@ function construirPlantillaBruixeta(variantIdx) {
 
   // Capa sintètica de polièster amb pics a la vora
   afegir('capa', prepararPeca(
-    new THREE.ConeGeometry(0.135, 0.21, 5, 1, true, Math.PI * 0.65, Math.PI * 0.7),
+    new THREE.ConeGeometry(0.135, 0.21, 14, 1, true, Math.PI * 0.65, Math.PI * 0.7),
     pal.capa,
     CELDA_ATLES.TELA,
     { rot: [0.22, Math.PI, 0], pos: [0, -0.09, 0.02], ombraBaix: 0.15 }
@@ -82,7 +82,7 @@ function construirPlantillaBruixeta(variantIdx) {
 
   // 2. CAP DE XIQUETA AMB DUES TRENES I BARRET PUNXEGUT DE BASAR AMB LLUENTONS (fins a y = 0,50 m)
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.072, 1),
+    new THREE.SphereGeometry(0.072, 16, 12),
     0xe8be9e,
     CELDA_ATLES.PELL,
     { escala: [1.02, 0.98, 0.98], pos: [0, 0.055, 0.008] }
@@ -97,8 +97,8 @@ function construirPlantillaBruixeta(variantIdx) {
         [s * 0.048, -0.088, 0.006],
       ],
       (t) => 0.018 * (1 - t * 0.35),
-      4,
-      4
+      7,
+      8
     );
     afegir(nomOs, prepararPeca(trena, pal.cabell, CELDA_ATLES.PEL));
     afegir(nomOs, prepararPeca(
@@ -111,13 +111,13 @@ function construirPlantillaBruixeta(variantIdx) {
 
   // Barret punxegut de basar: ala circular + cinta taronja amb sivella + con alt amb lluentons!
   afegir('cap', prepararPeca(
-    new THREE.CylinderGeometry(0.135, 0.142, 0.012, 9),
+    new THREE.CylinderGeometry(0.135, 0.142, 0.012, 18),
     pal.barret,
     CELDA_ATLES.TELA,
     { rot: [-0.08, 0, 0.05], pos: [0, 0.095, 0] }
   ));
   afegir('cap', prepararPeca(
-    new THREE.CylinderGeometry(0.078, 0.084, 0.024, 8),
+    new THREE.CylinderGeometry(0.078, 0.084, 0.024, 16),
     pal.cinta,
     CELDA_ATLES.TELA,
     { pos: [0, 0.108, 0] }
@@ -135,8 +135,8 @@ function construirPlantillaBruixeta(variantIdx) {
       [-0.018, 0.194, -0.032],
     ],
     (t) => 0.076 * (1 - t * 0.88) + 0.004,
-    5,
-    6
+    8,
+    12
   );
   afegir('cap', prepararPeca(conBarret, pal.barret, CELDA_ATLES.TELA));
 
@@ -178,14 +178,14 @@ function construirPlantillaBruixeta(variantIdx) {
 
   // Tiragoma rosa ben dret en forma de Y a la mà esquerra + goma groga + caramel dur llest per disparar!
   afegir('avantbracEsq', prepararPeca(
-    new THREE.CylinderGeometry(0.009, 0.01, 0.068, 5),
+    new THREE.CylinderGeometry(0.009, 0.01, 0.068, 10),
     pal.tiragoma,
     CELDA_ATLES.LLUM_MAGICA,
     { rot: [0.75, 0, 0], pos: [0, -0.058, 0.038], ombraBaix: 0.04 }
   ));
   for (const s of [-1, 1]) {
     afegir('avantbracEsq', prepararPeca(
-      new THREE.CylinderGeometry(0.008, 0.008, 0.062, 4),
+      new THREE.CylinderGeometry(0.008, 0.008, 0.062, 8),
       pal.tiragoma,
       CELDA_ATLES.LLUM_MAGICA,
       { rot: [0.75, 0, -s * 0.52], pos: [s * 0.024, -0.03, 0.068], ombraBaix: 0.04 }
@@ -198,7 +198,7 @@ function construirPlantillaBruixeta(variantIdx) {
     { rot: [0.75, 0, 0], pos: [0, -0.018, 0.072], ombraBaix: 0 }
   ));
   afegir('avantbracEsq', prepararPeca(
-    new THREE.IcosahedronGeometry(0.016, 0),
+    new THREE.SphereGeometry(0.016, 10, 8),
     0x42f5ff,
     CELDA_ATLES.ULL_GROC,
     { pos: [0, -0.024, 0.062], ombraBaix: 0 }

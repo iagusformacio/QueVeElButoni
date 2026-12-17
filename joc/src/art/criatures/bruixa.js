@@ -71,7 +71,7 @@ function construirPlantillaBruixa(variantIdx) {
     { rot: [-0.22, 0, 0], pos: [0, -0.042, 0.122] }
   ));
 
-  // Cosset negre i manteleta tradicional creuada al pit
+  // Cosset negre i manteleta tradicional creuada al pit + fermall daurat
   const perfilCos = [
     new THREE.Vector2(0.098, 0),
     new THREE.Vector2(0.112, 0.11),
@@ -79,13 +79,13 @@ function construirPlantillaBruixa(variantIdx) {
     new THREE.Vector2(0.035, 0.225),
   ];
   afegir('cos', prepararPeca(
-    new THREE.LatheGeometry(perfilCos, 12),
+    new THREE.LatheGeometry(perfilCos, 18),
     pal.falda,
     CELDA_ATLES.TELA,
     { escala: [1.02, 1, 0.92], ombraBaix: 0.2 }
   ));
   afegir('cos', prepararPeca(
-    new THREE.ConeGeometry(0.128, 0.135, 7),
+    new THREE.ConeGeometry(0.128, 0.135, 16),
     0x3b3145,
     CELDA_ATLES.TELA,
     { rot: [Math.PI, 0, 0], pos: [0, 0.165, 0.005] }
@@ -93,16 +93,16 @@ function construirPlantillaBruixa(variantIdx) {
 
   // 2. CAP DE RONDALLA: MOCADOR NEGRE (SENSE BARRET PUNXEGUT!), NAS AMB BERRUGA I ULL VERD
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.074, 1),
+    new THREE.SphereGeometry(0.074, 18, 12),
     0xdab092,
     CELDA_ATLES.PELL,
-    { escala: [0.94, 1.02, 0.98], pos: [0, 0.068, 0.012], soroll: 0.0025, llavor: 29 }
+    { escala: [0.94, 1.02, 0.98], pos: [0, 0.068, 0.012], soroll: 0.002, llavor: 29 }
   ));
 
   // Flocs de cabell blanc assomant sota el mocador
   for (const s of [-1, 1]) {
     afegir('cap', prepararPeca(
-      new THREE.SphereGeometry(0.024, 5, 4),
+      new THREE.SphereGeometry(0.024, 12, 9),
       0xe6e4ea,
       CELDA_ATLES.PEL,
       { escala: [0.75, 1.15, 0.9], pos: [s * 0.058, 0.072, 0.048] }
@@ -111,16 +111,15 @@ function construirPlantillaBruixa(variantIdx) {
 
   // Mocador negre de cap lligat sota la barbeta i caient en triangle per l'esquena (arriba a y ≈ 0,60 m)
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.084, 14, 10),
+    new THREE.SphereGeometry(0.084, 18, 14),
     pal.mocador,
     CELDA_ATLES.BATA_FLORS,
     {
       escala: [1.04, 1.06, 1.08],
       pos: [0, 0.076, -0.008],
-      soroll: 0.003,
+      soroll: 0.0025,
       llavor: 37,
       deformar: (x, y, z) => {
-        // Obertura frontal per deixar la cara descoberta
         if (z > 0.032 && y < 0.035) return [x * 0.92, y, 0.028];
         return [x, y, z];
       },
@@ -128,13 +127,13 @@ function construirPlantillaBruixa(variantIdx) {
   ));
   // Nus sota la barbeta + punta posterior del mocador
   afegir('cap', prepararPeca(
-    new THREE.IcosahedronGeometry(0.026, 0),
+    new THREE.SphereGeometry(0.026, 10, 8),
     pal.mocador,
     CELDA_ATLES.BATA_FLORS,
     { escala: [1.3, 0.75, 0.9], pos: [0, -0.006, 0.042] }
   ));
   afegir('cap', prepararPeca(
-    new THREE.ConeGeometry(0.056, 0.13, 5),
+    new THREE.ConeGeometry(0.056, 0.13, 12),
     pal.mocador,
     CELDA_ATLES.BATA_FLORS,
     { escala: [1.1, 1, 0.45], rot: [2.65, 0, 0], pos: [0, 0.025, -0.085] }
@@ -148,12 +147,12 @@ function construirPlantillaBruixa(variantIdx) {
       [0, 0.044, 0.138],
     ],
     (t) => 0.021 * (1 - t * 0.72) + 0.004,
-    4,
-    5
+    8,
+    8
   );
   afegir('cap', prepararPeca(nasCorbat, 0xd49c7e, CELDA_ATLES.PELL));
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.009, 5, 4),
+    new THREE.SphereGeometry(0.009, 8, 6),
     0x8c5848,
     CELDA_ATLES.PELL,
     { pos: [0.011, 0.064, 0.116] }
@@ -161,7 +160,7 @@ function construirPlantillaBruixa(variantIdx) {
 
   // Barbeta aguda i somriure socarró
   afegir('cap', prepararPeca(
-    new THREE.ConeGeometry(0.022, 0.042, 5),
+    new THREE.ConeGeometry(0.022, 0.042, 10),
     0xdab092,
     CELDA_ATLES.PELL,
     { rot: [2.1, 0, 0], pos: [0, 0.018, 0.078] }
@@ -169,13 +168,13 @@ function construirPlantillaBruixa(variantIdx) {
 
   // Ull dret normal astut + ull esquerre brillant VERD de mal d'ull!
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.016, 6, 5),
+    new THREE.SphereGeometry(0.016, 12, 8),
     0x241822,
     CELDA_ATLES.PELL,
     { pos: [0.028, 0.084, 0.074] }
   ));
   afegir('cap', prepararPeca(
-    new THREE.SphereGeometry(0.021, 6, 5),
+    new THREE.SphereGeometry(0.021, 12, 8),
     0x2eff6e,
     CELDA_ATLES.ULL_VERD ?? CELDA_ATLES.LLUM_MAGICA,
     { pos: [-0.028, 0.085, 0.076], modeUV: 'planarZ', margeUV: 1 / 64, ombraBaix: 0 }
@@ -184,11 +183,11 @@ function construirPlantillaBruixa(variantIdx) {
   // Celles de plata i mig somriure sota el nas.
   for (const costat of [-1, 1]) {
     const arc = tubCorbat([[costat * 0.009, 0.106, 0.078], [costat * 0.03, 0.113, 0.069],
-      [costat * 0.052, 0.105, 0.055]], [0.004, 0.007, 0.002], 5, 4);
+      [costat * 0.052, 0.105, 0.055]], [0.004, 0.007, 0.002], 7, 6);
     afegir('cap', prepararPeca(arc, 0xefdfc8, CELDA_ATLES.PEL));
   }
   afegir('cap', prepararPeca(tubCorbat([[-0.029, 0.046, 0.073], [0, 0.034, 0.093],
-    [0.026, 0.041, 0.075]], [0.002, 0.005, 0.002], 6, 4), 0x512527, CELDA_ATLES.PELL));
+    [0.026, 0.041, 0.075]], [0.002, 0.005, 0.002], 8, 6), 0x512527, CELDA_ATLES.PELL));
 
   // 3. BRAÇOS I GRANERA D'ESPART VALENCIANA
   for (const [osSup, osInf, s] of [
@@ -220,25 +219,25 @@ function construirPlantillaBruixa(variantIdx) {
 
   // Granera d'espart: mànec de canya/fusta + feix d'espart lligat amb cordill (dins y >= 0.02)
   afegir('granera', prepararPeca(
-    new THREE.CylinderGeometry(0.011, 0.013, 0.45, 5),
+    new THREE.CylinderGeometry(0.011, 0.013, 0.45, 10),
     0x8f5e36,
     CELDA_ATLES.FUSTA,
     { rot: [-0.28, 0, -0.26], pos: [-0.02, 0.04, -0.01] }
   ));
   afegir('granera', prepararPeca(
-    new THREE.ConeGeometry(0.062, 0.18, 7),
+    new THREE.ConeGeometry(0.062, 0.18, 14),
     0xd9b85f,
     CELDA_ATLES.PALLA,
     {
       escala: [1.08, 1, 0.82],
       rot: [-0.28, 0, -0.26],
       pos: [-0.065, -0.13, 0.042],
-      soroll: 0.005,
+      soroll: 0.004,
       llavor: 61,
     }
   ));
   afegir('granera', prepararPeca(
-    new THREE.TorusGeometry(0.033, 0.008, 4, 6),
+    new THREE.TorusGeometry(0.033, 0.008, 6, 12),
     0x7b3fa0,
     CELDA_ATLES.TELA,
     { rot: [Math.PI / 2 - 0.28, 0, -0.26], pos: [-0.05, -0.075, 0.025] }

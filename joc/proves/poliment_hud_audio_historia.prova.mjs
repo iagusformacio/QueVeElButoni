@@ -265,3 +265,41 @@ test('Mobles 3D · tots els mobles de sales tenen base a terra, triangles vàlid
     alliberarMobles();
   }
 });
+
+test('Arquitectura i Criatures 3D · geometries finites i esquelets nets', async () => {
+  try {
+    for (const [nom, minAlt] of [['torxa', 0.4], ['columna_romana', 0.9], ['micalet', 2.4]]) {
+      const malla = crearMoble(nom);
+      const geom = malla.geometry;
+      geom.computeBoundingBox();
+      const bb = geom.boundingBox;
+      assert.ok(bb.max.y - bb.min.y >= minAlt, `${nom} massa baix`);
+      for (const v of geom.attributes.position.array) assert.ok(Number.isFinite(v));
+    }
+  } finally {
+    alliberarMobles();
+  }
+
+  const criatures = [
+    ['bubota', 'crearBubota', 'alliberarBubota'],
+    ['bruixa', 'crearBruixa', 'alliberarBruixa'],
+    ['home_del_sac', 'crearHomeDelSac', 'alliberarHomeDelSac'],
+    ['xiquet_fantasma', 'crearXiquetFantasma', 'alliberarXiquetFantasma'],
+    ['xiquet_carabassa', 'crearXiquetCarabassa', 'alliberarXiquetCarabassa'],
+    ['xiqueta_bruixeta', 'crearXiquetaBruixeta', 'alliberarXiquetaBruixeta'],
+  ];
+  for (const [fitxer, crearNom, alliberarNom] of criatures) {
+    const mod = await import(`../src/art/criatures/${fitxer}.js`);
+    const inst = mod[crearNom]();
+    try {
+      const skin = inst.objecte.getObjectByProperty('isSkinnedMesh', true);
+      assert.ok(skin, `${fitxer} sense SkinnedMesh`);
+      const pos = skin.geometry.attributes.position.array;
+      for (let i = 0; i < pos.length; i++) assert.ok(Number.isFinite(pos[i]));
+      inst.actualitzar(0.05, { anim: 'repos' });
+    } finally {
+      inst.destruir();
+      mod[alliberarNom]();
+    }
+  }
+});
