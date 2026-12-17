@@ -50,6 +50,7 @@
     addEventListener('appinstalled', () => {
       window.__butoniInstallPrompt = null;
       dispatchEvent(new CustomEvent('butoni:install-completada'));
+      try { window.goatcounter?.count?.({ path: 'pwa/installada', title: 'PWA instal·lada', event: true }); } catch { /* sense xarxa o bloquejador */ }
     });
     if ('serviceWorker' in navigator) {
       addEventListener('load', () => {
@@ -119,5 +120,6 @@
     }
   </script>
   <script type="module" src="./src/main.js"></script>
+  <script data-goatcounter="https://butoni.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { nouContext } from './arnes.mjs';
 import alertes from '../src/contingut/ui/alertes.js';
 import musica from '../src/contingut/so/musica.js';
+import { EV } from '../src/nucli/contracte.js';
+import contingut from '../src/contingut/index.js';
 import menus from '../src/contingut/ui/menus.js';
 import finalUi from '../src/contingut/ui/final.js';
 
@@ -190,4 +192,40 @@ test('Crèdits · IAgus Formació, YouTube i contacte apareixen a textos_va.json
   assert.ok(enllacos.some((a) => a.href === 'https://www.youtube.com/@iagusformacio' && /IAgus Formació/.test(a.textContent)));
   const parafs = buscar(cos, (n) => n.tagName === 'P');
   assert.ok(parafs.some((p) => /iagusformacio@gmail\.com/.test(p.textContent)));
+});
+
+test('Analítica · index.html inclou GoatCounter i contingut/index.js registra partides sense trencar en offline', () => {
+  const html = llig('index.html');
+  assert.match(html, /data-goatcounter="https:\/\/butoni\.goatcounter\.com\/count"/);
+  assert.match(html, /https:\/\/gc\.zgo\.at\/count\.js/);
+  assert.match(html, /pwa\/installada/);
+
+  const antWindow = globalThis.window;
+  const enviats = [];
+  globalThis.window = { goatcounter: { count: (d) => enviats.push(d) } };
+  try {
+    const ctx = nouContext();
+    ctx.config.prova = false;
+    ctx.dades.nivell = { id: 'morella' };
+    ctx.estat.nivell.id = 'morella';
+    const baseMod = Object.create(contingut[0]);
+    baseMod.ctx = ctx;
+    baseMod._desubscriure = [];
+    baseMod.servei = { _pantalla: 'menu', _pantalles: new Map(), mostrar() {}, bestiari() {}, tancar() {}, pestanya() {} };
+    baseMod.el = {};
+    baseMod._escoltar(ctx);
+
+    ctx.bus.emit(EV.JOC_INICI, {});
+    ctx.bus.emit(EV.JOC_FI, { resultat: 'victoria' });
+    assert.deepEqual(
+      enviats.map((e) => [e.path, e.event]),
+      [['partida/inici/morella', true], ['partida/victoria/morella', true]],
+    );
+
+    // Sense GoatCounter (offline / bloquejat): no ha de llançar mai.
+    delete globalThis.window.goatcounter;
+    ctx.bus.emit(EV.JOC_FI, { resultat: 'derrota' });
+  } finally {
+    globalThis.window = antWindow;
+  }
 });
