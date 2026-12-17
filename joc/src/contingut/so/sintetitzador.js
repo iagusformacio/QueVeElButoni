@@ -27,6 +27,17 @@ const VIBRATO_HZ = 5.5;
 /** Passabanda de la dolçaina, dins de la franja 1-3 kHz. */
 const DOLCAINA_BANDA = 1900;
 
+// Veus de la partitura. Cada sèrie dona el pes dels harmònics a partir del fonamental.
+// Els efectes de joc mantenen els instruments i els nivells de sempre.
+const TIMBRES = {
+  corda:    { parcials: [1, .49, .24, .08, .11, .04], atac: .007, tall: 2650, final: 680, cua: .30 },
+  acordio:  { parcials: [1, .46, .29, .12, .07], atac: .055, tall: 1640, final: 1150, cua: .15 },
+  dolcaina: { parcials: [1, .33, .45, .17, .14, .06], atac: .036, tall: 1820, final: 1260, cua: .13 },
+  metall:   { parcials: [1, .67, .34, .18, .08], atac: .061, tall: 1480, final: 860, cua: .19 },
+  baix:     { parcials: [1, .31, .12, .04], atac: .018, tall: 490, final: 215, cua: .14 },
+  coixi:    { parcials: [1, .22, .09, .03], atac: .34, tall: 980, final: 640, cua: .46 },
+};
+
 export class MotorSo {
   /** @param {object} ctx */
   constructor(ctx) {
@@ -107,7 +118,7 @@ export class MotorSo {
   }
 
   /** Envolupant ADSR simple sobre un GainNode. */
-  _envolupant(inici, durada, pic, atac, alliberament) {
+  _envolupant(inici, durada, pic, atac, alliberament, continu = false) {
     const g = this.audio.createGain();
     const t0 = Math.max(inici, this.ara());
     const fi = t0 + Math.max(0.01, durada);
@@ -115,7 +126,9 @@ export class MotorSo {
     const r = Math.min(alliberament, durada * 0.8);
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(Math.max(0.0001, pic), t0 + a);
-    g.gain.setValueAtTime(Math.max(0.0001, pic * 0.75), Math.max(t0 + a, fi - r));
+    const sostingut = Math.max(0.0001, pic * 0.75);
+    if (continu) g.gain.linearRampToValueAtTime(sostingut, Math.max(t0 + a, fi - r));
+    else g.gain.setValueAtTime(sostingut, Math.max(t0 + a, fi - r));
     g.gain.exponentialRampToValueAtTime(0.0001, fi);
     return { node: g, t0, fi };
   }
@@ -154,7 +167,7 @@ export class MotorSo {
       lfo.stop(inici + durada + 0.05);
     }
     const env = this._envolupant(inici, durada, opcions.volum ?? 0.2,
-      opcions.atac ?? 0.012, opcions.alliberament ?? 0.12);
+      opcions.atac ?? 0.012, opcions.alliberament ?? 0.12, opcions.continu);
     eixida.connect(env.node);
     env.node.connect(canal);
     osc.start(inici);
@@ -181,13 +194,77 @@ export class MotorSo {
     }
     biquad.Q.value = opcions.Q ?? 0.9;
     const env = this._envolupant(inici, durada, opcions.volum ?? 0.2,
-      opcions.atac ?? 0.004, opcions.alliberament ?? durada * 0.8);
+      opcions.atac ?? 0.004, opcions.alliberament ?? durada * 0.8, opcions.continu);
     font.connect(biquad);
     biquad.connect(env.node);
     env.node.connect(canal);
     font.start(inici);
     font.stop(env.fi + 0.02);
     font.onended = () => { try { env.node.disconnect(); } catch { /* ja desconnectat */ } };
+  }
+
+  /** Un sol oscil·lador per veu. Les ones es compartixen entre notes del mateix context. */
+  veuMusical(instrument, { freq, inici, durada, volum, desti, pan = 0 }) {
+    const a = this.audio;
+    if (!a) return;
+    const timbre = TIMBRES[instrument];
+    this._ones ??= new Map();
+    if (!this._ones.has(instrument)) {
+      const pesos = Float32Array.of(0, ...timbre.parcials);
+      this._ones.set(instrument, a.createPeriodicWave(new Float32Array(pesos.length), pesos));
+    }
+    const t = Math.max(a.currentTime, inici);
+    const pic = t + Math.min(timbre.atac, durada * .45);
+    const fi = t + durada + timbre.cua;
+    const veu = a.createOscillator();
+    veu.setPeriodicWave(this._ones.get(instrument));
+    veu.frequency.value = freq;
+    // La canya agafa aire després de l'atac. Les notes de pas queden netes.
+    if (instrument === 'dolcaina' && durada > .28) {
+      const vibrato = a.createOscillator();
+      vibrato.frequency.value = VIBRATO_HZ;
+      const fondaria = a.createGain();
+      fondaria.gain.setValueAtTime(0, t + .10);
+      fondaria.gain.linearRampToValueAtTime(6, t + .27);
+      vibrato.connect(fondaria).connect(veu.detune);
+      vibrato.start(t);
+      vibrato.stop(fi);
+    }
+    const filtre = a.createBiquadFilter();
+    filtre.type = 'lowpass';
+    filtre.Q.value = .62;
+    filtre.frequency.setValueAtTime(timbre.tall, t);
+    filtre.frequency.exponentialRampToValueAtTime(timbre.final, t + durada);
+    const nivell = a.createGain();
+    const guany = nivell.gain;
+    guany.setValueAtTime(0, t);
+    guany.linearRampToValueAtTime(volum, pic);
+    const sostingut = instrument === 'corda' ? .14 : instrument === 'baix' ? .58 : .82;
+    guany.exponentialRampToValueAtTime(volum * sostingut, t + durada);
+    guany.exponentialRampToValueAtTime(.0001, fi - .012);
+    guany.linearRampToValueAtTime(0, fi);
+    const canal = this._canal(desti, pan);
+    veu.connect(filtre).connect(nivell).connect(canal);
+    veu.onended = () => {
+      nivell.disconnect();
+      if (canal !== desti) canal.disconnect();
+    };
+    veu.start(t);
+    veu.stop(fi);
+  }
+
+  /** Pell greu al centre, colps més aguts a la vora i repics de baqueta. */
+  tabaletMusical({ inici, accent, desti }) {
+    const fort = accent >= 3;
+    const volum = [0, .029, .061, .104, .139][accent];
+    this.to({
+      inici, desti, continu: true, volum, freq: fort ? 156 : 235, freqFinal: fort ? 78 : 154,
+      durada: fort ? .19 : .105, atac: .004, alliberament: .15,
+    });
+    this.soroll({
+      inici, desti, continu: true, volum: volum * (fort ? .42 : .95), filtre: 'bandpass',
+      freq: fort ? 930 : 1720, freqFinal: 590, Q: .82, durada: .105, atac: .003,
+    });
   }
 
   /** DOLÇAINA: dent de serra + passabanda 1-3 kHz + vibrato 5-6 Hz + aire. */
