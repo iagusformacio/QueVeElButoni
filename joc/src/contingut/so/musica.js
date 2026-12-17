@@ -27,10 +27,39 @@ export function urlAudioMusica(nomFitxer) {
   return new URL(`../../../recursos/so/musica/${nomFitxer}`, import.meta.url).href;
 }
 
-/**
- * Cada pista de seqüenciador: tempo, instrument melòdic i arrays d'un pas per
- * corxera. Les pistes de fitxer poden conservar arrays com a reserva offline.
- */
+// Huit compassos de quatre temps. Cada casella és una corxera.
+// El zero allarga la nota anterior i el punt deixa respirar la frase.
+// Cada acord du el baix i les tres veus interiors, en notes MIDI.
+const ACORDS = {
+  rem: [38, 53, 57, 62], rem9: [38, 53, 60, 64], solm: [43, 55, 58, 62],
+  sib: [34, 53, 58, 62], sib7M: [34, 53, 57, 62], fa: [41, 53, 57, 60],
+  do: [36, 52, 55, 60], la: [33, 52, 57, 61], la7: [33, 55, 61, 64],
+  mib: [39, 55, 58, 63], re: [38, 54, 57, 62], sol: [43, 55, 59, 62],
+  sim: [35, 54, 59, 62], mim: [40, 55, 59, 64],
+};
+
+function partitura(tempo, ins, compassos) {
+  const mel = [], baix = [], perc = [], acords = [];
+  for (const [acord, frase, ritme, pols] of compassos) {
+    const veus = ACORDS[acord];
+    acords.push(veus);
+    mel.push(...frase.split(' ').map(n => n === '.' ? null : Number(n)));
+    perc.push(...Array.from(ritme, Number));
+    // Tònica, quinta i octava. Un guió manté el baix.
+    for (const signe of pols) {
+      baix.push(signe === '.' ? null : signe === '-' ? 0
+        : veus[0] + (signe === '5' ? 7 : signe === '8' ? 12 : 0));
+    }
+  }
+  return { tempo, ins, mel, baix, perc, acords };
+}
+
+function llargaria(notes, i) {
+  let n = 1;
+  while (notes[i + n] === 0) n++;
+  return n;
+}
+
 const PISTES = Object.freeze({
   // «Al Micalet, de nit». Si el MP3 no es pot llegir, conserva la melodia antiga.
   menu: {
@@ -46,34 +75,50 @@ const PISTES = Object.freeze({
   mapa: { fitxer: 'butoni_02_entre_nivells.mp3', bucle: false, reserva: 'calma' },
   // Festa de victòria fora del Micalet, una sola volta.
   festa: { fitxer: 'butoni_03_tornada_festa.mp3', bucle: false, reserva: 'crema' },
-  // «Nit de Tots Sants» — molt espaiada, quasi sense percussió.
-  calma: {
-    tempo: 74, ins: 'dolcaina',
-    mel: [62, null, null, null, 66, null, 67, null, 69, null, null, null, 67, null, 66, null],
-    baix: [31, null, null, null, null, null, null, null, 34, null, null, null, null, null, null, null],
-    perc: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-  },
-  // «Truc o tracte» — ràpida i entretallada per a les onades.
-  combat: {
-    tempo: 136, ins: 'dolcaina',
-    mel: [62, 65, 66, 62, 69, 67, 66, 65, 62, 65, 66, 70, 69, 66, 65, 63],
-    baix: [38, null, 38, null, 36, null, 36, null, 34, null, 34, null, 38, null, 36, null],
-    perc: [2, 0, 1, 0, 2, 0, 1, 1, 2, 0, 1, 0, 2, 1, 1, 1],
-  },
-  // «L'Entrada» — marxa mora: metalls, baix altern i tabalet marcat.
-  entrada_mora: {
-    tempo: 112, ins: 'metall',
-    mel: [66, 67, 69, 70, 69, 67, 66, null, 66, 67, 69, 72, 70, 69, 67, 66],
-    baix: [38, null, 38, null, 41, null, 41, null, 36, null, 36, null, 38, null, 38, null],
-    perc: [2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 1, 1, 1],
-  },
-  // «La Cremà» — es conserva per al final del Micalet.
-  crema: {
-    tempo: 128, ins: 'dolcaina',
-    mel: [69, 71, 73, 76, 74, 73, 71, 69, 67, 69, 71, 73, 76, 74, 73, 71],
-    baix: [41, null, null, null, 38, null, null, null, 36, null, null, null, 43, null, null, null],
-    perc: [2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 2, 1, 1],
-  },
+  // «Llum de cresol». La corda pregunta en re menor i puja fins al do de la resposta.
+  calma: partitura(76, 'corda', [
+    ['rem9', '69 0 . 65 64 0 62 .', '00000000', '1---..5.'],
+    ['sib7M','65 0 0 . 69 0 70 .', '00000001', '1---....'],
+    ['fa',   '72 0 69 . 67 65 0 .', '20000000', '1--.5-..'],
+    ['do',   '64 0 0 . . . 60 64', '00000000', '1---....'],
+    ['solm', '67 0 70 0 74 0 . 72', '20000000', '1--.5-..'],
+    ['sib',  '70 0 . 69 65 0 62 .', '00000001', '1---..5.'],
+    ['la7',  '64 0 67 . 65 64 61 0', '20000000', '1--.5-..'],
+    ['rem',  '62 0 0 0 . . . .', '00000000', '1----...'],
+  ]),
+  // «Qui toca a la porta?». Contratemps i respostes curtes del tabalet.
+  combat: partitura(124, 'acordio', [
+    ['rem',  '62 . 65 69 . 67 65 .', '30102010', '1-.5-.8.'],
+    ['do',   '64 67 . 72 0 . 67 64', '30012021', '1.5.8..5'],
+    ['sib',  '65 . 62 65 . 70 69 65', '30102010', '1-.5-.8.'],
+    ['la',   '64 0 . 61 64 . . .', '30022011', '1.5.8-..'],
+    ['solm', '70 0 67 . 62 67 . 70', '30102010', '1-.5-.8.'],
+    ['rem',  '69 65 . 62 . 65 69 72', '30012021', '1.5.8..5'],
+    ['la7',  '73 0 69 . 67 64 61 .', '30203022', '1-.5-.8.'],
+    ['rem',  '62 . 69 65 62 0 . .', '30002011', '1.5.1-..'],
+  ]),
+  // «Sota l'arc». Segona menor i tercera major sobre re, amb pas de marxa.
+  entrada_mora: partitura(92, 'metall', [
+    ['re',   '62 0 0 63 66 0 67 .', '40013020', '1--.5-..'],
+    ['mib',  '70 0 67 0 63 0 . .', '40023011', '1--.5-.5'],
+    ['solm', '62 0 67 69 70 0 69 67', '40013020', '1--.5-..'],
+    ['re',   '66 0 0 0 . . 62 66', '40023022', '1--.8-..'],
+    ['sib',  '70 0 0 72 74 0 72 .', '40013020', '1--.5-..'],
+    ['mib',  '75 0 74 72 70 0 . 67', '40023011', '1--.5-.5'],
+    ['solm', '69 70 67 0 . 66 67 63', '40213022', '1--.5-..'],
+    ['re',   '62 0 0 0 0 . . .', '40002011', '1----...'],
+  ]),
+  // «Espurnes al Micalet». El motiu de re s'obri en major, amb accents de 3+3+2.
+  crema: partitura(132, 'dolcaina', [
+    ['re',   '62 66 69 74 0 . 73 69', '40130120', '1-.5-.8.'],
+    ['sol',  '71 0 67 74 . 71 69 67', '40030121', '1-.5-.8.'],
+    ['sim',  '66 . 71 73 74 0 71 .', '40130120', '1-.5-.8.'],
+    ['la',   '69 0 0 . 64 66 67 69', '40023022', '1--.5-..'],
+    ['re',   '74 0 73 74 0 69 66 .', '40130120', '1-.5-.8.'],
+    ['mim',  '67 71 74 76 0 74 71 .', '40030121', '1-.5-.8.'],
+    ['la7',  '73 0 69 67 64 . 69 73', '40213022', '1-.5-.8.'],
+    ['re',   '74 0 69 66 62 0 . .', '40003011', '1-.5-.1.'],
+  ]),
 });
 
 const modul = {
@@ -229,6 +274,7 @@ const modul = {
     const p = PISTES[nom];
     if (!p?.mel?.length) return;
     this._seqPista = nom;
+    this._volta = 0;
     this.pas = 0;
     this.pasDuracio = 60 / p.tempo / 2;
     const a = this.motor?.audio;
@@ -352,12 +398,14 @@ const modul = {
     if (!capa) this.capa = null;
     for (const node of objectius) {
       try {
-        if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(a.currentTime);
-        else {
-          node.gain.cancelScheduledValues(a.currentTime);
-          node.gain.setValueAtTime(Math.max(0.0001, node.gain.value), a.currentTime);
-        }
-        node.gain.linearRampToValueAtTime(0.0001, a.currentTime + FOS);
+        // Si el crescendo ja ha acabat, la rampa partiria de l'últim esdeveniment
+        // antic. Fixem el valor actual perquè el fos ocupe els 0,8 s sencers.
+        const ara = a.currentTime;
+        const nivell = Math.max(.0001, node.gain.value);
+        if (typeof node.gain.cancelAndHoldAtTime === 'function') node.gain.cancelAndHoldAtTime(ara);
+        else node.gain.cancelScheduledValues(ara);
+        node.gain.setValueAtTime(nivell, ara);
+        node.gain.linearRampToValueAtTime(.0001, ara + FOS);
       } catch { /* el node ja està desconnectat */ }
       if (typeof setTimeout === 'function') {
         setTimeout(() => { try { node.disconnect(); } catch { /* res */ } }, (FOS + 2) * 1000);
@@ -386,6 +434,53 @@ const modul = {
     this.capaFitxer = null;
   },
 
+  /** Alternem instrumentació, arpegis i silencis en un cicle de quatre voltes. */
+  _interpretar(p, i, temps) {
+    const motor = this.motor;
+    const desti = this.capa;
+    const pas = this.pasDuracio;
+    const lloc = i % 8;
+    const compas = Math.floor(i / 8);
+    const volta = this._volta;
+    const calma = p === PISTES.calma;
+    const resposta = compas >= 4;
+    const acord = p.acords[compas];
+    const inici = temps + (p === PISTES.combat && i % 2 ? .043 * pas : 0);
+    const tocar = (veu, nota, durada, volum, pan = 0, retard = 0) =>
+      motor.veuMusical(veu, { freq: freq(nota), durada, volum, pan, inici: inici + retard, desti });
+
+    const nota = p.mel[i];
+    if (nota && !(volta === 2 && compas < 2)) {
+      let veu = p.ins;
+      if (calma && resposta && volta % 2) veu = 'acordio';
+      if (p === PISTES.combat && resposta && volta % 2) veu = 'dolcaina';
+      if (p === PISTES.crema && !resposta && volta % 2) veu = 'metall';
+      const intensitat = (lloc === 0 ? 1 : lloc % 2 ? .79 : .90) * (resposta ? 1 : .93);
+      const llarg = llargaria(p.mel, i);
+      const articulacio = veu === 'corda' ? 1.24 : veu === 'metall' ? .92 : .78;
+      tocar(veu, nota, (llarg - 1 + articulacio) * pas,
+        intensitat * (veu === 'corda' ? .165 : .112), .075);
+    }
+    if (p.baix[i]) {
+      tocar('baix', p.baix[i], (llargaria(p.baix, i) - .16) * pas, lloc ? .079 : .109);
+    }
+    if (!lloc) {
+      // Entrades escalonades i conducció pròxima de les tres veus interiors.
+      for (let j = 1; j <= 3; j++) {
+        tocar('coixi', acord[j], pas * 7.7, calma ? .039 : .032, (j - 2) * .32, j * .014);
+      }
+    }
+    const arpegi = calma ? [1, 2, 3, 2] : [2, 1, 3, 2];
+    if (lloc % 2 && (!nota || volta !== 0 || !calma)) {
+      const index = arpegi[(Math.floor(lloc / 2) + volta) % 4];
+      tocar('corda', acord[index] + (volta === 2 && !nota ? 12 : 0),
+        pas * 1.18, nota ? .043 : .069, -.28, .012);
+    }
+    const accent = p.perc[i];
+    if (accent && (volta !== 2 || accent >= 2)) motor.tabaletMusical({ inici, accent, desti });
+    if (i === p.mel.length - 1) this._volta = (volta + 1) % 4;
+  },
+
   /** Programa un pas de la seqüència que encara està activa. */
   _programarPas(pas, temps) {
     const nom = this._seqPista;
@@ -393,6 +488,7 @@ const modul = {
     const motor = this.motor;
     if (!p?.mel?.length || !motor?.audio || !this.capa) return;
     const desti = this.capa;
+    if (p.acords) return this._interpretar(p, pas, temps);
     const nota = p.mel[pas % p.mel.length];
     if (Number.isFinite(nota)) motor[p.ins]({
       freq: freq(nota), inici: temps, durada: this.pasDuracio * 0.9, volum: 0.14, desti,
