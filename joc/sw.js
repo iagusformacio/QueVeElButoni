@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v15-20261217-carregant-canco';
+const VERSIO = 'butoni-v16-20261217-pou-bubota';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 

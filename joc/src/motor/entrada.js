@@ -224,7 +224,10 @@ export function crearEntrada(ctx, { escenaCtl, cameraCtl, obtenirVisual = () => 
       if (!CATEGORIES_CLICABLES.has(ent.categoria)) continue;
       if (typeof mapa.revelat === 'function' && !mapa.revelat(Math.floor(ent.x), Math.floor(ent.z))) continue;
       const vis = obtenirVisual(ent.id);
-      const radi = Math.max(0.16, (vis?.radi ?? 0.28) * 0.95);
+      const esCriatura = ent.categoria === CATEGORIA.MONSTRE || ent.categoria === CATEGORIA.HEROI;
+      const radi = esCriatura
+        ? Math.max(0.32, (vis?.radi ?? 0.32) * 1.18)
+        : Math.max(0.16, (vis?.radi ?? 0.28) * 0.95);
       const alcada = Math.max(0.2, vis?.alcada ?? 0.6);
       const cy = (ent.y ?? 0) + alcada * 0.5;
       // Intersecció raig–esfera (barata i prou precisa per a clicar criatures).

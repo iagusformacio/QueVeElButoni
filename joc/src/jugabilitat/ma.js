@@ -106,6 +106,7 @@ export class Ma {
     ent.anim = ent.dades?.estabornit ? ANIM.ESTABORNIT : ANIM.PENJAT;
     ent.dades.objectiu = null;
     ent.dades.cami = null;
+    ent.dades.destiArribada = null;
     ent.dades.vaga = false;
     estat.jugador.ma.push(ent.id);
     bus.emit(EV.MA_AGAFAT, { id: ent.id });

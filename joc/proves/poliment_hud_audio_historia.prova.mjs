@@ -338,3 +338,33 @@ test('Cançó completa · intro_joc i calma encadenen les 4 parts i onended pass
   assert.equal(fonsCreats.length, 2, 'onended ha de passar automàticament a la segona part');
   assert.equal(fonsCreats[1].buffer.id, 1);
 });
+
+test('Pou de Morella · Bubota ix pel costat de la Perola i camina cap dins', async () => {
+  const { crearContext, Bucle } = await import('../src/nucli/index.js');
+  const { default: jugabilitat } = await import('../src/jugabilitat/index.js');
+  const { BANDOL, MONSTRE, SALA } = await import('../src/nucli/contracte.js');
+  const equilibri = JSON.parse(llig('dades/equilibri.json'));
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  const bestiari = JSON.parse(llig('dades/bestiari.json'));
+  const nivell = JSON.parse(llig('dades/nivells/morella.json'));
+
+  const ctx = crearContext({ equilibri, nivell, textos, bestiari }, { prova: true, llavor: 11 });
+  for (const m of jugabilitat) await m.init?.(ctx);
+  const boucle = new Bucle(ctx, jugabilitat);
+  ctx.iniciarPartida();
+
+  const pouSala = ctx.sales.perTipus(SALA.POU)[0];
+  ctx.mapa.posarPropietari(12, 17, BANDOL.MONSTRES);
+  pouSala.propietari = BANDOL.MONSTRES;
+  for (const c of pouSala.caselles) ctx.mapa.posarPropietari(c.x, c.z, BANDOL.MONSTRES);
+
+  const pou = ctx.serveis.obtenir('joc.pou');
+  const ent = pou.arribar(MONSTRE.BUBOTA);
+  assert.ok(ent, 'la Bubota ha d’arribar pel Pou');
+  assert.ok(Math.floor(ent.x) >= 12, `ha d’eixir mirant cap a la Perola (x=${ent.x}), mai darrere del Pou`);
+  assert.ok(ent.dades.destiArribada, 'ha de tindre destí inicial per a eixir del Pou');
+
+  const xInicial = ent.x;
+  for (let i = 0; i < 60; i++) boucle.pas(0.05);
+  assert.ok(ent.x > xInicial + 0.8, `la Bubota ha d’avançar cap a la sala (x0=${xInicial}, x=${ent.x})`);
+});

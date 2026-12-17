@@ -80,21 +80,89 @@ export class Pou {
     return campanya ? campanya.permetMonstre(tipus) === true : true;
   }
 
-  /** Casella caminable més pròxima al centre del Pou. */
+  /** Punt interior de referència (Cau o Perola) cap on han d'eixir els monstres. */
+  _puntReferencia(centreFallback = { x: 16.5, z: 17.5 }) {
+    const { ctx } = this;
+    const cau = ctx.sales?.perTipus?.(SALA.CAU, BANDOL.MONSTRES)?.[0];
+    const centreCau = cau ? ctx.sales.centre(cau.id) : null;
+    if (centreCau) return centreCau;
+    const p = ctx.dades?.nivell?.perola;
+    if (p) return { x: p.x + 0.5, z: p.z + 0.5 };
+    return centreFallback;
+  }
+
+  /** Casella caminable i oberta davant del Pou, mirant cap a la Perola o el Cau. */
   _llocEixida(pou) {
     const { ctx } = this;
     const { mapa } = ctx;
     const centre = ctx.sales.centre(pou.id) ?? { x: 10.5, z: 24.5 };
-    let millor = null, d = Infinity;
+    const ref = this._puntReferencia({ x: centre.x + 6, z: centre.z });
+    const vistes = new Set();
+    let millor = null, millorPunts = Infinity;
     for (const c of pou.caselles) {
       const veins = [c, ...mapa.veins8(c.x, c.z)];
       for (const v of veins) {
+        const clau = `${v.x},${v.z}`;
+        if (vistes.has(clau)) continue;
+        vistes.add(clau);
         if (!mapa.esCaminable(v.x, v.z) || !mapa.revelat(v.x, v.z)) continue;
-        const dd = (v.x + 0.5 - centre.x) ** 2 + (v.z + 0.5 - centre.z) ** 2;
-        if (dd < d) { d = dd; millor = { x: v.x, z: v.z }; }
+        const propi = typeof mapa.esSolDe === 'function' ? mapa.esSolDe(v.x, v.z, BANDOL.MONSTRES) : false;
+        const veins4 = typeof mapa.veins4 === 'function' ? mapa.veins4(v.x, v.z) : [];
+        const oberts = veins4.filter((u) => mapa.esCaminable(u.x, u.z)).length;
+        const dRef = (v.x + 0.5 - ref.x) ** 2 + (v.z + 0.5 - ref.z) ** 2;
+        const dPou = (v.x + 0.5 - centre.x) ** 2 + (v.z + 0.5 - centre.z) ** 2;
+        const punts = (propi ? -1000 : 0) - oberts * 25 + dRef * 2 + dPou * 0.5;
+        if (punts < millorPunts) {
+          millorPunts = punts;
+          millor = { x: v.x, z: v.z };
+        }
       }
     }
     return millor;
+  }
+
+  /** Casella oberta cap a dins de la masmorra per fer avançar un monstre acabat d'arribar. */
+  _destiArribada(x, z) {
+    const { ctx } = this;
+    const { mapa } = ctx;
+    if (typeof mapa?.dins !== 'function') return null;
+    const ref = this._puntReferencia({ x: x + 4.5, z: z + 0.5 });
+    const distRef0 = Math.hypot(x + 0.5 - ref.x, z + 0.5 - ref.z);
+    let millor = null, millorPunts = Infinity;
+    for (let dz = -6; dz <= 6; dz++) {
+      for (let dx = -6; dx <= 6; dx++) {
+        const cx = x + dx, cz = z + dz;
+        if (!mapa.dins(cx, cz) || !mapa.esCaminable(cx, cz)) continue;
+        if (typeof mapa.revelat === 'function' && !mapa.revelat(cx, cz)) continue;
+        const propi = typeof mapa.esSolDe === 'function' ? mapa.esSolDe(cx, cz, BANDOL.MONSTRES) : true;
+        if (!propi) continue;
+        const dist0 = Math.hypot(dx, dz);
+        if (dist0 < 1.8 || dist0 > 6.2) continue;
+        const dRef = Math.hypot(cx + 0.5 - ref.x, cz + 0.5 - ref.z);
+        if (distRef0 > 1.5 && dRef >= distRef0 - 0.3) continue;
+        const veins4 = typeof mapa.veins4 === 'function' ? mapa.veins4(cx, cz) : [];
+        const oberts = veins4.filter((u) => mapa.esCaminable(u.x, u.z)).length;
+        if (veins4.length && oberts < 2) continue;
+        const punts = Math.abs(dist0 - 3.2) + dRef * 0.25 - oberts * 0.35;
+        if (punts < millorPunts) {
+          millorPunts = punts;
+          millor = { x: cx, z: cz };
+        }
+      }
+    }
+    return millor;
+  }
+
+  /** Prepara el primer passeig perquè el monstre isca del Pou tot just aparéixer. */
+  _impulsarEixida(ent, x, z) {
+    if (!ent) return;
+    if (!ent.dades) ent.dades = {};
+    const desti = this._destiArribada(x, z);
+    if (!desti) return;
+    ent.rot = Math.atan2(desti.x + 0.5 - ent.x, desti.z + 0.5 - ent.z);
+    ent.dades.destiArribada = desti;
+    ent.dades.arribadaFins = (this.ctx.estat?.temps?.sim ?? 0) + 6;
+    ent.dades.vagarFins = 0;
   }
 
   /** B16: un cabdill declarat pel nivell entra pel portal, però mai és candidat del Pou. */
@@ -113,6 +181,7 @@ export class Pou {
     if (!ent) return null;
     this._cabdillArribat = true;
     ctx.serveis.obtenir('joc.necessitats')?.inicialitzar(ent);
+    this._impulsarEixida(ent, p.x, p.z);
     this._eixirFxSo(ent, p.x, p.z);
     ctx.bus.emit(EV.CRIATURA_ARRIBA, { id: ent.id, tipus, primera: true });
     ctx.bus.emit(EV.MUSICA, { pista: 'entrada_mora' });
@@ -140,6 +209,7 @@ export class Pou {
       escala: 1,
     });
     ctx.serveis.obtenir('joc.necessitats')?.inicialitzar(ent);
+    this._impulsarEixida(ent, x, z);
     const condicio = eq.atraccio?.[tipus] ?? {};
     if (condicio.unic) this._unic.add(tipus);
     const primera = !this._arribats.has(tipus);

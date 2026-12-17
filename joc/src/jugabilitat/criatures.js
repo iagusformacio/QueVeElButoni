@@ -145,6 +145,27 @@ export class Criatures {
     m.anim = ANIM.REPOS;
   }
 
+  /** Fa avançar el monstre cap a l'interior tot just ix del Pou. */
+  _arribant(m, dt, vel, opcions) {
+    const d = m.dades;
+    const desti = d.destiArribada;
+    if (!desti) return false;
+    if (this.ctx.estat.temps.sim > (d.arribadaFins ?? 0)
+      || !this.ctx.mapa.esCaminable(desti.x, desti.z)) {
+      d.destiArribada = null;
+      return false;
+    }
+    const res = this._apropa(m, desti, opcions, `arribada:${desti.x},${desti.z}`, dt, vel);
+    if (res === 'aprop' || res === 'bloquejat') {
+      d.destiArribada = null;
+      d.vagarFins = 0;
+      return false;
+    }
+    m.anim = ANIM.CAMINAR;
+    d.estatText = 'estat.passejant';
+    return true;
+  }
+
   /** Acostar-se a l'invasor i atacar (L3 aplicarà el dany). */
   _lluitar(m, enemic, dt, vel, opcions) {
     const { ctx } = this;
@@ -416,6 +437,7 @@ export class Criatures {
       // amb humor < llindarBar, el Bar passa per davant de la faena; és l'única
       // inversió de la llista i està justificada a les notes del lliurament.
       if ((d.enBar || d.humor < cfg.llindarBar) && this._bar(m, dt, vel, opcions)) continue;
+      if (this._arribant(m, dt, vel, opcions)) continue;
       if (this._treballar(m, dt, vel, opcions)) continue;
       if (this.ajudarRecerca(m, dt, vel, opcions)) continue;
       this._vagar(m, dt, vel, opcions, 'passeig', 'estat.passejant', cfg.segonsPasseig);
