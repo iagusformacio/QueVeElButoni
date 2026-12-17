@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { nouContext } from './arnes.mjs';
 import alertes from '../src/contingut/ui/alertes.js';
 import musica from '../src/contingut/so/musica.js';
@@ -304,11 +304,16 @@ test('Arquitectura i Criatures 3D · geometries finites i esquelets nets', async
   }
 });
 
-test('Cançó completa · intro_joc i calma encadenen les 4 parts i onended passa a la següent', async () => {
+test('Cançó completa i calma instrumental · pistes d’atac encadenen 4 parts i calma usa MP3 instrumental', async () => {
   const { PISTES, urlAudioMusica } = await import('../src/contingut/so/musica.js');
-  for (const clau of ['intro_joc', 'calma']) {
+  for (const clau of ['intro_joc', 'combat']) {
     assert.equal(PISTES[clau].llista.length, 4, `${clau} ha d'incloure les 4 parts`);
   }
+  assert.equal(PISTES.calma.fitxer, 'butoni_calma_instrumental.mp3');
+  assert.equal(PISTES.calma.bucle, true);
+  assert.equal(PISTES.calma.llista, undefined);
+  const infoCalma = statSync(new URL(urlAudioMusica(PISTES.calma.fitxer)));
+  assert.ok(infoCalma.size > 100_000 && infoCalma.size < 5_000_000, `mida fora de rang: ${infoCalma.size}`);
   const fonsCreats = [];
   const audio = {
     currentTime: 0,

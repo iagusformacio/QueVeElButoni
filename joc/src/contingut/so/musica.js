@@ -87,10 +87,9 @@ const PISTES = Object.freeze({
   mapa: { fitxer: 'butoni_02_entre_nivells.mp3', bucle: false, reserva: 'calma' },
   // Festa de victòria fora del Micalet, una sola volta.
   festa: { fitxer: 'butoni_03_tornada_festa.mp3', bucle: false, reserva: 'crema' },
-  // «Llum de cresol» — la cançó sencera en bucle suau durant la partida.
+  // «Llum de cresol» — pista instrumental alegre en bucle mentre construïxes.
   calma: {
-    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.72, reserva: 'calma',
-    llista: CANCO_SENCERA,
+    fitxer: 'butoni_calma_instrumental.mp3', bucle: true, volum: 0.72, reserva: 'calma',
     ...partitura(76, 'corda', [
       ['rem9', '69 0 . 65 64 0 62 .', '00000000', '1---..5.'],
       ['sib7M','65 0 0 . 69 0 70 .', '00000001', '1---....'],

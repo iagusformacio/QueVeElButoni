@@ -16,12 +16,12 @@ function fitxers(directori) {
 
 const normalitzaRuta = (ruta) => ruta.replaceAll('\\', '/');
 
-test('h8/B23: els 230 recursos estan sencers, inclosa la Iaia i la nova Bubota pintada', () => {
+test('h8/B23: els 231 recursos estan sencers, inclosa la Iaia, la Bubota pintada i la calma instrumental', () => {
   const tots = fitxers(RECURSOS);
   const webp = tots.filter((ruta) => ruta.endsWith('.webp'));
-  assert.equal(tots.length, 230);
+  assert.equal(tots.length, 231);
   assert.equal(webp.length, 218);
-  assert.equal(tots.reduce((suma, ruta) => suma + statSync(ruta).size, 0), 36_806_377);
+  assert.equal(tots.reduce((suma, ruta) => suma + statSync(ruta).size, 0), 39_991_409);
   assert.ok(tots.every((ruta) => statSync(ruta).size <= 5 * 1024 * 1024));
   for (const ruta of webp) assert.equal(readFileSync(ruta, { encoding: null }).subarray(0, 4).toString(), 'RIFF');
 
@@ -33,5 +33,6 @@ test('h8/B23: els 230 recursos estan sencers, inclosa la Iaia i la nova Bubota p
     'bestiari/best_butoni.webp',
     'ui/ui_boto_normal.webp',
     'icones/pwa_icona_192.png',
+    'so/musica/butoni_calma_instrumental.mp3',
   ]) assert.ok(tots.some((ruta) => normalitzaRuta(ruta).endsWith(relatiu)), `falta ${relatiu}`);
 });

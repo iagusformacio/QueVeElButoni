@@ -382,6 +382,7 @@ self.BUTONI_PRECACHE_RECURSOS = Object.freeze([
   "./recursos/so/musica/butoni_03_tornada_festa.mp3",
   "./recursos/so/musica/butoni_04_menu.mp3",
   "./recursos/so/musica/butoni_05_stinger_curt.mp3",
+  "./recursos/so/musica/butoni_calma_instrumental.mp3",
   "./recursos/textures/tex_aigua_a.webp",
   "./recursos/textures/tex_aigua_b.webp",
   "./recursos/textures/tex_amagat.webp",
