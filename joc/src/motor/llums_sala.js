@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { EV } from '../nucli/contracte.js';
 
 /** Quantes llums pot demanar este mòdul com a molt. */
-export const MAX_LLUMS_SALA = 2;
+export const MAX_LLUMS_SALA = 3;
 
 /** Configuració de cada sala amb llum pròpia (V-02: Perola, Pou i sales càlides #FFB060). */
 const CONFIG = Object.freeze({
@@ -52,7 +52,7 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
   // R8.5 (V-02c): activem ombres suaus reals PCFSoft (mapa 2048) a Alta/Nítida,
   // rebot morat més alt sobre `escenaCtl.llums`, passadissos en penombra visible
   // i ombra real de torxa càlida #FFB060 a les sales.
-  const ombresReals = ctx?.config?.ombresReals === true && escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
+  const ombresReals = ctx?.config?.ombresReals !== false && escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
   if (escenaCtl.renderer?.shadowMap) {
     escenaCtl.renderer.shadowMap.enabled = ombresReals;
     escenaCtl.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -71,19 +71,20 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
   // objectes amb ombra × 3 mapes = 201 draw calls; traure el direccional en
   // deixa **149** i la sala no canvia de llegibilitat. Per a tornar arrere:
   // `OMBRES_DEL_SOL = true`.
-  const OMBRES_DEL_SOL = false;
+  // Una sola ombra direccional suau 1024×1024 (actualitzada cada 3 frames a escena.js) dona volum sense lag.
+  const OMBRES_DEL_SOL = true;
   if (ombresReals && OMBRES_DEL_SOL) {
     llumContornCalid.castShadow = true;
-    llumContornCalid.shadow.mapSize.set(2048, 2048);
+    llumContornCalid.shadow.mapSize.set(1024, 1024);
     llumContornCalid.shadow.camera.near = 2;
     llumContornCalid.shadow.camera.far = 48;
-    llumContornCalid.shadow.camera.left = -12;
-    llumContornCalid.shadow.camera.right = 12;
-    llumContornCalid.shadow.camera.top = 12;
-    llumContornCalid.shadow.camera.bottom = -12;
+    llumContornCalid.shadow.camera.left = -11;
+    llumContornCalid.shadow.camera.right = 11;
+    llumContornCalid.shadow.camera.top = 11;
+    llumContornCalid.shadow.camera.bottom = -11;
     llumContornCalid.shadow.bias = -0.0015;
     llumContornCalid.shadow.normalBias = 0.025;
-    llumContornCalid.shadow.radius = 2.2;
+    llumContornCalid.shadow.radius = 2.0;
   }
   grup.add(llumContornCalid, llumContornCalid.target);
 
@@ -188,7 +189,7 @@ export function crearLlumsSala(ctx, { escenaCtl }) {
     const d = Math.min(0.1, Math.max(0, dt || 0));
     t += d;
     tempsOrdre += d;
-    const actiuOmbres = ctx?.config?.ombresReals === true && escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
+    const actiuOmbres = ctx?.config?.ombresReals !== false && escenaCtl.qualitat !== 'baixa' && escenaCtl.qualitat !== 'retro';
     if (escenaCtl.renderer?.shadowMap && escenaCtl.renderer.shadowMap.enabled !== actiuOmbres) {
       escenaCtl.renderer.shadowMap.enabled = actiuOmbres;
     }

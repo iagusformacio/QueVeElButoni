@@ -45,18 +45,18 @@ export function crearEscena(ctx) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: false,
   });
-  // Densitat de píxels limitada a 1,25 per defecte per evitar sobrecàrrega de píxels en pantalles HiDPI.
-  const DPR_MAX = 1.25;
+  // Densitat de píxels nítida fins a 1,5 sense sobrecàrrega extrema en HiDPI 4K.
+  const DPR_MAX = 1.5;
   const dpr = () => Math.max(1, Math.min(DPR_MAX, Number(globalThis.devicePixelRatio) || 1));
   renderer.setPixelRatio(dpr());
   // ACES Filmic: els colors no es cremen i les torxes mantenen el detall.
   if ('toneMapping' in renderer) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16; // R11.2.2 · murs de roca llegibles
+    renderer.toneMappingExposure = 1.22; // contrast càlid sobre pedra, rajola i coure
   }
-  // Ombres reals desactivades per defecte (només amb ?ombres=1); les taques de contacte (`ombres.js`) donen lectura neta sense cost de GPU.
-  const potOmbresReals = ctx?.config?.ombresReals === true;
-  renderer.shadowMap.enabled = potOmbresReals;
+  // Una sola ombra direccional suau (1024×1024 cada 3 frames) per defecte en qualitat alta.
+  const potOmbresReals = ctx?.config?.ombresReals !== false;
+  renderer.shadowMap.enabled = potOmbresReals && ctx?.config?.qualitat !== 'baixa' && ctx?.config?.qualitat !== 'retro';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(COLOR_FONS, 1);
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;

@@ -58,8 +58,8 @@ const config = {
   qualitat: qualitatUrl || (tactil ? qualitatTactil : 'alta'),
   tactil,
   qualitatTactil,
-  postproces: params.get('postproces') === '1',
-  ombresReals: params.get('ombres') === '1',
+  postproces: params.get('postproces') !== '0',
+  ombresReals: params.get('ombres') !== '0',
   gtao: params.get('gtao') === '1',
 };
 
