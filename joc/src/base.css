@@ -34,7 +34,68 @@ html, body {
 #ui .interactiu, #ui button, #ui input, #ui select { pointer-events: auto; }
 #carregant {
   position: fixed; inset: 0;
-  padding-bottom: var(--marge-segur-baix); display: grid; place-items: center;
-  font-size: 1.4rem; letter-spacing: .05em; background: #0d0812; z-index: 100;
+  padding: 1.5rem 1.5rem calc(1.5rem + var(--marge-segur-baix));
+  display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 42%, #26143a 0%, #0d0812 76%);
+  z-index: 100;
+  transition: opacity .22s ease;
 }
+#carregant.eixint { opacity: 0; pointer-events: none; }
 #carregant.error { color: #ff9b7a; padding: 2rem; text-align: center; }
+.carregant-caixa {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  width: min(320px, 86vw);
+  padding: 1.6rem 1.4rem;
+  border-radius: 16px;
+  background: rgba(20, 12, 30, 0.82);
+  border: 1px solid rgba(255, 176, 96, 0.28);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65);
+}
+.carregant-escut {
+  position: relative; width: 108px; height: 108px;
+  display: grid; place-items: center;
+  margin-bottom: .9rem;
+}
+.carregant-anell {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid rgba(255, 176, 96, 0.16);
+  border-top-color: #ffb060;
+  border-right-color: #f2c14e;
+  animation: carregant-gir 1.05s linear infinite;
+}
+.carregant-icona {
+  width: 80px; height: 80px; border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  animation: carregant-pols 2s ease-in-out infinite;
+}
+.carregant-titol {
+  margin: 0 0 .35rem;
+  font-size: 1.42rem; font-weight: 700; letter-spacing: .04em;
+  color: #f7c978;
+}
+.carregant-sub {
+  margin: 0 0 .85rem;
+  font-size: .95rem; letter-spacing: .02em;
+  color: #ede3d1cc; min-height: 1.3em;
+}
+.carregant-barra {
+  width: 100%; height: 9px; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 176, 96, 0.25);
+}
+.carregant-barra-fill {
+  width: 5%; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, #ff8a1f 0%, #f2c14e 100%);
+  transition: width .22s ease;
+}
+.carregant-pct {
+  margin-top: .45rem;
+  font-size: .82rem; letter-spacing: .06em;
+  color: #f7c978b8;
+}
+@keyframes carregant-gir { to { transform: rotate(360deg); } }
+@keyframes carregant-pols {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.03); }
+}

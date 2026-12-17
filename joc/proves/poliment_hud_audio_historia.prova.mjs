@@ -303,3 +303,38 @@ test('Arquitectura i Criatures 3D · geometries finites i esquelets nets', async
     }
   }
 });
+
+test('Cançó completa · intro_joc i calma encadenen les 4 parts i onended passa a la següent', async () => {
+  const { PISTES, urlAudioMusica } = await import('../src/contingut/so/musica.js');
+  for (const clau of ['intro_joc', 'calma']) {
+    assert.equal(PISTES[clau].llista.length, 4, `${clau} ha d'incloure les 4 parts`);
+  }
+  const fonsCreats = [];
+  const audio = {
+    currentTime: 0,
+    decodeAudioData: async () => ({}),
+    createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} }, connect() {}, disconnect() {} }),
+    createBufferSource: () => {
+      const f = { buffer: null, loop: false, connect() {}, disconnect() {}, start() {}, stop() {}, onended: null };
+      fonsCreats.push(f);
+      return f;
+    },
+  };
+  const mod = Object.create(musica);
+  mod._esperantGest = false;
+  mod.pista = 'intro_joc';
+  mod._canvi = 1;
+  mod.ctx = { log() {} };
+  mod.motor = { audio, busMusica: {} };
+  mod._fitxersActius = new Set();
+  mod._buffers = new Map(PISTES.intro_joc.llista.map((f, i) => [urlAudioMusica(f), { id: i }]));
+  mod._buffersPendents = new Map();
+
+  mod._reproduirFitxer('intro_joc', mod._buffers.get(urlAudioMusica(PISTES.intro_joc.llista[0])), 1, 0);
+  assert.equal(fonsCreats.length, 1);
+  assert.equal(fonsCreats[0].loop, false);
+  fonsCreats[0].onended();
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(fonsCreats.length, 2, 'onended ha de passar automàticament a la segona part');
+  assert.equal(fonsCreats[1].buffer.id, 1);
+});

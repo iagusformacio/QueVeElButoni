@@ -118,9 +118,28 @@ let gos = setTimeout(() => {
   }
 }, GOS_MS);
 
+function actualitzarCarrega(pct, text) {
+  const caixa = document.getElementById('carregant');
+  if (!caixa) return;
+  const valor = Math.max(0, Math.min(100, Math.round(pct)));
+  const barra = document.getElementById('carregant-barra-fill');
+  const etiqueta = document.getElementById('carregant-pct');
+  const sub = document.getElementById('carregant-text');
+  if (barra) barra.style.width = `${valor}%`;
+  if (etiqueta) etiqueta.textContent = `${valor}%`;
+  if (sub && text) sub.textContent = text;
+}
+
+const cedirPintat = () => (typeof requestAnimationFrame === 'function'
+  ? new Promise((r) => requestAnimationFrame(r))
+  : Promise.resolve());
+
 async function arrencar() {
+  actualitzarCarrega(12, 'Carregant dades i mapa…');
+  await cedirPintat();
   const dades = await carregarDades('./dades/', fitxerDeNivell(params.get('nivell')));
   let campanya = null;
+  actualitzarCarrega(28, 'Llegint la campanya de La Terreta…');
   try {
     const resposta = await fetch('./dades/nivells/index.json', { cache: 'no-cache' });
     if (resposta.ok) {
@@ -150,7 +169,19 @@ async function arrencar() {
       console.warn(`[main] ${m.id} està fet per al contracte ${m.contracte}, i el nucli és el ${VERSIO_CONTRACTE}`);
     }
   }
+  const fites = [
+    ['motor', 42, "Muntant l'escena 3D i les torxes…"],
+    ['art', 62, 'Pintant els monstres i el cau…'],
+    ['contingut', 78, 'Preparant la música i la interfície…'],
+    ['jugabilitat', 92, 'Despertant el cau…'],
+  ];
+  let idxFita = 0;
   for (const m of moduls) {
+    while (idxFita < fites.length && String(m.id ?? '').startsWith(fites[idxFita][0])) {
+      actualitzarCarrega(fites[idxFita][1], fites[idxFita][2]);
+      await cedirPintat();
+      idxFita++;
+    }
     if (typeof m.init === 'function') await m.init(ctx);
   }
   if (campanya && campanya.disponible(ctx.dades?.nivell?.id)) {
@@ -164,7 +195,12 @@ async function arrencar() {
 
   clearTimeout(gos);
   gos = null;
-  document.getElementById('carregant')?.remove();
+  actualitzarCarrega(100, 'A punt! Bona nit de Tots Sants…');
+  const caixa = document.getElementById('carregant');
+  if (caixa) {
+    caixa.classList.add('eixint');
+    setTimeout(() => caixa.remove(), 220);
+  }
   if (config.debug) {
     window.joc = ctx;
     console.log('[main] mòduls:', moduls.map((m) => m.id).join(', '), '· serveis:', ctx.serveis.noms().join(', '));

@@ -502,6 +502,23 @@ const modul = {
       const anarAHistoria = () => {
         if (jaNavegat) return;
         jaNavegat = true;
+        if (this.doc?.body && !this.doc.getElementById('carregant')) {
+          const tel = this.doc.createElement('div');
+          tel.id = 'carregant';
+          const caixa = this.doc.createElement('div');
+          caixa.className = 'carregant-caixa';
+          const anell = this.doc.createElement('div');
+          anell.className = 'carregant-escut';
+          const rot = this.doc.createElement('div');
+          rot.className = 'carregant-anell';
+          anell.appendChild(rot);
+          const titol = this.doc.createElement('p');
+          titol.className = 'carregant-sub';
+          titol.textContent = `Obrint ${pobleSeguent.nom || 'el poble'}…`;
+          caixa.append(anell, titol);
+          tel.appendChild(caixa);
+          this.doc.body.appendChild(tel);
+        }
         window.location.assign(rutaAmbNivell(pobleSeguent.id));
       };
       // V-13 · la primera vegada, la introducció (vinyetes + «Que ve el Butoni!»).

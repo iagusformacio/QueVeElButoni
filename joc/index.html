@@ -39,7 +39,18 @@
   <div id="escena"></div>
   <!-- El CONTINGUT hi posa la interfície (HUD, panells, menús). pointer-events: none excepte als panells -->
   <div id="ui"></div>
-  <div id="carregant">Carregant el cau…</div>
+  <div id="carregant" role="status" aria-live="polite">
+    <div class="carregant-caixa">
+      <div class="carregant-escut">
+        <div class="carregant-anell" aria-hidden="true"></div>
+        <img src="./recursos/icones/pwa_icona_192.png" alt="" class="carregant-icona" width="84" height="84">
+      </div>
+      <h1 class="carregant-titol">Que ve el Butoni!</h1>
+      <p class="carregant-sub" id="carregant-text">Carregant el cau…</p>
+      <div class="carregant-barra" aria-hidden="true"><div class="carregant-barra-fill" id="carregant-barra-fill"></div></div>
+      <span class="carregant-pct" id="carregant-pct">5%</span>
+    </div>
+  </div>
   <script>
     window.__butoniInstallPrompt = null;
     addEventListener('beforeinstallprompt', (ev) => {

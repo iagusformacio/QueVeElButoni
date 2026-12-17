@@ -60,24 +60,37 @@ function llargaria(notes, i) {
   return n;
 }
 
+/** Seqüència completa de la cançó original (els 4 moviments seguits). */
+const CANCO_SENCERA = Object.freeze([
+  'butoni_01_intro_joc.mp3',
+  'butoni_02_entre_nivells.mp3',
+  'butoni_03_tornada_festa.mp3',
+  'butoni_04_menu.mp3',
+]);
+
 const PISTES = Object.freeze({
   // «Al Micalet, de nit». Si el MP3 no es pot llegir, conserva la melodia antiga.
   menu: {
     fitxer: 'butoni_04_menu.mp3', bucle: true, reserva: 'menu',
+    llista: ['butoni_04_menu.mp3', 'butoni_01_intro_joc.mp3', 'butoni_02_entre_nivells.mp3', 'butoni_03_tornada_festa.mp3'],
     tempo: 82, ins: 'dolcaina', campanes: [0, 8],
     mel: [74, null, 72, 70, 69, null, 67, null, 66, null, 67, 69, 70, null, 69, null],
     baix: [38, null, null, null, 36, null, null, null, 34, null, null, null, 38, null, null, null],
     perc: [2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
   },
-  // La introducció V-13, una sola volta.
-  intro_joc: { fitxer: 'butoni_01_intro_joc.mp3', bucle: false, reserva: 'calma' },
+  // La introducció V-13: reprodueix tota la cançó seguida durant la seqüència.
+  intro_joc: {
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: false, reserva: 'calma',
+    llista: CANCO_SENCERA,
+  },
   // Retorn al mapa entre nivells, una sola volta.
   mapa: { fitxer: 'butoni_02_entre_nivells.mp3', bucle: false, reserva: 'calma' },
   // Festa de victòria fora del Micalet, una sola volta.
   festa: { fitxer: 'butoni_03_tornada_festa.mp3', bucle: false, reserva: 'crema' },
-  // «Llum de cresol» — MP3 atmosfèric de Suno en bucle (reserva sintetitzada offline).
+  // «Llum de cresol» — la cançó sencera en bucle suau durant la partida.
   calma: {
-    fitxer: 'butoni_02_entre_nivells.mp3', bucle: true, volum: 0.62, reserva: 'calma',
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.72, reserva: 'calma',
+    llista: CANCO_SENCERA,
     ...partitura(76, 'corda', [
       ['rem9', '69 0 . 65 64 0 62 .', '00000000', '1---..5.'],
       ['sib7M','65 0 0 . 69 0 70 .', '00000001', '1---....'],
@@ -89,9 +102,10 @@ const PISTES = Object.freeze({
       ['rem',  '62 0 0 0 . . . .', '00000000', '1----...'],
     ]),
   },
-  // «Qui toca a la porta?» — MP3 rítmic de Suno en bucle per a les onades.
+  // «Qui toca a la porta?» — cançó sencera en bucle començant per tornada i ritme.
   combat: {
-    fitxer: 'butoni_04_menu.mp3', bucle: true, volum: 0.88, reserva: 'combat',
+    fitxer: 'butoni_03_tornada_festa.mp3', bucle: true, volum: 0.92, reserva: 'combat',
+    llista: ['butoni_03_tornada_festa.mp3', 'butoni_04_menu.mp3', 'butoni_01_intro_joc.mp3', 'butoni_02_entre_nivells.mp3'],
     ...partitura(124, 'acordio', [
       ['rem',  '62 . 65 69 . 67 65 .', '30102010', '1-.5-.8.'],
       ['do',   '64 67 . 72 0 . 67 64', '30012021', '1.5.8..5'],
@@ -103,9 +117,10 @@ const PISTES = Object.freeze({
       ['rem',  '62 . 69 65 62 0 . .', '30002011', '1.5.1-..'],
     ]),
   },
-  // «Sota l'arc» — MP3 èpic de Suno en bucle per a l'Entrada Mora.
+  // «Sota l'arc» — cançó sencera per a l'Entrada Mora.
   entrada_mora: {
-    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.92, reserva: 'entrada_mora',
+    fitxer: 'butoni_01_intro_joc.mp3', bucle: true, volum: 0.95, reserva: 'entrada_mora',
+    llista: ['butoni_01_intro_joc.mp3', 'butoni_03_tornada_festa.mp3', 'butoni_04_menu.mp3', 'butoni_02_entre_nivells.mp3'],
     ...partitura(92, 'metall', [
       ['re',   '62 0 0 63 66 0 67 .', '40013020', '1--.5-..'],
       ['mib',  '70 0 67 0 63 0 . .', '40023011', '1--.5-.5'],
@@ -117,9 +132,10 @@ const PISTES = Object.freeze({
       ['re',   '62 0 0 0 0 . . .', '40002011', '1----...'],
     ]),
   },
-  // «Espurnes al Micalet» — MP3 de festa de Suno per al clímax de la Cremà.
+  // «Espurnes al Micalet» — cançó sencera per al clímax de la Cremà.
   crema: {
     fitxer: 'butoni_03_tornada_festa.mp3', bucle: true, volum: 1.0, reserva: 'crema',
+    llista: ['butoni_03_tornada_festa.mp3', 'butoni_04_menu.mp3', 'butoni_01_intro_joc.mp3', 'butoni_02_entre_nivells.mp3'],
     ...partitura(132, 'dolcaina', [
       ['re',   '62 66 69 74 0 . 73 69', '40130120', '1-.5-.8.'],
       ['sol',  '71 0 67 74 . 71 69 67', '40030121', '1-.5-.8.'],
@@ -301,10 +317,9 @@ const modul = {
     this.seguent = this.motor.ara() + 0.06;
   },
 
-  /** Carrega i descodifica un MP3 una sola volta per URL. */
-  _carregarBuffer(nom) {
-    const fitxer = PISTES[nom]?.fitxer;
-    if (!fitxer) return Promise.reject(new Error(`la pista ${nom} no és un fitxer`));
+  /** Carrega i descodifica un fitxer MP3 una sola volta per URL. */
+  _carregarBufferFitxer(fitxer) {
+    if (!fitxer) return Promise.reject(new Error('fitxer de música absent'));
     const url = urlAudioMusica(fitxer);
     if (this._buffers.has(url)) return Promise.resolve(this._buffers.get(url));
     if (this._buffersPendents.has(url)) return this._buffersPendents.get(url);
@@ -331,6 +346,13 @@ const modul = {
     return pendent;
   },
 
+  /** Carrega i descodifica un MP3 una sola volta per URL. */
+  _carregarBuffer(nom) {
+    const fitxer = PISTES[nom]?.fitxer;
+    if (!fitxer) return Promise.reject(new Error(`la pista ${nom} no és un fitxer`));
+    return this._carregarBufferFitxer(fitxer);
+  },
+
   /** Programa la descàrrega una sola volta per canvi de pista. */
   _prepararFitxer(nom, token) {
     if (this._fitxerIntentatToken === token) return;
@@ -350,9 +372,11 @@ const modul = {
       activarReserva();
       return;
     }
-    this._carregarBuffer(nom).then((buffer) => {
+    const pista = PISTES[nom];
+    const primerFitxer = pista?.llista?.[0] ?? pista?.fitxer;
+    this._carregarBufferFitxer(primerFitxer).then((buffer) => {
       if (token !== this._canvi || nom !== this.pista) return;
-      this._reproduirFitxer(nom, buffer, token);
+      this._reproduirFitxer(nom, buffer, token, 0, FOS);
     }).catch((err) => {
       if (token !== this._canvi || nom !== this.pista) return;
       this.ctx?.log?.('contingut.so.musica', `fitxer ${nom}`, err?.message ?? err);
@@ -361,10 +385,16 @@ const modul = {
   },
 
   /** Reprodueix un fitxer amb AudioBufferSourceNode → guany → bus `musica`. */
-  _reproduirFitxer(nom, buffer, token) {
+  _reproduirFitxer(nom, buffer, token, indexLlista = 0, fosEntrada = FOS) {
     const a = this.motor?.audio;
     if (!a || !this.motor?.busMusica || token !== this._canvi) return;
     const pista = PISTES[nom];
+    const llista = Array.isArray(pista.llista) && pista.llista.length ? pista.llista : [pista.fitxer];
+    const teLlista = llista.length > 1;
+    const seguentIdx = teLlista
+      ? (indexLlista + 1 < llista.length ? indexLlista + 1 : (pista.bucle === true ? 0 : -1))
+      : -1;
+
     this._seqPista = null;
     this._fundir(null);
     this._fondreFitxers();
@@ -372,22 +402,35 @@ const modul = {
     const font = a.createBufferSource();
     const guany = a.createGain();
     font.buffer = buffer;
-    font.loop = pista.bucle === true;
+    font.loop = !teLlista && pista.bucle === true;
     guany.gain.setValueAtTime(0.0001, a.currentTime);
     font.connect(guany);
     guany.connect(this.motor.busMusica);
     const inici = a.currentTime + 0.04;
     const guanyDesti = GUANY_PISTA * (Number.isFinite(pista.volum) ? pista.volum : 1);
-    guany.gain.linearRampToValueAtTime(guanyDesti, inici + FOS);
+    guany.gain.linearRampToValueAtTime(guanyDesti, inici + Math.max(0.05, fosEntrada));
     const veu = { font, guany, nom, token, acabada: false };
     this._fitxersActius.add(veu);
     this.capaFitxer = veu;
+
+    if (seguentIdx >= 0 && llista[seguentIdx]) {
+      void this._carregarBufferFitxer(llista[seguentIdx]).catch(() => {});
+    }
+
     font.onended = () => {
       veu.acabada = true;
       this._fitxersActius.delete(veu);
       try { font.disconnect(); } catch { /* ja desconnectada */ }
       try { guany.disconnect(); } catch { /* ja desconnectat */ }
       if (this.capaFitxer === veu) this.capaFitxer = null;
+      if (!veu.fosa && seguentIdx >= 0 && token === this._canvi && nom === this.pista) {
+        const segFitxer = llista[seguentIdx];
+        this._carregarBufferFitxer(segFitxer).then((segBuf) => {
+          if (!veu.fosa && token === this._canvi && nom === this.pista) {
+            this._reproduirFitxer(nom, segBuf, token, seguentIdx, 0.12);
+          }
+        }).catch(() => {});
+      }
     };
     try { font.start(inici); }
     catch (e) {
