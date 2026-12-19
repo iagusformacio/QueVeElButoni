@@ -110,6 +110,11 @@ export function crearCamera(ctx, escenaCtl) {
     return { min: distPerCaselles(CASELLES_MIN), max: distPerCaselles(CASELLES_MAX) };
   }
 
+  // En girar el telèfon cal deixar altura per a la fletxa i les ordres.
+  // El factor és reversible i conserva el zoom que ha triat la persona.
+  const enquadrament = (aspecte) => ctx.config?.tactil
+    ? limita(Math.sqrt(aspecte), .86, 1.65) : 1;
+
   /** Cap on mirem (el que demana el jugador). */
   const desti = {
     x: limita(conf.x ?? AMPLADA / 2, 0, AMPLADA),
@@ -118,7 +123,7 @@ export function crearCamera(ctx, escenaCtl) {
     // El `zoom` antic (20) deixava la càmera massa lluny i no es veien les criatures.
     dist: Number.isFinite(conf.caselles)
       ? distPerCaselles(limita(conf.caselles, CASELLES_MIN, CASELLES_MAX))
-      : distPerCaselles(CASELLES_INICIAL),
+      : distPerCaselles(CASELLES_INICIAL * enquadrament(camera.aspect)),
     gir: conf.gir ?? 0,
   };
   /** Cap on mira de veritat (interpolat). */
@@ -335,14 +340,16 @@ export function crearCamera(ctx, escenaCtl) {
   /** @param {number} aspect */
   function actualitzaAspecte(aspect) {
     if (!Number.isFinite(aspect) || aspect <= 0) return;
-    const caselles = casellesPerDist(desti.dist);
+    const factor = enquadrament(aspect) / enquadrament(camera.aspect);
+    const caselles = casellesPerDist(desti.dist) * factor;
+    const visibles = casellesPerDist(act.dist) * factor;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     // Amb un altre aspecte, la mateixa distància voria més o menys caselles:
     // es conserva l'amplada en caselles (que és el que es veu) i es toquen els límits.
     const { min, max } = limits();
     desti.dist = limita(distPerCaselles(caselles), min, max);
-    act.dist = limita(act.dist, min, max);
+    act.dist = limita(ctx.config?.tactil ? distPerCaselles(visibles) : act.dist, min, max);
   }
 
   /* ───────────────────────── bucle ───────────────────────── */

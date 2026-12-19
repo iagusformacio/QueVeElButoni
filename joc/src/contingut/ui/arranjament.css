@@ -353,3 +353,170 @@ body, #ui, #ui *, .fets-recerca-hud, .fets-recerca-hud * {
 #ui .fets-iaia.es-monstre .fets-iaia-retrats {
   border-color: #52d1a0;
 }
+
+/* Mòbil. Una barra fixa per a les ordres i una sola safata superposada al cau. */
+#fets-tactil .fets-drecera, #ui.fets-menu-obert #fets-tactil { display: none; }
+body:has(#ui[data-mobil]) {
+  --vora: max(6px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --cap: calc(50px + env(safe-area-inset-top));
+  --peu: calc(64px + env(safe-area-inset-bottom));
+  --lliure: calc(100dvh - var(--cap) - var(--peu) - 10px);
+}
+#ui[data-mobil] #fets-tactil {
+  inset: auto var(--vora) max(5px, env(safe-area-inset-bottom)) !important;
+  width: auto; transform: none; gap: 5px;
+}
+#ui[data-mobil] #fets-tactil .fets-drecera {
+  display: flex; padding: 3px; gap: 2px; width: min(100%, 630px);
+  border: 1px solid #90659d; border-radius: 15px; background: #1b112af7;
+  box-shadow: 0 3px 14px #10071fcc; pointer-events: auto;
+}
+#ui[data-mobil] #fets-tactil .fets-drecera button {
+  flex: 1 1 0; padding: 2px; height: 48px; color: #ffecd2;
+  background: linear-gradient(#412751,#291a39); border: 1px solid #76517f;
+  box-shadow: none; font: 600 11px/1.1 system-ui;
+}
+#ui[data-mobil] #fets-tactil .fets-drecera button:nth-child(2) { flex-grow: 1.35; }
+#ui[data-mobil] #fets-tactil .fets-drecera button span {max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ui[data-mobil=joc] #fets-tactil .fets-drecera button.actiu,
+#ui[data-mobil] #fets-tactil .fets-drecera button[aria-expanded=true],
+#ui[data-mobil=joc] #fets-tactil:has([data-accio=ma].actiu) [data-drecera=ma] {
+  background: linear-gradient(#ffca78,#ff953b); color: #301635; border-color: #ffdf97;
+}
+@media (max-width: 580px) {
+  #ui[data-mobil] #fets-tactil .fets-drecera button:nth-child(n+6) { display:none; }
+}
+#ui[data-mobil] #fets-tactil :is(.fets-tactil-retrat,.fets-tactil-tirador,.fets-tactil-fila),
+#ui[data-mobil] :where(#fets-panell,#fets-minimapa,.fets-onada-cares,#iagus-onada,.fets-tut-ajuda),
+#ui[data-mobil] ~ .fets-recerca-hud,
+#ui[data-mobil]:not([data-mobil=joc]) :where(.fets-iaia,.fets-alertes,.fets-info,.fets-tut-objectiu,#fets-objectiu),
+#ui[data-mobil].fets-menu-obert #fets-tactil { display:none !important; }
+
+/* Comptadors i pausa sempre a l'abast. Les opcions passen a Eines. */
+#ui[data-mobil]:not(.fets-menu-obert) #fets-hud {
+  display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between;
+  height:var(--cap); min-height:0; padding:env(safe-area-inset-top) var(--vora) 0;
+  box-sizing:border-box; gap:4px; font-size:12px; white-space:nowrap; overflow:visible;
+}
+#ui[data-mobil] #fets-hud > :not(#fets-hud-caramels,#fets-hud-por,#fets-hud-barra-por,#fets-hud-monstres,.interactiu),
+#ui[data-mobil] #fets-hud .fets-hud-item.interactiu > :not(#fets-hud-pausa,#fets-hud-rellotge) {display:none!important}
+#ui[data-mobil] #fets-hud .fets-hud-item { font-size:12px; gap:5px; padding:0; margin:0; flex:0 0 auto; }
+#ui[data-mobil] #fets-hud #fets-hud-barra-por { width:clamp(28px,12vw,96px); min-width:0; }
+#ui[data-mobil] #fets-hud #fets-hud-pausa { padding:0 5px; font-size:12px; }
+#ui[data-mobil] #fets-hud #fets-hud-rellotge { font-size:13px; margin:0; }
+@media (max-width:370px) {
+  #ui[data-mobil] #fets-hud #fets-hud-rellotge {display:none}
+}
+#ui[data-mobil=eines]:not(.fets-menu-obert) #fets-hud .fets-hud-item.interactiu {
+  position:fixed; top:var(--cap); left:50%; transform:translateX(-50%);
+  padding:4px; border-radius:0 0 10px 10px; background:#1b112a; z-index:5;
+}
+#ui[data-mobil=eines] #fets-hud .fets-hud-item.interactiu > :not(#fets-hud-rellotge) {display:inline-flex!important}
+#ui[data-mobil=eines] #fets-hud #fets-hud-rellotge {display:none}
+#ui[data-mobil=eines] #fets-hud .fets-boto-mini { padding:0 4px; align-items:center; justify-content:center }
+#ui[data-mobil=eines] #fets-tactil .fets-tactil-fila {
+  display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;width:min(100%,420px);
+  max-height:calc(var(--lliure) - 55px);overflow:auto;pointer-events:auto;
+}
+#ui[data-mobil=eines] #fets-tactil .fets-tactil-fila button {font-size:11px;padding:2px}
+@media(min-width:581px) {
+  #ui[data-mobil=eines] #fets-tactil .fets-tactil-fila { grid-template-columns:repeat(5,1fr);width:min(100%,540px); }
+}
+
+/* El panell s'obri amb totes les pestanyes i es recull en triar una eina. */
+#ui[data-mobil=sales]:not(.fets-menu-obert) #fets-panell {
+  display:flex!important; flex-direction:column; position:fixed; inset:auto var(--vora) var(--peu)!important;
+  transform:none!important; margin:auto; padding:6px; box-sizing:border-box; width:min(540px,100% - 2 * var(--vora))!important;
+  height:auto!important; max-height:min(45dvh + 58px,var(--lliure))!important; pointer-events:auto;
+}
+#ui[data-mobil] #fets-panell #fets-plegar {display:none}
+#ui[data-mobil] #fets-panell #fets-pestanyes {display:grid;grid-template-columns: .75fr 1.2fr 1.25fr 1fr;gap:2px;flex-shrink:0;padding:0 56px 0 0}
+#ui[data-mobil] #fets-panell .fets-pestanya {min-width:0;padding:0!important;letter-spacing:normal;font-size:clamp(10px,2.85vw,14px)}
+#ui[data-mobil] #fets-panell #fets-contingut {
+  display:flex!important; flex-flow:column nowrap; overflow:auto; min-height:0; max-height:32dvh;
+  touch-action:pan-y; overscroll-behavior:contain; pointer-events:auto; gap:4px;
+}
+#ui[data-mobil] #fets-contingut .fets-element {width:100%;flex-shrink:0;touch-action:pan-y}
+#ui[data-mobil] #fets-panell .fets-peu-panell {right:6px;top:6px;display:flex!important;flex-shrink:0;align-items:center;justify-content:space-between}
+#ui[data-mobil] #fets-panell #fets-vendre {position:static!important;padding:2px!important;width:54px}
+#ui[data-mobil] #fets-panell .fets-recerca {display:block;white-space:normal;font-size:12px;line-height:1.15}
+#ui[data-mobil=mapa]:not(.fets-menu-obert) #fets-minimapa {
+  display:block!important;position:fixed;inset:auto auto var(--peu) var(--vora)!important;transform:none;
+}
+#ui[data-mobil=mapa]:not(.fets-menu-obert) .fets-onada-cares:not([hidden]) {
+  display:flex!important;position:fixed;inset:auto var(--vora) var(--peu) auto!important;box-sizing:border-box;
+  max-width:calc(100vw - 154px); max-height:var(--lliure); overflow:auto;
+}
+
+/* Una indicació curta sobre el tauler. Guia mostra la fitxa sencera. */
+#ui[data-mobil] #fets-objectiu, #ui[data-mobil] #fets-tut-objectiu.visible {
+  position:fixed; inset:calc(var(--cap) + 4px) 0 auto!important; transform:none!important;
+  margin:auto!important; width:fit-content!important; max-width:min(94vw,520px)!important;
+  padding:6px 10px!important; font: 500 12px/1.3 system-ui; visibility:visible!important;
+  box-sizing:border-box; text-align:center; pointer-events:none; border-radius:12px;
+}
+#ui[data-mobil=joc]:has(.fets-tut-objectiu.visible) #fets-objectiu,
+#ui[data-mobil=joc] .fets-tut-objectiu :is(.fets-tut-titol,.fets-tut-barra,.fets-tut-botons) { display:none!important }
+#ui[data-mobil=guia]:not(.fets-menu-obert) #fets-tut-objectiu.visible {
+  display:block!important;pointer-events:auto;max-height:calc(var(--lliure) - 48px);overflow:auto;
+}
+#ui[data-mobil=guia]:not(.fets-menu-obert) .fets-tut-ajuda {
+  display:block!important;inset:auto var(--vora) var(--peu) auto!important;
+}
+#ui[data-mobil=guia]:not(.fets-menu-obert):not(:has(.fets-tut-objectiu.visible)) #fets-objectiu {display:flex!important}
+#ui[data-mobil=guia]:not(.fets-menu-obert) ~ .fets-recerca-hud {
+  display:flex!important;position:fixed;inset:auto auto var(--peu) var(--vora)!important;
+  transform:none!important;max-width:calc(100vw - 130px)!important;
+}
+#ui[data-mobil] .fets-iaia {
+  inset:auto auto var(--peu) var(--vora)!important; width:min(340px,100vw - 16px)!important;
+  pointer-events:none;
+}
+#ui[data-mobil] .fets-iaia :is(.fets-iaia-nom,.fets-iaia-retrats) {display:none!important}
+#ui[data-mobil] .fets-iaia #fets-iaia-bafarada {
+  position:static!important;max-height:clamp(68px,16dvh,100px)!important;overflow:auto;
+  padding:7px 10px;font-size:13px;line-height:1.28;margin:0;
+}
+#ui[data-mobil] .fets-iaia #fets-iaia-bafarada::after {display:none}
+#ui[data-mobil] #fets-alertes {inset:auto var(--vora) var(--peu) auto!important;max-height:70px;overflow:hidden}
+#ui[data-mobil]:has(.fets-iaia-bafarada.visible) #fets-alertes,
+#ui[data-mobil]:has(.fets-info.visible) :is(.fets-iaia,#fets-alertes) {display:none!important}
+#ui[data-mobil] .fets-info {inset:auto var(--vora) var(--peu) auto!important;max-height:calc(var(--lliure) - 50px)!important;overflow:auto}
+
+#ui[data-mobil] #fets-panell .fets-element .fets-tooltip {display:none}
+#ui[data-mobil] #fets-panell #fets-pestanyes {box-sizing:border-box;width:100%}
+#ui[data-mobil] #fets-hud .fets-hud-item.interactiu {flex-wrap:nowrap}
+#ui[data-mobil=joc]:not(.fets-menu-obert) .fets-info.visible {display:block!important}
+#ui[data-mobil] .fets-iaia:not(:has(.fets-iaia-bafarada.visible)) {display:none!important}
+#ui[data-mobil] #fets-tactil .fets-tactil-fila [data-accio=pausa] {display:none}
+#ui[data-mobil=guia] ~ .fets-recerca-hud .fets-recerca {max-width:100%;box-sizing:border-box}
+#ui[data-mobil=guia] ~ .fets-recerca-hud .fets-consell {max-height:calc(var(--lliure) - 48px);overflow:auto}
+#ui[data-mobil=guia]:has(.fets-tut-objectiu.visible) .fets-tut-ajuda {display:none!important}
+#ui[data-mobil=guia]:has(.fets-tut-objectiu.visible) ~ .fets-recerca-hud {max-width:calc(100vw - 2 * var(--vora))!important}
+@media (max-height:450px) {
+  #ui[data-mobil] .fets-iaia {width:min(85vw,540px)!important;max-width:none!important}
+}
+
+/* El menú també ha de cabre quan el navegador deixa poca altura. */
+#ui[data-mobil] .fets-menu-plena {overflow-y:auto;touch-action:pan-y;gap:12px}
+#ui[data-mobil] .fets-menu-accions > p {display:none}
+#ui[data-mobil] .fets-menu-accions:not(:has(#fets-menu-micalet)) .fets-menu-botons button:nth-child(3) {grid-column:1/-1}
+#ui[data-mobil] #fets-tactil:has(.fets-tactil-ajuda.visible) .fets-tactil-fila {max-height:calc(var(--lliure) - 25dvh - 60px)}
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:440px;margin:auto;
+}
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons button {
+  min-height:44px;margin:0;padding:5px;font:600 14px/1.15 system-ui;white-space:normal;
+}
+#ui[data-mobil] #fets-menu-tema {grid-column:1/-1}
+@media (orientation:landscape) {
+  #ui[data-mobil] .fets-menu-plena {
+    display:grid;grid-template-columns:38% 1fr;align-items:safe center;
+    padding:max(8px,env(safe-area-inset-top)) calc(var(--vora) + 8px) max(8px,env(safe-area-inset-bottom));
+  }
+  #ui[data-mobil] .fets-menu-logo {width:100%;max-height:44dvh;object-fit:contain}
+}
+#ui[data-mobil] #fets-tactil .fets-tactil-ajuda:not(.visible) {display:none}
+#ui[data-mobil] #fets-tactil .fets-tactil-ajuda.visible {max-height:25dvh;overflow:auto;pointer-events:auto}
+#ui[data-mobil]:not([data-mobil=joc]) #fets-tut-pista {display:none}
+#ui[data-mobil] #fets-tactil .fets-drecera button[aria-expanded=true] svg {transform:scale(.88)}

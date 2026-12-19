@@ -509,7 +509,10 @@ const modul = {
           const caixa = this.doc.createElement('div');
           caixa.className = 'carregant-caixa';
           const anell = this.doc.createElement('div');
-          anell.className = 'carregant-anell';
+          anell.className = 'carregant-escut';
+          const rot = this.doc.createElement('div');
+          rot.className = 'carregant-anell';
+          rot.setAttribute('aria-hidden', 'true');
           anell.appendChild(rot);
           const ic = this.doc.createElement('img');
           ic.src = './recursos/icones/pwa_icona_192.png';

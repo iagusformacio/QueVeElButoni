@@ -287,7 +287,7 @@ const modul = {
     }
     // Altres panells poden aparéixer, desaparéixer o canviar de mida sense
     // modificar el text de l'objectiu (també en girar el dispositiu).
-    this._colLocar();
+    if (!this.node.parentElement?.dataset?.mobil) this._colLocar();
   },
 
   /** Encén o apaga la barra (proves i mode foto). */

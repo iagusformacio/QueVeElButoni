@@ -403,7 +403,8 @@ const modul = {
     this._acumulat = (this._acumulat ?? 0) + dt;
     if (this._acumulat < 0.4) return;
     this._acumulat = 0;
-    this.pintar();
+    const mobil = this.arrel?.parentElement?.dataset?.mobil;
+    if (!mobil || mobil === 'sales') this.pintar();
   },
 };
 

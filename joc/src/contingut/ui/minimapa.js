@@ -547,6 +547,8 @@ const modul = {
       this.pings = this.pings.filter((ping) => ping.edat < ping.durada);
     }
     if (!this.pintor) return;
+    const mobil = this.arrel?.parentElement?.dataset?.mobil;
+    if (mobil && mobil !== 'mapa') return;
     const actiu = this.pings.length > 0 || this._alertaPerolaFins > this._temps;
     this.acumulat = (this.acumulat ?? 0) + dt;
     if (this.acumulat < (actiu ? PERIODE_ACTIU : PERIODE_ENTITATS)) return;

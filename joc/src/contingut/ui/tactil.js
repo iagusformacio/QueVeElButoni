@@ -222,6 +222,7 @@ const modul = {
     this._avisTancat = false;
 
     this._muntar();
+    this._muntarMobil();
     this._escoltar(ctx);
     this._qualitatPerDefecte();
     this.actiu = true;
@@ -375,6 +376,80 @@ const modul = {
     this._ajustarAlcada();
     this._publicarAlcada();
     this._actualitzarOrientacio();
+  },
+
+  /** En mòbil només obrim una safata. Les accions reutilitzen els controls originals. */
+  _muntarMobil() {
+    const { arrel } = this.el;
+    const ui = this.doc.getElementById('ui');
+    const barra = this.doc.createElement('div');
+    barra.className = 'fets-drecera';
+    const accions = [
+      ['ma', 'Mà', ICONES.ma],
+      ['sales', 'Construïx', '<path d="M3 21h18V9L12 3 3 9zM9 21v-8h6v8"/>'],
+      ['mapa', 'Mapa', '<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>'],
+      ['guia', 'Guia', ICONES.bestiari],
+      ['eines', 'Eines', '<circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/>'],
+      ['allunya', 'Allunya', ICONES.menys],
+      ['apropa', 'Apropa', ICONES.mes],
+      ['centre', 'Perola', '<path d="M3 9h18c0 14-18 14-18 0zM8 5V3m4 2V2m4 3V3"/>'],
+    ];
+    for (const [id, nom, icona] of accions) {
+      const boto = this.doc.createElement('button');
+      boto.type = 'button';
+      boto.dataset.drecera = id;
+      boto.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icona + '</svg><span>' + nom + '</span>';
+      boto.addEventListener('click', () => {
+        if (id === 'centre') this.doc.getElementById('fets-hud-perola')?.click();
+        else if (this._botonsEl.has(id)) this._botonsEl.get(id).click();
+        else return this._safata(ui.dataset.mobil === id ? 'joc' : id);
+        this._safata('joc');
+      });
+      barra.appendChild(boto);
+    }
+    arrel.appendChild(barra);
+    this.el.barra = barra;
+    this.el.ui = ui;
+    this.el.construir = barra.querySelector('[data-drecera=sales]');
+    const enTocar = (ev) => {
+      if (!ui.dataset.mobil) return;
+      const eina = ev.target.closest?.('.fets-element:not(.bloquejat), #fets-vendre');
+      if (eina && eina.dataset.categoria !== 'monstre') {
+        const nom = eina.querySelector('.fets-tipus-nom')?.textContent ?? eina.textContent;
+        this.el.construir.lastChild.textContent = nom;
+        this.el.construir.classList.add('actiu');
+      }
+      if (eina || ev.target.closest?.('.fets-minimapa, .fets-tut-botons button')) {
+        this._safata('joc');
+      }
+    };
+    ui.addEventListener('click', enTocar);
+    this._desubscriure.push(() => ui.removeEventListener('click', enTocar));
+    this._adaptarMobil();
+  },
+
+  _adaptarMobil() {
+    const ui = this.el?.ui;
+    if (!ui) return;
+    const mobil = window.innerWidth <= 960 || window.innerHeight <= 540;
+    if (mobil && !ui.dataset.mobil) this._safata('joc');
+    if (!mobil) delete ui.dataset.mobil;
+  },
+
+  _safata(nom) {
+    const { ui, barra } = this.el;
+    ui.dataset.mobil = nom;
+    if (nom === 'sales') {
+      const servei = this.ctx.serveis.obtenir('ui');
+      servei?.pestanya?.(servei.pestanyaActual?.() ?? 0);
+    }
+    this._amagarAjuda();
+    for (const boto of barra.children) {
+      const id = boto.dataset.drecera;
+      if (['sales', 'guia', 'mapa', 'eines'].includes(id)) {
+        boto.setAttribute('aria-expanded', String(id === nom));
+      }
+    }
   },
 
   /** Enllaça un botó: toc curt executa, pulsació llarga explica. @private */
@@ -576,9 +651,25 @@ const modul = {
   /** @private */
   _escoltar(ctx) {
     const on = (ev, fn) => this._desubscriure.push(ctx.bus.on(ev, fn));
-    on(EV.MODE_CANVI, () => this._refrescarMarques());
+    on(EV.MODE_CANVI, () => {
+      this._refrescarMarques();
+      if (this.el?.construir && ctx.estat.jugador.mode === MODE.MA) {
+        this.el.construir.lastChild.textContent = 'Construïx';
+        this.el.construir.classList.remove('actiu');
+      }
+    });
+    on(EV.JOC_INICI, () => {
+      if (this.el?.ui?.dataset.mobil) this._safata('joc');
+      this._revisarPista = 2;
+    });
 
-    this._enRedimensionar = () => { this._ajustarAlcada(); this._publicarAlcada(); this._actualitzarOrientacio(); };
+    this._enRedimensionar = () => {
+      // La càmera aplica l'aspecte nou en el següent dibuix del motor.
+      this._revisarPista = 2;
+      this._adaptarMobil();
+      if (!this.el?.ui?.dataset.mobil) this._ajustarAlcada();
+      this._actualitzarOrientacio();
+    };
     window.addEventListener('resize', this._enRedimensionar);
     window.addEventListener('orientationchange', this._enRedimensionar);
     this._refrescarMarques();
@@ -591,7 +682,27 @@ const modul = {
     if (!this.actiu) return;
     const motor = this.ctx.serveis.obtenir('motor');
     const amagar = !!motor?.cinematicaActual?.() || !!motor?.possessioActiva?.();
-    this.el?.arrel?.style.setProperty('visibility', amagar ? 'hidden' : '');
+    if (this._amagada !== amagar) {
+      this._amagada = amagar;
+      this.el?.arrel?.style.setProperty('visibility', amagar ? 'hidden' : '');
+      if (amagar && this.el?.ui?.dataset.mobil) this._safata('joc');
+    }
+    if (this.el?.ui?.dataset.mobil) {
+      // Una casella visible en vertical pot quedar davall de la pausa en girar.
+      // Només la recentrem en entrar o girar, mai durant un gest de càmera.
+      if (this._revisarPista && !amagar && !this.el.ui.classList.contains('fets-menu-obert')) {
+        if (--this._revisarPista > 0) return;
+        const pas = this.ctx.serveis.obtenir('joc.tutorial')?.estat?.();
+        if (pas?.id === 'cavar' && pas.cel) {
+          const x = pas.cel.x + .5, z = pas.cel.z + .5;
+          const punt = motor?.monAPantalla?.(x, 1.4, z);
+          if (punt && (!punt.visible || punt.y < 115 || punt.y > window.innerHeight - 130)) {
+            motor.anarA(x, z, true);
+          }
+        }
+      }
+      return;
+    }
     // El panell de construcció creix i minva: cada mig segon es torna a mirar.
     this._tAjust = (this._tAjust ?? 0) + dt;
     if (this._tAjust >= 0.5) { this._tAjust = 0; this._ajustarAlcada(); this._publicarAlcada(); }
@@ -606,6 +717,7 @@ const modul = {
       window.removeEventListener('resize', this._enRedimensionar);
       window.removeEventListener('orientationchange', this._enRedimensionar);
     }
+    if (this.el?.ui) delete this.el.ui.dataset.mobil;
     this.el?.arrel?.remove();
     this.doc?.getElementById?.(ID_ESTILS)?.remove();
     document.documentElement.style.setProperty('--tactil-alt', '0px');
