@@ -237,7 +237,7 @@ async function arrencar() {
     ['motor', 42, "Muntant l'escena 3D i les torxes…"],
     ['art', 62, 'Pintant els monstres i el cau…'],
     ['contingut', 78, 'Preparant la música i la interfície…'],
-    ['jugabilitat', 92, 'Despertant el cau…'],
+    ['jugabilitat', 88, 'Despertant el cau…'],
   ];
   let idxFita = 0;
   for (const m of moduls) {
@@ -253,6 +253,18 @@ async function arrencar() {
     catch (err) { ctx.log?.('main.campanya', 'no s’ha pogut connectar', err?.message); }
   }
 
+  // Preparem les caselles per tandes mentre es descarreguen els recursos.
+  // El rellotge de la partida encara no corre.
+  if (!config.prova && params.has('jugar')) {
+    const motor = ctx.serveis.obtenir('motor');
+    const total = motor?.estadistiques?.().pendents ?? 0;
+    let pendents = total;
+    while (pendents > 0) {
+      pendents = motor.prepararTros();
+      actualitzarCarrega(88 + Math.floor(4 * (1 - pendents / total)), 'Preparant el terreny del cau…');
+      if (pendents) await cedirPintat();
+    }
+  }
   const bucle = new Bucle(ctx, moduls);
   ctx.bucle = bucle;
   bucle.iniciar();

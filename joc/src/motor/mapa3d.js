@@ -497,6 +497,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     if (vella) return vella;
     const geometria = (familia === 'sols' || familia === 'sostres') ? geoPla : geoCaixa;
     const pila = new PilaInstancies({
+      retall: true,
       geometria,
       material: material(clau),
       capacitat: familia === 'sostres' ? 96 : 128,
@@ -523,6 +524,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     mat.name = 'mat_marca';
     materials.set('marca', mat);
     return new PilaInstancies({
+      retall: true,
       geometria: geoPic,
       material: mat,
       capacitat: 64,
@@ -599,6 +601,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     let pila = paisatge.get(tipus);
     if (!pila) {
       pila = new PilaInstancies({
+        retall: true,
         geometria: esculpirVora(tipus, indret, lleuger), material: matPaisatge,
         capacitat: 64, pare: grupTerreny, nom: 'paisatge_' + tipus,
       });
@@ -812,6 +815,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     }
     if (!pilaRuines) {
       pilaRuines = new PilaInstancies({
+        retall: true,
         geometria: geoCilindre,
         material: material('roca'),
         capacitat: 24,
@@ -1098,6 +1102,7 @@ export function crearMapa3d(ctx, escenaCtl) {
     alcada: ALCADA,
     actualitzar,
     refrescarCasella,
+    prepararTros: () => { processarCua(); return cua.length; },
     refrescarTot,
     refrescarSala,
     estadistiques,

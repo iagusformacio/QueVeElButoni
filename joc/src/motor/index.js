@@ -200,6 +200,7 @@ const motor = {
 
     /* ── el servei que demana el contracte ── */
     ctx.serveis.registrar('motor', {
+      prepararTros: () => this.mapa3d.prepararTros(),
       escena: this.escenaCtl.escena,
       camera: this.cameraCtl.camera,
       renderer: this.escenaCtl.renderer,
@@ -353,7 +354,13 @@ const motor = {
    * @private
    */
   _qualitatAutomatica(dt, ctx) {
-    if (!this._qualitatAuto || ctx.estat?.temps?.pausat) return;
+    if (!this._qualitatAuto) return;
+    if (ctx.estat?.temps?.pausat || globalThis.document?.hidden || ctx.serveis.obtenir('ui')?._pantalla === 'menu') {
+      this._iniciAutoMs = null;
+      this._finestra = this._fotogrames = 0;
+      this.escenaCtl.ajustarEscalaMobil(30);
+      return;
+    }
     const araMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (this._iniciAutoMs === null) {
       this._iniciAutoMs = araMs;
@@ -378,6 +385,7 @@ const motor = {
     this._fotogrames = 0;
 
     const qualitat = this.escenaCtl.qualitat;
+    this.escenaCtl.ajustarEscalaMobil(fps);
     if (fps < 30 && this._baixades < 1) {
       this._baixades = 1;
       this.postproces.posarActiu(false);

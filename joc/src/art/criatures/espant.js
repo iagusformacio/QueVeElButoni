@@ -75,21 +75,21 @@ export function crearAnimEspantar({
     const esclata = suau(tram(c, 0.26, 0.42));                 // 0 → 1 el «BU!»
     const tira = suau(tram(c, 0.42, 0.66));                    // la cara cap avant
     const calma = suau(tram(c, 0.66, 0.94));                   // es desinfla
-    const fi = suau(tram(c, 0.94, 1.00));
+    const aterra = Math.sin(Math.PI * tram(c, 0.69, 0.93)) ** 2;
 
     // El cos: primer avall, després el bot, després arrere i, al final, repós.
-    const puja = esclata * (1 - calma) * salt * (c < 0.42 ? 1 : 1.25);
-    const avall = arronsa * (1 - esclata) * 0.020;
-    const tremolor = (c > 0.66 && c < 0.94) ? Math.sin(t * 44) * 0.006 * (1 - calma) : 0;
+    const puja = salt * 1.25 * suau(tram(c, 0.26, 0.49)) * (1 - suau(tram(c, 0.49, 0.74)));
+    const avall = arronsa * (1 - esclata) * 0.020 + aterra * 0.009;
+    const tremolor = Math.sin(c * 48) * 0.004 * aterra;
 
     // Inflat: màxim al pic del «BU!» i es desfà a poc a poc.
-    const ple = esclata * (1 - calma * 0.85);
+    const ple = esclata * (1 - calma);
 
     if (p.pos) {
       p.pos('arrel', 0, puja - avall + tremolor, 0);
       p.pos('maluc', 0, -0.010 * arronsa * (1 - esclata), 0);
       p.pos('cos', 0, 0.006 * ple, 0);
-      p.pos('cap', 0, 0.004 * ple, 0.006 * esclata * (1 - tira * 0.5));
+      p.pos('cap', 0, 0.004 * ple, 0.006 * ple * (1 - tira * 0.5));
     }
 
     // El pit s'infla (escala del cos) i el cap s'allarga en la bocada.
@@ -101,13 +101,13 @@ export function crearAnimEspantar({
     // Postura: s'ajup (cap avall, esquena doblada) → s'alça de colp → tira cap avant.
     if (p.rot) {
       // El pit s'obri (una mica arrere) però el coll i el cap es tiren cap al xiquet.
-      const dxCos = 0.28 * arronsa * (1 - esclata) + 0.10 * esclata + 0.16 * tira * (1 - calma);
+      const dxCos = 0.28 * arronsa * (1 - esclata) + 0.10 * ple + 0.16 * tira * (1 - calma);
       p.rot('cos', dxCos, 0, 0);
-      p.rot('maluc', -0.10 * arronsa * (1 - esclata) + 0.05 * esclata, 0, 0);
-      if (coll) p.rot(coll, 0.22 * arronsa * (1 - esclata) + 0.10 * esclata + 0.24 * tira * (1 - calma), 0, 0);
-      const dxCap = 0.30 * arronsa * (1 - esclata) + 0.04 * esclata + 0.22 * tira * (1 - calma);
-      p.rot('cap', dxCap, Math.sin(t * 5.5) * 0.05 * (1 - calma), 0);
-      if (boca) p.rot(boca, 0.18 * arronsa + 0.85 * ple, 0, 0);
+      p.rot('maluc', -0.10 * arronsa * (1 - esclata) + 0.05 * ple, 0, 0);
+      if (coll) p.rot(coll, 0.22 * arronsa * (1 - esclata) + 0.10 * ple + 0.24 * tira * (1 - calma), 0, 0);
+      const dxCap = 0.30 * arronsa * (1 - esclata) + 0.04 * ple + 0.22 * tira * (1 - calma);
+      p.rot('cap', dxCap, Math.sin(t * 5.5) * 0.05 * ple, 0);
+      if (boca) p.rot(boca, 0.18 * arronsa * (1 - calma) + 0.85 * ple, 0, 0);
       if (orelles) {
         p.rot('orellaEsq', 0, 0, -0.20 - 0.45 * ple);
         p.rot('orellaDreta', 0, 0, 0.20 + 0.45 * ple);
@@ -116,7 +116,7 @@ export function crearAnimEspantar({
       bracs.forEach((os, i) => {
         if (!os) return;
         const signe = i === 0 ? -1 : 1;
-        const pujaBrac = bracX * (0.25 + 0.75 * ple) + 0.12 * fi;
+        const pujaBrac = bracX * (0.25 + 0.75 * ple) + 0.12 * arronsa * (1 - esclata);
         p.rot(os, pujaBrac, 0, signe * (0.18 + bracZ * ple));
       });
       avantbracs.forEach((os, i) => {
@@ -141,7 +141,7 @@ export function crearAnimEspantarXiquet({ durada = 1.1 } = {}) {
     if (!p) return;
     const c = ((t % durada) + durada) % durada / durada;
     const bota = Math.sin(clamp01(c / 0.35) * Math.PI);
-    const por = suau(clamp01(c / 0.25));
+    const por = suau(clamp01(c / 0.25)) * (1 - suau(tram(c, 0.72, 1)));
     if (p.pos) {
       p.pos('arrel', 0, bota * 0.045, 0);
       p.pos('maluc', 0, 0, -0.02 * por);

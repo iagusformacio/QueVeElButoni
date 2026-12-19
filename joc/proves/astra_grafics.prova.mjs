@@ -188,3 +188,51 @@ test('En excavar es retiren els arcs i es recalculen les ribes sense veure sales
   assert.equal(avisos.size, 0);
   assert.equal(escena.children.length, 0);
 });
+
+test('La resolució tolera caigudes puntuals i recupera la nitidesa sense oscil·lar', async () => {
+  const { crearReguladorMobil } = await import('../src/motor/escena.js');
+  const regular = crearReguladorMobil();
+  let escala = 0.55;
+  const mesurar = fps => (escala = regular(fps, escala));
+  assert.deepEqual([20, 32, 18, 19, 20, 20, 18, 18].map(mesurar),
+    [0.55, 0.55, 0.55, 0.5, 0.5, 0.45, 0.45, 0.45]);
+  assert.deepEqual([60, 60, 35, 60, 60, 60, 60, 60, 60].map(mesurar),
+    [0.45, 0.45, 0.45, 0.45, 0.45, 0.5, 0.5, 0.5, 0.55]);
+});
+
+test('El retall ignora les baixes i conserva les ombres i els índexs en créixer', async () => {
+  const { PilaInstancies } = await import('../src/motor/instancies.js');
+  const pila = new PilaInstancies({ geometria: new T.BoxGeometry(), material: new T.MeshBasicMaterial(),
+    retall: true, capacitat: 8 });
+  pila.malla.castShadow = pila.malla.receiveShadow = true;
+  for (let i = 0; i < 9; i++) pila.posar(pila.afegir(), i === 1 ? 300 : i, 0, 0);
+  pila.alliberar(1);
+  pila.alliberar(8);
+  pila.marcar();
+  assert.ok(pila.malla.frustumCulled && pila.malla.castShadow && pila.malla.receiveShadow);
+  assert.equal(pila.malla.count, 8);
+  assert.ok(pila.malla.boundingSphere.radius < 6);
+  assert.equal(pila.afegir(), 8);
+  assert.equal(pila.afegir(), 1);
+  pila.posar(1, 150, 0, 0);
+  pila.marcar();
+  assert.ok(pila.malla.boundingSphere.containsPoint(new T.Vector3(150, 0, 0)));
+  pila.destruir(true);
+});
+
+test('Els gestos d’ensurt enllacen sense bots al pic del salt ni en repetir', async () => {
+  const { crearAnimEspantar, crearAnimEspantarXiquet } = await import('../src/art/criatures/espant.js');
+  for (const crear of [crearAnimEspantar, crearAnimEspantarXiquet]) {
+    const animar = crear({ durada: 1, boca: 'boca', coll: 'coll', orelles: true });
+    const postura = t => {
+      const valors = [];
+      const guardar = (_, ...xyz) => valors.push(...xyz);
+      animar(t, { pos: guardar, escala: guardar, rot: guardar });
+      return valors;
+    };
+    for (const t of [0.42, 0.66, 1]) {
+      const abans = postura(t - 0.000001);
+      assert.ok(postura(t + 0.000001).every((v, i) => Math.abs(v - abans[i]) < 0.001));
+    }
+  }
+});

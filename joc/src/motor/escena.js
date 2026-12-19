@@ -23,6 +23,21 @@ import * as THREE from 'three';
  */
 export const ESCALES = Object.freeze({ retro: 0.6, alta: 1, mitjana: 0.75, baixa: 0.55, nitida: 1 });
 
+/** Dos intervals lents per a alleugerir la GPU, tres de fluids per a recuperar detall. */
+export function crearReguladorMobil() {
+  let ratxa = 0;
+  return (fps, escala) => {
+    if (fps < 27) ratxa = Math.min(0, ratxa) - 1;
+    else if (fps > 44) ratxa = Math.max(0, ratxa) + 1;
+    else ratxa = 0;
+    if (ratxa > -2 && ratxa < 3) return escala;
+    const nova = ratxa < 0 ? Math.max(0.45, escala - 0.05) : Math.min(ESCALES.baixa, escala + 0.05);
+    ratxa = 0;
+    return Math.round(nova * 100) / 100;
+  };
+}
+
+
 /** Qualitats que es dibuixen amb `image-rendering: pixelated`. */
 const QUALITATS_PIXELADES = new Set(['retro']);
 
@@ -261,6 +276,7 @@ export function crearEscena(ctx) {
   const cameraRef = { three: null, ctl: null };
 
   // Canviar la mida del llenç l'esborra. Esperem fins que el motor el torne a pintar.
+  const regular = crearReguladorMobil();
   let pendent = false;
   function enRedimensio() {
     pendent = true;
@@ -293,6 +309,16 @@ export function crearEscena(ctx) {
     cameraRef,
     redimensionar,
     posarQualitat,
+    ajustarEscalaMobil(fps) {
+      if (!ctx.config?.tactil || estat.qualitat !== 'baixa' || estat.escalaFixada != null) {
+        regular(30, estat.escala);
+        return;
+      }
+      const escala = regular(fps, estat.escala);
+      if (escala === estat.escala) return;
+      estat.escala = escala;
+      pendent = true;
+    },
     prepararOmbres,
     get pixelRatio() {
       return renderer.getPixelRatio();

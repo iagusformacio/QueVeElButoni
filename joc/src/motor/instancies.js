@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 
 const _matriu = new THREE.Matrix4();
+const _esfera = new THREE.Sphere();
 const _pos = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _escala = new THREE.Vector3();
@@ -33,14 +34,16 @@ export class PilaInstancies {
    * @param {number} [opcions.capacitat] instàncies reservades de primeres
    * @param {THREE.Object3D} [opcions.pare] on es penja la malla
    * @param {boolean} [opcions.colors] si es fa servir color per instància
+   * @param {boolean} [opcions.retall] descarta grups estàtics fora de càmera
    * @param {string} [opcions.nom]
    */
-  constructor({ geometria, material, capacitat = 64, pare = null, colors = true, nom = 'pila' }) {
+  constructor({ geometria, material, capacitat = 64, pare = null, colors = true, retall = false, nom = 'pila' }) {
     this.geometria = geometria;
     this.material = material;
     this.pare = pare;
     this.colors = colors;
     this.nom = nom;
+    this.retall = retall;
     this.capacitat = Math.max(8, capacitat);
     /** Índexs lliures per a reutilitzar (pila) i el seu conjunt, per a mirar-ho ràpid. */
     this.lliures = [];
@@ -61,7 +64,7 @@ export class PilaInstancies {
     const vella = this.malla ?? null;
     const malla = new THREE.InstancedMesh(this.geometria, this.material, capacitat);
     malla.name = this.nom;
-    malla.frustumCulled = false; // el mapa sempre és davant la càmera
+    malla.frustumCulled = this.retall;
     malla.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     malla.count = 0;
 
@@ -78,6 +81,8 @@ export class PilaInstancies {
       malla.instanceMatrix.needsUpdate = true;
       if (malla.instanceColor) malla.instanceColor.needsUpdate = true;
       malla.count = vella.count;
+      malla.castShadow = vella.castShadow;
+      malla.receiveShadow = vella.receiveShadow;
       if (this.pare) this.pare.remove(vella);
       // La geometria i el material són compartits: no es destruïxen.
       vella.dispose();
@@ -160,11 +165,12 @@ export class PilaInstancies {
    * @param {number} idx
    */
   alliberar(idx) {
-    if (idx == null || idx < 0 || idx >= this.capacitat) return;
+    if (idx == null || idx < 0 || idx >= this.maxim) return;
     if (this.esLliure.has(idx)) return;
     this._escriureMatriu(idx, 0, -1000, 0, 0);
     this.lliures.push(idx);
     this.esLliure.add(idx);
+    while (this.malla.count && this.esLliure.has(this.malla.count - 1)) this.malla.count--;
     this.brut = true;
   }
 
@@ -187,6 +193,18 @@ export class PilaInstancies {
   /** Envia a la GPU els canvis acumulats. */
   marcar() {
     if (!this.brut) return;
+    if (this.retall) {
+      // Les baixes amagades a y = -1000 falsejarien l'esfera automàtica de Three.
+      const limits = this.malla.boundingSphere ??= new THREE.Sphere();
+      limits.makeEmpty();
+      if (!this.geometria.boundingSphere) this.geometria.computeBoundingSphere();
+      for (let i = 0; i < this.malla.count; i++) {
+        if (this.esLliure.has(i)) continue;
+        this.malla.getMatrixAt(i, _matriu);
+        limits.union(_esfera.copy(this.geometria.boundingSphere).applyMatrix4(_matriu));
+      }
+      if (!limits.isEmpty()) limits.radius += 0.2; // marge per a les ondulacions
+    }
     this.malla.instanceMatrix.needsUpdate = true;
     if (this.malla.instanceColor) this.malla.instanceColor.needsUpdate = true;
     this.brut = false;

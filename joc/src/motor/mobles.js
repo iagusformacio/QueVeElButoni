@@ -159,6 +159,7 @@ export function crearMobles(ctx, { escenaCtl }) {
     if (vella) return vella;
     const base = Array.isArray(malla.material) ? malla.material[0] : malla.material;
     const pila = new PilaInstancies({
+      retall: true,
       geometria: malla.geometry,
       material: nom === 'perola' && base.vertexColors ? materialPerola(base) : base,
       capacitat: CAPACITAT_PILA,

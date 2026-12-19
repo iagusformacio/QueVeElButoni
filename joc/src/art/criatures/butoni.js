@@ -538,15 +538,17 @@ const ANIMS_BUTONI = {
     const colp = cicle < 0.53 ? -suau(cicle / 0.53)
       : cicle < 0.82 ? 2 * suau((cicle - 0.53) / 0.29) - 1
         : 1 - suau((cicle - 0.82) / 0.18);
-    const desnivell = -colp * 0.009;
+    // El colze cedix després del contacte i el cap acompanya la recuperació.
+    const rebot = cicle > 0.82 ? Math.sin(Math.PI * (cicle - 0.82) / 0.18) ** 2 : 0;
+    const desnivell = -colp * 0.009 - rebot * 0.003;
     p.pos('maluc', 0, desnivell, 0);
     // Compensem el moviment del maluc perquè les soles es queden a terra.
     p.pos('camaEsq', 0, -desnivell, 0.011);
     p.pos('camaDreta', 0, -desnivell, -0.011);
     p.rot('cos', colp * 0.42 + 0.12, colp * -0.12, 0);
-    p.rot('cap', -colp * 0.22, 0, 0);
+    p.rot('cap', -colp * 0.22 + rebot * 0.07, 0, 0);
     p.rot('bracDret', -1.05 + colp * 1.55, -0.15, -0.08);
-    p.rot('avantbracDret', -0.45 + Math.max(0, colp) * 0.55, 0, 0);
+    p.rot('avantbracDret', -0.45 + Math.max(0, colp) * 0.55 - rebot * 0.19, 0, 0);
     p.rot('bracEsq', -0.35 + colp * 0.45, 0.15, 0.18);
     p.rot('camaEsq', 0, -0.15, 0);
     p.rot('camaDreta', 0, 0.15, 0);
