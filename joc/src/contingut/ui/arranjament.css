@@ -500,13 +500,28 @@ body:has(#ui[data-mobil]) {
 /* El menú també ha de cabre quan el navegador deixa poca altura. */
 #ui[data-mobil] .fets-menu-plena {overflow-y:auto;touch-action:pan-y;gap:12px}
 #ui[data-mobil] .fets-menu-accions > p {display:none}
-#ui[data-mobil] .fets-menu-accions:not(:has(#fets-menu-micalet)) .fets-menu-botons button:nth-child(3) {grid-column:1/-1}
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons button:first-child {
+  grid-column:1/-1;font-size:18px;color:#35180d;border-color:#ffe0a2;
+  background:linear-gradient(#ffcf76,#ff923a);box-shadow:0 3px 0 #873c21,0 4px 16px #28112b99;
+}
+#ui[data-mobil] .fets-menu-accions #fets-menu-micalet + button,
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons button:last-child {grid-column:1/-1}
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons button:not(:first-child) {
+  background:linear-gradient(#462954f5,#24152ff5);color:#fff3dc;border-color:#aa7a9e;
+}
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons button:active {transform:translateY(2px);filter:brightness(1.2)}
+#ui[data-mobil] .fets-menu-accions .fets-menu-botons button:focus-visible {outline:3px solid #ffdc92}
+#ui[data-mobil=joc] #fets-tut-objectiu.visible:not(.comiat) {pointer-events:auto;cursor:pointer}
+#ui[data-mobil=joc] #fets-tut-objectiu.visible:not(.comiat) .fets-tut-text::after {content:"  ›";color:#ffcb83}
+#ui[data-mobil=joc]:has(#fets-panell .fets-tut-ressaltat) .fets-drecera [data-drecera=sales] {
+  outline:2px solid #ffca76;outline-offset:-2px;color:#ffda99;box-shadow:inset 0 0 14px #ffae4044;
+}
 #ui[data-mobil] #fets-tactil:has(.fets-tactil-ajuda.visible) .fets-tactil-fila {max-height:calc(var(--lliure) - 25dvh - 60px)}
 #ui[data-mobil] .fets-menu-accions .fets-menu-botons {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:440px;margin:auto;
 }
 #ui[data-mobil] .fets-menu-accions .fets-menu-botons button {
-  min-height:44px;margin:0;padding:5px;font:600 14px/1.15 system-ui;white-space:normal;
+  width:100%;min-height:44px;margin:0;padding:5px;border-radius:10px;font:600 14px/1.15 system-ui;white-space:normal;
 }
 #ui[data-mobil] #fets-menu-tema {grid-column:1/-1}
 @media (orientation:landscape) {

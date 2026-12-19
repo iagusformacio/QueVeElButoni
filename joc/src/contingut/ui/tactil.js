@@ -413,6 +413,10 @@ const modul = {
     this.el.construir = barra.querySelector('[data-drecera=sales]');
     const enTocar = (ev) => {
       if (!ui.dataset.mobil) return;
+      if (ui.dataset.mobil === 'joc' && ev.target.closest?.('#fets-tut-objectiu.visible:not(.comiat)')) {
+        this._safata(ui.querySelector('#fets-panell .fets-tut-ressaltat') ? 'sales' : 'guia');
+        return;
+      }
       const eina = ev.target.closest?.('.fets-element:not(.bloquejat), #fets-vendre');
       if (eina && eina.dataset.categoria !== 'monstre') {
         const nom = eina.querySelector('.fets-tipus-nom')?.textContent ?? eina.textContent;
@@ -442,6 +446,12 @@ const modul = {
     if (nom === 'sales') {
       const servei = this.ctx.serveis.obtenir('ui');
       servei?.pestanya?.(servei.pestanyaActual?.() ?? 0);
+      // El tutorial torna a marcar la peça després de reconstruir la llista.
+      requestAnimationFrame(() => {
+        if (ui.dataset.mobil === 'sales') {
+          ui.querySelector('#fets-panell .fets-tut-ressaltat')?.scrollIntoView?.({ block: 'nearest' });
+        }
+      });
     }
     this._amagarAjuda();
     for (const boto of barra.children) {
