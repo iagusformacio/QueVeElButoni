@@ -9,6 +9,7 @@
  * o si `#ui` / `#fets-pantalla` no existixen.
  */
 import { EV, VERSIO_CONTRACTE } from '../../nucli/contracte.js';
+import { botoPantalla } from './hud.js';
 import { rutaAmbNivell } from './mapa_porta.js';
 
 /** Valors inicials de presentació (no són xifres d'equilibri). */
@@ -674,6 +675,7 @@ const modul = {
     this.linia(cos, 'menu.pausa.text');
     const g = this.grup(cos);
     this.boto(g, 'menu.continuar', () => this.ctx.pausar(false));
+    botoPantalla(this.doc, g);
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'), true);
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);

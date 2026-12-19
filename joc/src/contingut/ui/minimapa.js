@@ -15,18 +15,18 @@ import {
 
 /** Colors de terreny (decoratius; no són xifres de joc). */
 const COLOR_TERRENY = Object.freeze({
-  [TERRENY.ROCA]: '#211815',
-  [TERRENY.TERRA]: '#4a3224',
+  [TERRENY.ROCA]: '#221c33',
+  [TERRENY.TERRA]: '#483450',
   [TERRENY.VETA]: '#ffb340',
   [TERRENY.TORRO]: '#d9a15b',
-  [TERRENY.SOL]: '#5c4c3a',
+  [TERRENY.SOL]: '#886551',
   [TERRENY.MUR_FORT]: '#7d756b',
-  [TERRENY.AIGUA]: '#235c7a',
+  [TERRENY.AIGUA]: '#288593',
   [TERRENY.RUINA]: '#8c816d',
   [TERRENY.PORTA_HEROIS]: '#ff7f24',
 });
 
-const COLOR_AMAGAT = '#09070f';
+const COLOR_AMAGAT = '#100e1e';
 const COLOR_CURSOR = '#f7ebd5';
 const COLOR_CONTORN = '#110816';
 const COLOR_PLANOL = '#ffd86b';
@@ -63,8 +63,8 @@ function colorEntitat(e) {
   const cat = e.categoria ?? CATEGORIA_DE_TIPUS[e.tipus];
   if (cat === CATEGORIA.DECORAT) return '#ffd36b';
   const b = e.bandol;
-  if (b === BANDOL.HEROIS) return '#ff5b36';
-  if (b === BANDOL.MONSTRES) return '#c484ff';
+  if (b === BANDOL.HEROIS) return '#ff6845';
+  if (b === BANDOL.MONSTRES) return '#d9acff';
   if (cat === CATEGORIA.HEROI) return hex(COLOR_BANDOL[BANDOL.HEROIS]);
   if (cat === CATEGORIA.MONSTRE) return hex(COLOR_BANDOL[BANDOL.MONSTRES]);
   return '#e0d0b0';
@@ -193,8 +193,30 @@ const modul = {
 
     if (!amfit) return;
     amfit.innerHTML = `
+      <button type="button" class="interactiu" id="fets-mapa-alterna" aria-controls="fets-minimapa-llenc">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17"/></svg>
+        <span>Mapa</span>
+      </button>
       <div class="fets-minimapa-titol" id="fets-minimapa-titol"></div>
-      <canvas class="interactiu" id="fets-minimapa-llenc"></canvas>`;
+      <canvas class="interactiu" id="fets-minimapa-llenc" aria-label="Mapa del cau. Tria on vols moure la càmera"></canvas>
+      <div class="fets-mapa-clau"><span>Cau</span><span>Invasors</span></div>`;
+    const boto = this.doc.getElementById('fets-mapa-alterna');
+    if (boto) {
+      const mostrar = (obert) => {
+        amfit.classList.toggle('obert', obert);
+        boto.setAttribute('aria-expanded', String(obert));
+        boto.querySelector('span').textContent = obert ? 'Amaga el mapa' : 'Mapa';
+        if (obert && this.pintor) { this.pintarBase(); this.pintar(); }
+      };
+      let desat = false;
+      try { desat = localStorage.getItem('butoni.minimapa.obert') === '1'; } catch { /* opcional */ }
+      mostrar(desat);
+      boto.addEventListener('click', () => {
+        const obert = !amfit.classList.contains('obert');
+        mostrar(obert);
+        try { localStorage.setItem('butoni.minimapa.obert', obert ? '1' : '0'); } catch { /* sessió privada */ }
+      });
+    }
     this.titol = this.doc?.getElementById?.('fets-minimapa-titol');
     if (this.titol) this.titol.textContent = ctx.t('ui.minimapa');
     this.llenc = this.doc?.getElementById?.('fets-minimapa-llenc');
@@ -418,6 +440,26 @@ const modul = {
     p.clearRect(0, 0, this.llenc.width, this.llenc.height);
     if (this.pintorBase) p.drawImage(this.base, 0, 0);
 
+    // Projectem els quatre cantons de la vista sobre el pla del sòl.
+    const camera = this.ctx.serveis?.obtenir?.('motor')?.camera;
+    if (camera?.isPerspectiveCamera && camera.position.y > 0) {
+      const raig = this._raig ??= camera.position.clone();
+      p.beginPath();
+      for (let i = 0; i < 4; i++) {
+        raig.set(i === 0 || i === 3 ? -1 : 1, i < 2 ? 1 : -1, 0).unproject(camera).sub(camera.position);
+        if (raig.y >= 0) { p.beginPath(); break; }
+        raig.multiplyScalar(-camera.position.y / raig.y).add(camera.position);
+        if (i === 0) p.moveTo(raig.x * c, raig.z * c);
+        else p.lineTo(raig.x * c, raig.z * c);
+      }
+      p.closePath();
+      p.fillStyle = 'rgba(255,235,174,.10)';
+      p.fill();
+      p.lineWidth = 2;
+      p.strokeStyle = '#ffe4a3';
+      p.stroke();
+    }
+
     // Far del Pou
     const pous = this.ctx.sales?.perTipus?.(SALA.POU) ?? [];
     for (const pou of pous) {
@@ -466,7 +508,7 @@ const modul = {
       const cx = e.x * c;
       const cz = e.z * c;
       const color = colorEntitat(e);
-      const radi = cat === CATEGORIA.DECORAT ? 3.2 : (cat === CATEGORIA.HEROI ? 2.5 : (cat === CATEGORIA.MONSTRE ? 2.1 : 1.5));
+      const radi = cat === CATEGORIA.DECORAT ? 3.2 : (cat === CATEGORIA.HEROI ? 4.4 : (cat === CATEGORIA.MONSTRE ? 3.6 : 1.5));
 
       if (typeof p.arc === 'function') {
         if (cat === CATEGORIA.HEROI || cat === CATEGORIA.DECORAT) {
@@ -549,6 +591,8 @@ const modul = {
     if (!this.pintor) return;
     const mobil = this.arrel?.parentElement?.dataset?.mobil;
     if (mobil && mobil !== 'mapa') return;
+    if (!mobil && this.arrel?.classList?.contains?.('obert') === false) return;
+    if (this.arrel?.parentElement?.classList?.contains('fets-menu-obert')) return;
     const actiu = this.pings.length > 0 || this._alertaPerolaFins > this._temps;
     this.acumulat = (this.acumulat ?? 0) + dt;
     if (this.acumulat < (actiu ? PERIODE_ACTIU : PERIODE_ENTITATS)) return;

@@ -535,3 +535,76 @@ body:has(#ui[data-mobil]) {
 #ui[data-mobil] #fets-tactil .fets-tactil-ajuda.visible {max-height:25dvh;overflow:auto;pointer-events:auto}
 #ui[data-mobil]:not([data-mobil=joc]) #fets-tut-pista {display:none}
 #ui[data-mobil] #fets-tactil .fets-drecera button[aria-expanded=true] svg {transform:scale(.88)}
+#fets-hud [data-butoni-pantalla] {font: 24px/1 system-ui;min-width:44px;min-height:44px}
+#ui[data-mobil=eines] #fets-hud .fets-hud-item.interactiu {
+  max-width:calc(100vw - 2 * var(--vora));box-sizing:border-box;overflow-x:auto;touch-action:pan-x;
+}
+#ui[data-mobil=eines] #fets-hud [data-butoni-pantalla] {order:-1;flex-shrink:0}
+@media (max-width:370px) {
+  #ui[data-mobil=eines] #fets-hud .fets-hud-item.interactiu {gap:2px}
+  #ui[data-mobil=eines] #fets-hud #fets-hud-velocitat {font-size:0}
+  #ui[data-mobil=eines] #fets-hud #fets-hud-velocitat::after {content:attr(data-ritme);font-size:12px}
+}
+
+/* Mapa opcional. En escriptori té una columna pròpia i recorda la tria. */
+#ui #fets-minimapa {
+  padding:7px;border:1px solid #af825b;border-radius:14px;
+  background:linear-gradient(155deg,#362441fa,#140f20fa);box-shadow:0 6px 18px #09051188;
+}
+#ui #fets-minimapa.te-amenaca {border-color:#ff8259}
+#ui #fets-minimapa canvas {width:168px;height:168px;border-radius:8px;touch-action:none}
+#ui #fets-mapa-alterna {
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0;
+  background:none;color:#ffdc9d;border:0;box-shadow:none;padding:4px 9px;
+  min-height:32px;font:600 14px system-ui;
+}
+#ui #fets-mapa-alterna:hover {color:white}
+#ui .fets-mapa-clau {display:flex;justify-content:space-evenly;gap:8px;width:100%;font:12px system-ui;color:#fff4e1}
+#ui .fets-mapa-clau span::before {content:'●';color:#d9acff;margin-right:4px}
+#ui .fets-mapa-clau span:last-child::before {color:#ff6845}
+#ui:not([data-mobil]) #fets-minimapa-titol,
+#ui:not([data-mobil]) #fets-minimapa:not(.obert) :is(canvas,.fets-mapa-clau),
+#ui[data-mobil] #fets-mapa-alterna {display:none}
+#ui[data-mobil=mapa] #fets-minimapa {
+  --costat: min(45vw, 224px, calc(var(--lliure) - 63px));width:var(--costat);text-align:center;
+}
+#ui[data-mobil=mapa] #fets-minimapa canvas {width:100%;height:auto;margin:5px 0}
+#ui[data-mobil=mapa]:not(.fets-menu-obert) .fets-onada-cares:not([hidden]) {
+  max-width:calc(100vw - min(45vw,224px) - 3 * var(--vora) - 24px);
+}
+#ui[data-mobil=mapa] .fets-mapa-clau {font-size:11px}
+#ui:not([data-mobil]) {--espai-mapa:132px}
+#ui:not([data-mobil]):has(#fets-minimapa.obert) {--espai-mapa:212px}
+#ui:not([data-mobil]) #fets-panell {
+  left:var(--espai-mapa);right:224px;margin:auto;transform:none;
+  width:auto!important;min-width:0!important;max-width:980px!important;
+}
+#ui:not([data-mobil]) .fets-iaia {max-width:198px!important}
+#ui:not([data-mobil]) .fets-iaia-bafarada {font-size:13px;padding:8px}
+#ui:not([data-mobil]) #fets-tut-objectiu {max-width:198px!important;box-sizing:border-box}
+#ui:not([data-mobil]) .fets-tut-ajuda {bottom:72px!important}
+#ui:not([data-mobil]):has(#fets-minimapa.obert) .fets-tut-ajuda {bottom:270px!important}
+#ui:not([data-mobil]) #iagus-onada {display:none!important}
+#ui:not([data-mobil]) #fets-objectiu {left:12px!important;top:calc(var(--alt-barra,60px) + 6px)!important;transform:none!important;box-sizing:border-box;min-width:0!important;max-width:34vw!important;white-space:normal!important}
+#ui:not([data-mobil]) .fets-onada-cares {top:calc(var(--alt-barra,60px) + 6px)!important}
+#ui #fets-hud [data-butoni-pantalla] {font-size:21px;min-width:44px}
+
+#ui:not([data-mobil]) ~ .fets-recerca-hud[data-lloc=dalt] {
+  top:calc(var(--alt-barra,60px) + 6px)!important;
+  left:calc(34vw + 24px)!important;right:330px!important;transform:none!important;
+  max-width:none;width:auto;display:flex;justify-content:center;
+}
+#ui:not([data-mobil]) ~ .fets-recerca-hud[data-lloc=dalt] .fets-recerca {
+  min-width:0;max-width:100%;box-sizing:border-box;
+}
+#ui:not([data-mobil]) #fets-hud [data-butoni-pantalla] {display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:960px) {
+  #ui:not([data-mobil]) #fets-hud :is(#fets-hud-butoris,#fets-hud-capacitat,#fets-hud-por-valor) {display:none}
+}
+@media (max-width:720px) {
+  #ui:not([data-mobil]) #fets-minimapa canvas {width:112px;height:112px}
+  #ui:not([data-mobil]):has(#fets-minimapa.obert) {--espai-mapa:160px}
+  #ui:not([data-mobil]) #fets-panell {right:8px}
+  #ui:not([data-mobil]) .fets-iaia {display:none}
+  #ui:not([data-mobil]) ~ .fets-recerca-hud[data-lloc=dalt] {top:calc(var(--alt-barra,60px) + 90px)!important;left:8px!important;right:8px!important}
+}

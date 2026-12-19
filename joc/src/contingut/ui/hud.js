@@ -74,6 +74,44 @@ function escriure(node, text) {
   if (node && node.textContent !== text) node.textContent = text;
 }
 
+/** La pàgina completa inclou tant el llenç 3D com els controls superposats. */
+export function botoPantalla(doc, pare, compacte = false) {
+  const arrel = doc?.documentElement;
+  const entrar = arrel?.requestFullscreen ?? arrel?.webkitRequestFullscreen;
+  const eixir = doc?.exitFullscreen ?? doc?.webkitExitFullscreen;
+  if (!entrar || !eixir || (doc.fullscreenEnabled ?? doc.webkitFullscreenEnabled) === false) return;
+  const boto = doc.createElement('button');
+  boto.type = 'button';
+  boto.className = compacte ? 'fets-boto-mini' : 'secundari';
+  boto.dataset.butoniPantalla = compacte ? 'icona' : 'text';
+  pare.appendChild(boto);
+  actualitzarPantalla(doc, boto);
+  boto.addEventListener('click', async () => {
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) await eixir.call(doc);
+      else await entrar.call(arrel);
+      actualitzarPantalla(doc, boto);
+    } catch {
+      boto.textContent = compacte ? '!' : 'Pantalla completa no disponible';
+      boto.title = 'El navegador ha rebutjat el canvi de pantalla';
+    }
+  });
+  return boto;
+}
+
+function actualitzarPantalla(doc, boto) {
+  const plena = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+  const text = plena ? 'Eixir de pantalla completa' : 'Pantalla completa';
+  boto.title = text;
+  boto.setAttribute('aria-label', text);
+  if (boto.dataset.butoniPantalla !== 'icona') {
+    boto.textContent = text;
+    return;
+  }
+  const traç = plena ? 'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6';
+  boto.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${traç}"/></svg>`;
+}
+
 const modul = {
   id: 'contingut.ui.hud',
   contracte: VERSIO_CONTRACTE,
@@ -142,8 +180,26 @@ const modul = {
       ctx.posarVelocitat((ctx.estat.temps.velocitat ?? 1) - 1);
     });
     this.el.pausa.addEventListener('click', () => ctx.pausar());
+    if (typeof ResizeObserver !== 'undefined') {
+      this._mida = new ResizeObserver(() => {
+        if (amfit.offsetHeight) this.doc.documentElement.style.setProperty('--alt-barra', amfit.offsetHeight + 'px');
+      });
+      this._mida.observe(amfit);
+    }
+    if (this.el.pausa?.parentNode) botoPantalla(this.doc, this.el.pausa.parentNode, true);
+    this._canviPantalla = () => {
+      for (const boto of this.doc.querySelectorAll('[data-butoni-pantalla]')) actualitzarPantalla(this.doc, boto);
+    };
+    this.doc.addEventListener?.('fullscreenchange', this._canviPantalla);
+    this.doc.addEventListener?.('webkitfullscreenchange', this._canviPantalla);
     this.acumulat = 0;
     this.pintar();
+  },
+
+  destruir() {
+    this._mida?.disconnect();
+    this.doc?.removeEventListener?.('fullscreenchange', this._canviPantalla);
+    this.doc?.removeEventListener?.('webkitfullscreenchange', this._canviPantalla);
   },
 
   _actualitzarBotoMusica(silenciat, t) {
@@ -224,6 +280,7 @@ const modul = {
     const so = ctx.serveis?.obtenir?.('so');
     const estatSilenci = so?.silenciat ?? so?.musicaSilenciada;
     if (typeof estatSilenci === 'boolean') this._actualitzarBotoMusica(estatSilenci, t);
+    if (el.velocitat?.dataset) el.velocitat.dataset.ritme = '×' + (tm.velocitat ?? 1);
     escriure(el.velocitat, t('ui.velocitat', { v: tm.velocitat ?? 1 }));
     escriure(el.rellotge, t('ui.hora', {
       h: String(hora).padStart(2, '0'), m: String(minut).padStart(2, '0'),
