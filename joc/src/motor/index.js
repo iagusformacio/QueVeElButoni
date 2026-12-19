@@ -284,6 +284,7 @@ const motor = {
     this._fotogrames = 0;
     this._baixades = 0;
     this._qualitatAuto = ctx.config?.autoQualitat !== false;
+    this._proximFons = 0;
 
     if (typeof ctx.log === 'function') {
       ctx.log(
@@ -304,6 +305,13 @@ const motor = {
   frame(dt, ctx) {
     const d = Math.min(0.1, Math.max(0, dt || 0));
     this._t += d;
+    // El menú opac tapa el cau. Mantindre'l preparat a 4 Hz allibera la GPU
+    // del mòbil sense frenar la música, les entrades ni el bucle de la partida.
+    const fons = ctx.config?.tactil && ctx.serveis.obtenir('ui')?._pantalla === 'menu'
+      && this.intro?.estat?.() !== 'reproduint' && !this.cinematiques.nomActual();
+    this._ometreFons = fons && this._t < this._proximFons;
+    if (this._ometreFons) return;
+    this._proximFons = fons ? this._t + .25 : 0;
     this.sincronia.actualitzar(); // R-11: segella este fotograma abans de res
 
     this.cameraCtl.actualitzar(d);
@@ -474,7 +482,7 @@ const motor = {
    * @param {object} ctx
    */
   render(ctx) {
-    if (!this.escenaCtl) return;
+    if (!this.escenaCtl || this._ometreFons) return;
     // D4 · els mapes d'ombra es refresquen un de cada tres fotogrames; el
     // comptador s'ha de moure encara que dibuixe el postprocessament.
     if (this.postproces.actiu()) {

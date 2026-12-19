@@ -138,7 +138,9 @@ const ACTIUS_OFICIALS_AUDIO = [
 async function precarregarActiusOficials(onProgres, timeoutMs = 7000) {
   const total = ACTIUS_OFICIALS_IMATGES.length + ACTIUS_OFICIALS_AUDIO.length;
   let fets = 0;
+  let acabat = false;
   const marcarFet = () => {
+    if (acabat) return;
     fets++;
     try { onProgres?.(fets, total); } catch { /* sense listener */ }
   };
@@ -163,8 +165,11 @@ async function precarregarActiusOficials(onProgres, timeoutMs = 7000) {
     } catch { /* degradació silenciosa */ }
   })().finally(marcarFet));
 
-  const limit = new Promise((resol) => setTimeout(resol, timeoutMs));
+  let rellotge;
+  const limit = new Promise((resol) => { rellotge = setTimeout(resol, timeoutMs); });
   await Promise.race([Promise.allSettled([...tasquesImatge, ...tasquesAudio]), limit]);
+  acabat = true;
+  clearTimeout(rellotge);
 }
 
 function actualitzarCarrega(pct, text) {
@@ -186,6 +191,16 @@ const cedirPintat = () => (typeof requestAnimationFrame === 'function'
 async function arrencar() {
   actualitzarCarrega(12, 'Carregant dades i mapa…');
   await cedirPintat();
+  // La descàrrega se solapa amb la construcció de l'escena. La barra
+  // només passa al tram final quan tots els mòduls estan muntats.
+  let tramFinal = false;
+  const actius = (async () => {
+    if (config.prova) return;
+    await precarregarActiusOficials((fets, total) => {
+      if (!tramFinal) return;
+      actualitzarCarrega(93 + Math.round(fets / total * 5), `Preparant el cau… (${fets}/${total})`);
+    });
+  })();
   const dades = await carregarDades('./dades/', fitxerDeNivell(params.get('nivell')));
   let campanya = null;
   actualitzarCarrega(28, 'Llegint la campanya de La Terreta…');
@@ -243,11 +258,13 @@ async function arrencar() {
   bucle.iniciar();
 
   if (!config.prova) {
+    tramFinal = true;
     actualitzarCarrega(93, 'Carregant imatges i música del cau…');
-    await precarregarActiusOficials((fets, total) => {
-      const pct = 93 + Math.round((fets / Math.max(1, total)) * 6);
-      actualitzarCarrega(pct, `Carregant imatges i música del cau… (${fets}/${total})`);
-    });
+    await actius;
+    // El primer dibuix del motor compila els materials i puja les textures
+    // a la GPU mentre la pantalla de càrrega encara protegix la partida.
+    actualitzarCarrega(99, 'Preparant la primera vista del cau…');
+    await cedirPintat();
   }
 
   clearTimeout(gos);

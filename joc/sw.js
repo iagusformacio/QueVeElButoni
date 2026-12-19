@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v19-20261217-oficial-tema';
+const VERSIO = 'butoni-v20-20261219-mobil-fluid';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 
@@ -62,13 +62,22 @@ self.addEventListener('message', (ev) => {
 self.addEventListener('install', (ev) => {
   ev.waitUntil((async () => {
     const [cau, recursos] = await Promise.all([caches.open(CACHE), caches.open(CACHE_RECURSOS)]);
-    // `allSettled`: un servidor parcial no deixa la PWA bloquejada. Però en una
-    // instal·lació normal les dos llistes completes queden disponibles abans de
-    // `skipWaiting`, inclosos els WebP, els MP3 i tots els mòduls dinàmics.
-    await Promise.allSettled([
-      ...ESSENCIALS.map((u) => cau.add(new Request(u, { cache: 'reload' }))),
-      ...RECURSOS_PWA.map((u) => recursos.add(new Request(u, { cache: 'reload' }))),
-    ]);
+    // Primer el codi i les dades. Sis descàrregues deixen lloc a les peticions
+    // de la partida. Si falta un recurs, el mateix torn continua amb el següent.
+    const cua = [...ESSENCIALS, ...RECURSOS_PWA];
+    let seguent = 0;
+    async function omplir() {
+      while (seguent < cua.length) {
+        const i = seguent++;
+        const desti = i < ESSENCIALS.length ? cau : recursos;
+        try {
+          await desti.add(new Request(cua[i], {
+            cache: 'no-cache', priority: 'low', signal: AbortSignal.timeout?.(20000),
+          }));
+        } catch { /* La xarxa pot fallar. La primera visita al recurs el recuperarà. */ }
+      }
+    }
+    await Promise.all(Array.from({ length: 6 }, omplir));
     await self.skipWaiting();
   })());
 });
@@ -76,7 +85,7 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const noms = await caches.keys();
-    await Promise.all(noms.filter((n) => !n.startsWith(VERSIO)).map((n) => caches.delete(n)));
+    await Promise.all(noms.filter((n) => /^butoni-v\d+-/.test(n) && !n.startsWith(VERSIO)).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
