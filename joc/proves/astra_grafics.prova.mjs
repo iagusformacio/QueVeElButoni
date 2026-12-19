@@ -198,6 +198,11 @@ test('La resolució tolera caigudes puntuals i recupera la nitidesa sense oscil�
     [0.55, 0.55, 0.55, 0.5, 0.5, 0.45, 0.45, 0.45]);
   assert.deepEqual([60, 60, 35, 60, 60, 60, 60, 60, 60].map(mesurar),
     [0.45, 0.45, 0.45, 0.45, 0.45, 0.5, 0.5, 0.5, 0.55]);
+  for (const esperada of [0.65, 0.75, 0.8, 0.8]) {
+    [55, 55, 55].forEach(mesurar);
+    assert.equal(escala, esperada);
+  }
+  assert.deepEqual([20, 20].map(mesurar), [0.8, 0.7]);
 });
 
 test('El retall ignora les baixes i conserva les ombres i els índexs en créixer', async () => {

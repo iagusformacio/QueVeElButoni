@@ -355,7 +355,8 @@ const motor = {
    */
   _qualitatAutomatica(dt, ctx) {
     if (!this._qualitatAuto) return;
-    if (ctx.estat?.temps?.pausat || globalThis.document?.hidden || ctx.serveis.obtenir('ui')?._pantalla === 'menu') {
+    if (ctx.estat?.temps?.pausat || globalThis.document?.hidden || ['reproduint', 'pausada'].includes(this.intro?.estat?.())
+        || ctx.estat?.nivell?.fase === 'menu' || ctx.serveis.obtenir('ui')?._pantalla === 'menu') {
       this._iniciAutoMs = null;
       this._finestra = this._fotogrames = 0;
       this.escenaCtl.ajustarEscalaMobil(30);
@@ -367,8 +368,9 @@ const motor = {
       this._ultimTempsQualitat = araMs;
       return;
     }
-    // 5 s de gràcia inicial: la compilació de shaders en arrancar no ha d'abaixar la qualitat.
-    if (araMs - this._iniciAutoMs < 5000) {
+    // En mòbil el terreny ja està preparat. Mesurem la partida, mai la intro.
+    const mobil = ctx.config?.tactil && this.escenaCtl.qualitat === 'baixa';
+    if (araMs - this._iniciAutoMs < (mobil ? 1200 : 5000)) {
       this._ultimTempsQualitat = araMs;
       this._finestra = 0;
       this._fotogrames = 0;
@@ -378,7 +380,7 @@ const motor = {
     this._ultimTempsQualitat = araMs;
     this._finestra += realDt;
     this._fotogrames++;
-    if (this._finestra < FINESTRA_QUALITAT) return;
+    if (this._finestra < (mobil ? 1.25 : FINESTRA_QUALITAT)) return;
 
     const fps = this._fotogrames / this._finestra;
     this._finestra = 0;

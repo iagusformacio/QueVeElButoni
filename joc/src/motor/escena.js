@@ -31,7 +31,7 @@ export function crearReguladorMobil() {
     else if (fps > 44) ratxa = Math.max(0, ratxa) + 1;
     else ratxa = 0;
     if (ratxa > -2 && ratxa < 3) return escala;
-    const nova = ratxa < 0 ? Math.max(0.45, escala - 0.05) : Math.min(ESCALES.baixa, escala + 0.05);
+    const nova = ratxa < 0 ? Math.max(0.45, escala - (escala > ESCALES.baixa ? 0.1 : 0.05)) : Math.min(0.8, escala + (escala >= ESCALES.baixa ? 0.1 : 0.05));
     ratxa = 0;
     return Math.round(nova * 100) / 100;
   };
