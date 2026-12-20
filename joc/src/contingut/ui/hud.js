@@ -88,8 +88,12 @@ export function botoPantalla(doc, pare, compacte = false) {
   actualitzarPantalla(doc, boto);
   boto.addEventListener('click', async () => {
     try {
-      if (doc.fullscreenElement || doc.webkitFullscreenElement) await eixir.call(doc);
-      else await entrar.call(arrel);
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        await eixir.call(doc);
+      } else {
+        try { await entrar.call(arrel, { navigationUI: 'hide' }); }
+        catch { await entrar.call(arrel); }
+      }
       actualitzarPantalla(doc, boto);
     } catch {
       boto.textContent = compacte ? '!' : 'Pantalla completa no disponible';
@@ -192,6 +196,14 @@ const modul = {
     };
     this.doc.addEventListener?.('fullscreenchange', this._canviPantalla);
     this.doc.addEventListener?.('webkitfullscreenchange', this._canviPantalla);
+    this._teclaPantalla = (ev) => {
+      if (ev?.code !== 'KeyF' || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      const tag = ev.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const boto = this.doc?.querySelector?.('[data-butoni-pantalla]');
+      boto?.click?.();
+    };
+    this.doc.addEventListener?.('keydown', this._teclaPantalla);
     this.acumulat = 0;
     this.pintar();
   },
@@ -200,6 +212,7 @@ const modul = {
     this._mida?.disconnect();
     this.doc?.removeEventListener?.('fullscreenchange', this._canviPantalla);
     this.doc?.removeEventListener?.('webkitfullscreenchange', this._canviPantalla);
+    this.doc?.removeEventListener?.('keydown', this._teclaPantalla);
   },
 
   _actualitzarBotoMusica(silenciat, t) {

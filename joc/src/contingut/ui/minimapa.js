@@ -208,8 +208,11 @@ const modul = {
         boto.querySelector('span').textContent = obert ? 'Amaga el mapa' : 'Mapa';
         if (obert && this.pintor) { this.pintarBase(); this.pintar(); }
       };
-      let desat = false;
-      try { desat = localStorage.getItem('butoni.minimapa.obert') === '1'; } catch { /* opcional */ }
+      let desat = true;
+      try {
+        const guardat = localStorage.getItem('butoni.minimapa.obert');
+        desat = guardat === null ? true : guardat === '1';
+      } catch { /* opcional */ }
       mostrar(desat);
       boto.addEventListener('click', () => {
         const obert = !amfit.classList.contains('obert');

@@ -584,6 +584,7 @@ const modul = {
     }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
     this._afegirBotoTemaButoni(g, t);
+    botoPantalla(this.doc, g);
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);
     this.boto(g, 'menu.ajuda', () => this.servei.mostrar('ajuda'), true);
@@ -824,6 +825,7 @@ const modul = {
     form.appendChild(filaQualitat);
 
     const g = this.grup(cos);
+    botoPantalla(this.doc, g);
     this.boto(g, 'opcions.desar', () => {
       this.aplicarOpcions();
       this.servei.tancar();

@@ -544,3 +544,97 @@ test('Menú principal · botó «Escoltar el tema del Butoni» reprodueix i atur
   cbGuardada?.();
   assert.equal(bTema.textContent, textos['menu.tema_butoni']);
 });
+
+test('Pantalla completa · botoPantalla alterna fullscreen i apareix al menú principal i a la pausa', async () => {
+  const { botoPantalla } = await import('../src/contingut/ui/hud.js');
+  let entrat = 0;
+  let eixit = 0;
+  const doc = {
+    fullscreenEnabled: true,
+    fullscreenElement: null,
+    documentElement: {
+      async requestFullscreen(opts) {
+        entrat++;
+        assert.equal(opts?.navigationUI, 'hide');
+        doc.fullscreenElement = doc.documentElement;
+      },
+    },
+    async exitFullscreen() {
+      eixit++;
+      doc.fullscreenElement = null;
+    },
+    getElementById: () => null,
+    createElement: (tag) => crearNode(tag),
+  };
+  const pare = crearNode('div');
+  const boto = botoPantalla(doc, pare, false);
+  assert.ok(boto, 'ha de crear el botó de pantalla completa');
+  assert.equal(boto.textContent, 'Pantalla completa');
+  boto.click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(entrat, 1);
+  assert.equal(boto.textContent, 'Eixir de pantalla completa');
+  boto.click();
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eixit, 1);
+  assert.equal(boto.textContent, 'Pantalla completa');
+
+  const ctx = nouContext();
+  const cap = crearNode('div');
+  const ac = crearNode('div');
+  const pausaCos = crearNode('div');
+  const modMenus = Object.create(menus);
+  modMenus.ctx = ctx;
+  modMenus.doc = doc;
+  modMenus.servei = { mostrar() {}, tancar() {} };
+  modMenus._estatImatges = new Map();
+  modMenus._pintarMenuBlocs(cap, ac, (k) => ctx.t(k));
+  modMenus.pintarPausa(pausaCos, (k) => ctx.t(k));
+  const buscar = (n, fn) => [
+    ...(fn(n) ? [n] : []),
+    ...(n.children ?? []).flatMap((f) => buscar(f, fn)),
+  ];
+  assert.ok(buscar(ac, (n) => n.dataset?.butoniPantalla === 'text').length >= 1, 'menú principal ha de tindre Pantalla completa');
+  assert.ok(buscar(pausaCos, (n) => n.dataset?.butoniPantalla === 'text').length >= 1, 'pausa ha de tindre Pantalla completa');
+});
+
+test('Minimapa · obert per defecte en primera visita i respecta preferència amagada', async () => {
+  const { default: minimapa } = await import('../src/contingut/ui/minimapa.js');
+  const antLS = globalThis.localStorage;
+  const mapaLS = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (mapaLS.has(k) ? mapaLS.get(k) : null),
+    setItem: (k, v) => mapaLS.set(k, String(v)),
+  };
+  const crearMock = () => {
+    const amfit = crearNode('div', 'fets-minimapa');
+    const boto = crearNode('button', 'fets-mapa-alterna');
+    boto.querySelector = () => crearNode('span');
+    const llenc = Object.assign(crearNode('canvas', 'fets-minimapa-llenc'), { getContext: () => null });
+    const ctx = nouContext();
+    ctx.doc = {
+      getElementById: (id) => (id === 'fets-minimapa' ? amfit : id === 'fets-mapa-alterna' ? boto : id === 'fets-minimapa-llenc' ? llenc : null),
+      createElement: (t) => crearNode(t),
+    };
+    return { ctx, amfit };
+  };
+  try {
+    const primer = crearMock();
+    minimapa.init(primer.ctx);
+    assert.equal(primer.amfit.classList.contains('obert'), true, 'obert per defecte sense localStorage previ');
+
+    mapaLS.set('butoni.minimapa.obert', '0');
+    const segon = crearMock();
+    minimapa.init(segon.ctx);
+    assert.equal(segon.amfit.classList.contains('obert'), false, 'respecta preferència tancada');
+  } finally {
+    globalThis.localStorage = antLS;
+  }
+});
+
+test('Poliment mòbil v2 · arranjament.css mostra botó de pantalla completa i nom parlant en mòbil', () => {
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment mòbil i pantalla completa v2/);
+  assert.match(arr, /#ui\[data-mobil\]:not\(\.fets-menu-obert\) #fets-hud \.fets-hud-item\.interactiu > \[data-butoni-pantalla\]/);
+  assert.match(arr, /#ui\[data-mobil\] \.fets-iaia \.fets-iaia-nom/);
+});
