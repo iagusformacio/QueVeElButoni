@@ -635,3 +635,111 @@ body:has(#ui[data-mobil]) {
 #ui[data-mobil] .fets-menu-accions .fets-menu-botons button:has(+ #fets-menu-installar[hidden]) {
   grid-column: 1 / -1;
 }
+
+/* Poliment HUD i jugabilitat v4 — tooltips ancorats al botó (sense fugir per
+   dalt de la finestra), píndola de previsualització de cost/caselles,
+   ocultació neta amb menús oberts i maquetació de «Com es juga» i Bestiari. */
+#ui:not([data-mobil]) #fets-panell {
+  transform: translateZ(0);
+}
+#ui:not([data-mobil]) #fets-panell .fets-element .fets-tooltip {
+  position: fixed !important;
+  left: var(--tip-x, 50%) !important;
+  bottom: calc(100% + 10px) !important;
+  transform: translateX(-50%) !important;
+  max-width: min(320px, 86vw) !important;
+  z-index: 120 !important;
+}
+#ui #fets-previsio {
+  position: fixed;
+  left: 0;
+  bottom: calc(100% + 8px);
+  max-width: min(94vw, 620px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #ffb84d;
+  background: rgba(24, 14, 34, 0.94);
+  color: #ffe8b8;
+  font: 600 12.5px/1.25 system-ui, sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 95;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ui #fets-previsio[hidden] { display: none !important; }
+#ui #fets-previsio.sense-fons {
+  border-color: #ff6b6b;
+  color: #ffd0d0;
+  background: rgba(48, 14, 20, 0.94);
+}
+#ui[data-mobil=sales] #fets-previsio {
+  position: static;
+  margin-bottom: 4px;
+  max-width: 100%;
+  white-space: normal;
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+#ui.fets-menu-obert :is(.fets-onada-cares, #fets-objectiu, .fets-comptador-sales),
+#ui[data-mobil]:not([data-mobil=joc]) .fets-comptador-sales {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#ui .fets-ajuda-graella {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.85rem 0 0.4rem;
+  text-align: left;
+}
+#ui .fets-ajuda-bloc {
+  background: rgba(20, 12, 30, 0.65);
+  border: 1px solid rgba(255, 198, 112, 0.28);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+}
+#ui .fets-ajuda-bloc h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+  color: #ffd485;
+}
+#ui .fets-ajuda-bloc ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  line-height: 1.38;
+  color: #f3ead8;
+}
+#ui .fets-ajuda-bloc li + li { margin-top: 0.22rem; }
+@media (max-width: 680px) {
+  #ui .fets-ajuda-graella { grid-template-columns: 1fr; }
+  #ui .fets-bestiari { width: 96vw; max-height: 92dvh; }
+  #ui .fets-bestiari-llista { grid-template-columns: 1fr; }
+  #ui .fets-bestiari-pestanyes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  #ui .fets-bestiari-pestanyes .fets-pestanya {
+    min-width: 0;
+    width: 100%;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+}
+#ui .fets-bestiari,
+#ui .fets-targeta,
+#ui .fets-final {
+  justify-self: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+#ui[data-mobil] .fets-iaia {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+#ui[data-mobil] .fets-iaia .fets-iaia-nom {
+  order: -1;
+}

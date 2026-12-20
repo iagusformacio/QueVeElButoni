@@ -295,17 +295,19 @@ const modul = {
     if (article.style) article.style.position = 'relative';
 
     if (this._estatImatges.get(clauImg) !== false) {
+      const esCriatura = entrada.grup === 'monstres' || entrada.grup === 'invasors';
+      const RETRATS_V1_BESTIARI = new Set(['papa_luna', 'tombatossals', 'pasqualet']);
       const img = doc.createElement('img');
       img.className = 'fets-bestiari-ilustracio';
       img.alt = '';
       img.decoding = 'async';
       const activarCosSencer = () => {
         if (silueta.style) {
-          silueta.style.width = entrada.grup === 'tots_sants' ? '8.5rem' : '5.2rem';
-          silueta.style.height = entrada.grup === 'tots_sants' ? '5.6rem' : '7.8rem';
+          silueta.style.width = entrada.grup === 'tots_sants' ? '8.5rem' : (esCriatura ? '5.6rem' : '5.2rem');
+          silueta.style.height = entrada.grup === 'tots_sants' ? '5.6rem' : (esCriatura ? '6.4rem' : '7.8rem');
           silueta.style.background = 'rgba(18, 11, 24, 0.55)';
           silueta.style.clipPath = 'none';
-          silueta.style.borderRadius = '4px';
+          silueta.style.borderRadius = esCriatura ? '8px' : '4px';
           silueta.style.border = entrada.vist
             ? (entrada.monstre ? '1px solid #9b5fc0aa' : '1px solid #ff8a1faa')
             : '1px solid #4b3f57';
@@ -319,15 +321,20 @@ const modul = {
           img.style.display = 'block';
           img.style.width = '100%';
           img.style.height = '100%';
-          img.style.objectFit = 'contain';
+          img.style.objectFit = esCriatura ? 'cover' : 'contain';
           img.style.filter = entrada.vist
             ? 'none'
             : 'brightness(0) opacity(0.62) drop-shadow(0 0 2px #9b5fc0)';
         }
       };
 
-      const RETRATS_V1_BESTIARI = new Set(['papa_luna', 'tombatossals', 'pasqualet']);
-      let provatV1 = false;
+      const urlPrimaria = esCriatura
+        ? (RETRATS_V1_BESTIARI.has(entrada.id)
+          ? new URL(`../../../recursos_v1/retrats/retrat_${entrada.id}${EXT_IMG}`, import.meta.url).href
+          : urlRecursBestiari('retrats', `retrat_${entrada.id}`))
+        : urlRecursBestiari('bestiari', clauImg);
+      const urlFallback = esCriatura ? urlRecursBestiari('bestiari', clauImg) : '';
+      let provatFallback = false;
       if (img.style) img.style.display = 'none';
       if (this._estatImatges.get(clauImg) === true) {
         activarCosSencer();
@@ -337,16 +344,16 @@ const modul = {
           activarCosSencer();
         });
         img.addEventListener('error', () => {
-          if (!provatV1 && RETRATS_V1_BESTIARI.has(entrada.id)) {
-            provatV1 = true;
-            img.src = new URL(`../../../recursos_v1/retrats/retrat_${entrada.id}${EXT_IMG}`, import.meta.url).href;
+          if (!provatFallback && urlFallback) {
+            provatFallback = true;
+            img.src = urlFallback;
             return;
           }
           this._estatImatges.set(clauImg, false);
           if (img.style) img.style.display = 'none';
         });
       }
-      img.src = urlRecursBestiari('bestiari', clauImg);
+      img.src = urlPrimaria;
       silueta.appendChild(img);
     }
 

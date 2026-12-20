@@ -638,3 +638,142 @@ test('Poliment mòbil v2 · arranjament.css mostra botó de pantalla completa i 
   assert.match(arr, /#ui\[data-mobil\]:not\(\.fets-menu-obert\) #fets-hud \.fets-hud-item\.interactiu > \[data-butoni-pantalla\]/);
   assert.match(arr, /#ui\[data-mobil\] \.fets-iaia \.fets-iaia-nom/);
 });
+
+test('Poliment v4 · tooltips ancorats, #fets-previsio, desselecció i selecció de criatures', async () => {
+  const { default: panells } = await import('../src/contingut/ui/panells.js');
+  const { MODE, MONSTRE, SALA } = await import('../src/nucli/contracte.js');
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment HUD i jugabilitat v4/);
+  assert.match(arr, /#ui:not\(\[data-mobil\]\) #fets-panell\s*\{\s*transform:\s*translateZ\(0\);/);
+  assert.match(arr, /left:\s*var\(--tip-x,\s*50%\)\s*!important;/);
+  assert.match(arr, /#ui #fets-previsio/);
+
+  const ctx = nouContext();
+  ctx.estat.recursos.caramels = 200;
+  ctx.estat.jugador.mode = MODE.SALA;
+  ctx.estat.jugador.modeTipus = SALA.RONDALLES;
+  const previsioEl = crearNode('div', 'fets-previsio');
+  previsioEl.hidden = true;
+  const cameres = [];
+  const seleccionats = [];
+  const modes = [];
+  ctx.bus.on(EV.CAMERA_ANAR, (d) => cameres.push(d));
+  ctx.serveis.registrar('motor', {
+    casellaSotaCursor: () => ({ x: 5, z: 5 }),
+    rectangleActual: () => ({ x0: 5, z0: 5, x1: 6, z1: 5 }),
+  });
+  const mod = Object.create(panells);
+  mod.ctx = ctx;
+  mod.doc = { createElement: (t) => crearNode(t) };
+  mod.previsioEl = previsioEl;
+  mod.cicleCriatura = new Map();
+  mod.so = () => {};
+  mod.servei = {
+    posarMode: (m, t) => { modes.push({ m, t }); ctx.estat.jugador.mode = m; ctx.estat.jugador.modeTipus = t; },
+    seleccionarInfo: (id) => seleccionats.push(id),
+  };
+
+  mod._pintarPrevisio();
+  assert.equal(previsioEl.hidden, false);
+  assert.match(previsioEl.textContent, /2 caselles vàlides/);
+  assert.match(previsioEl.textContent, /te'n falten/);
+  assert.equal(previsioEl.classList.contains('sense-fons'), true);
+
+  // Tornar a clicar l'eina activa torna a MODE.MA
+  mod.clic({ categoria: 'sala', mode: MODE.SALA, tipus: SALA.RONDALLES }, false);
+  assert.equal(modes[0]?.m, MODE.MA);
+  assert.equal(modes[0]?.t, null);
+
+  // Clicar una criatura va a la posició exacta i selecciona la fitxa .fets-info
+  const ent = ctx.entitats.crear(MONSTRE.BUTONI, { x: 12.25, z: 14.75 });
+  mod.clic({ categoria: 'monstre', tipus: MONSTRE.BUTONI }, false);
+  assert.equal(cameres[0]?.x, 12.25);
+  assert.equal(cameres[0]?.z, 14.75);
+  assert.equal(seleccionats[0], ent.id);
+});
+
+test('Poliment v4 · comptador_sala amaga píndoles amb menú obert i evita solapament', async () => {
+  const { ComptadorSala } = await import('../src/contingut/ui/comptador_sala.js');
+  const { SALA, BANDOL } = await import('../src/nucli/contracte.js');
+  const crearEl = (tag = 'div', id = '') => Object.assign(crearNode(tag, id), {
+    offsetWidth: 160,
+    offsetHeight: 28,
+    _rect: { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 },
+    getBoundingClientRect() { return this._rect; },
+    querySelector() { return this._sub ??= crearEl('span'); },
+  });
+  const capa = crearEl('div', 'fets-comptador-sales');
+  const ui = crearEl('div', 'ui');
+  const pantalla = crearEl('div', 'fets-pantalla');
+  const ctx = nouContext();
+  ctx.doc = {
+    documentElement: { clientWidth: 1280, clientHeight: 720 },
+    body: { clientWidth: 1280, clientHeight: 720, appendChild() {} },
+    head: { appendChild() {} },
+    getElementById: (id) => (id === 'ui' ? ui : id === 'fets-pantalla' ? pantalla : null),
+    querySelector: () => null,
+    createElement: (t) => crearEl(t),
+  };
+  ctx.serveis.registrar('motor', {
+    monAPantalla: () => ({ x: 500, y: 300, visible: true }),
+  });
+  const s1 = ctx.sales.crear(SALA.SAC, [{ x: 10, z: 10 }], BANDOL.MONSTRES);
+  const s2 = ctx.sales.crear(SALA.RONDALLES, [{ x: 11, z: 10 }], BANDOL.MONSTRES);
+  assert.ok(s1 && s2);
+  const api = new ComptadorSala(ctx, { panell: false });
+  api.capa = capa;
+  const r1 = api.actualitzar(0);
+  assert.equal(r1.projeccions.length, 2);
+  const dy = Math.abs(r1.projeccions[0].y - r1.projeccions[1].y);
+  assert.ok(dy >= 30, `les píndoles veïnes s'han d'apilar sense encavalcar-se (dy=${dy})`);
+
+  ui.classList.add('fets-menu-obert');
+  const r2 = api.actualitzar(0);
+  assert.equal(r2.projeccions.length, 0, 'amb menú obert les píndoles han d’amagar-se');
+  for (const el of api._pills.values()) assert.equal(el.hidden, true);
+});
+
+test('Poliment v4 · onada_cares és clicable cap a la porta, KeyG hi va i bestiari prioritza retrats nets', async () => {
+  const { default: onadaCares } = await import('../src/contingut/ui/onada_cares.js');
+  const { default: bestiari } = await import('../src/contingut/ui/bestiari.js');
+  const ctx = nouContext();
+  const cameres = [];
+  ctx.bus.on(EV.CAMERA_ANAR, (d) => cameres.push(d));
+  const porta = ctx.dades.nivell.portaHerois;
+
+  const baseMod = contingut[0];
+  baseMod.ctx = ctx;
+  baseMod.servei = { _pantalla: 'joc' };
+  baseMod._tecla('KeyG');
+  assert.equal(cameres.length, 1);
+  assert.equal(cameres[0].x, porta.x + 0.5);
+  assert.equal(cameres[0].z, porta.z + 0.5);
+
+  const oc = onadaCares.init(ctx);
+  assert.equal(oc.anarALaPorta(), true);
+  assert.equal(cameres.length, 2);
+  assert.equal(cameres[1].x, porta.x + 0.5);
+  assert.equal(cameres[1].z, porta.z + 0.5);
+
+  const modB = Object.create(bestiari);
+  modB.ctx = ctx;
+  modB.doc = { createElement: (t) => crearNode(t) };
+  modB._estatImatges = new Map();
+  const article = crearNode('article');
+  const silueta = crearNode('div');
+  modB.muntarIlustracioISegell(article, silueta, { id: 'bubota', grup: 'monstres', monstre: true, vist: true });
+  const img = silueta.children[0];
+  assert.match(img.src, /recursos\/retrats\/retrat_bubota\.webp/);
+
+  const article2 = crearNode('article');
+  const silueta2 = crearNode('div');
+  modB.muntarIlustracioISegell(article2, silueta2, { id: 'papa_luna', grup: 'invasors', monstre: false, vist: true });
+  const img2 = silueta2.children[0];
+  assert.match(img2.src, /recursos_v1\/retrats\/retrat_papa_luna\.webp/);
+
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /\.fets-ajuda-graella/);
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  assert.match(textos['ajuda.tecles'], /G porta/);
+  assert.match(textos['ajuda.tecles'], /F pantalla completa/);
+});

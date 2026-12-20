@@ -145,10 +145,12 @@ export const CSS = `
   padding:8px 10px;border-radius:12px;border:1px solid var(--marc);
   background:linear-gradient(180deg,rgba(30,21,40,.92),rgba(20,14,28,.92));
   color:var(--os);font:500 12px/1.2 system-ui,sans-serif;box-shadow:0 10px 30px #0007;
-  backdrop-filter:blur(3px);max-width:min(46vw,420px);pointer-events:none}
+  backdrop-filter:blur(3px);max-width:min(46vw,420px);pointer-events:auto;cursor:pointer;
+  transition:border-color .2s,transform .15s}
+.fets-onada-cares:hover{border-color:#ffb84d}
 .fets-onada-cares[hidden]{display:none}
 .fets-onada-cares[data-ubicacio="dins"]{position:static;box-shadow:none;backdrop-filter:none;
-  background:none;border:0;padding:0;max-width:none}
+  background:none;border:0;padding:0;max-width:none;pointer-events:none;cursor:default}
 .fets-onada-cares__cap{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .fets-onada-cares__etiqueta{color:var(--foc);font-weight:700;letter-spacing:.04em;
   text-transform:uppercase;font-size:10px}
@@ -186,7 +188,7 @@ export class OnadaCares {
     this.ctx = ctx;
     this.ubicacio = ubicacio;
     this.contenidor = contenidor;
-    this.doc = ctx.document ?? (typeof document !== 'undefined' ? document : null);
+    this.doc = ctx?.doc ?? ctx?.document ?? (typeof document !== 'undefined' ? document : null);
     this.el = null;
     this._num = null;
     this._t = 0;
@@ -215,6 +217,18 @@ export class OnadaCares {
     const caixa = d.createElement('div');
     caixa.className = 'fets-onada-cares';
     caixa.dataset.ubicacio = this.ubicacio === 'dins' ? 'dins' : 'dreta-dalt';
+    if (this.ubicacio !== 'dins') {
+      caixa.title = "Clica per a mirar la porta d'entrada (G)";
+      caixa.setAttribute?.('role', 'button');
+      caixa.setAttribute?.('tabindex', '0');
+      caixa.addEventListener?.('click', () => this.anarALaPorta());
+      caixa.addEventListener?.('keydown', (ev) => {
+        if (ev?.key === 'Enter' || ev?.key === ' ') {
+          ev.preventDefault?.();
+          this.anarALaPorta();
+        }
+      });
+    }
     caixa.innerHTML = '<div class="fets-onada-cares__cap">'
       + `<span class="fets-onada-cares__etiqueta">${escapar(this.etiqueta())}</span>`
       + '<span class="fets-onada-cares__nom"></span>'
@@ -307,6 +321,15 @@ export class OnadaCares {
 
   mostrar() { if (this.el) this.el.caixa.hidden = false; }
   amagar() { if (this.el) this.el.caixa.hidden = true; }
+
+  /** Mou la càmera cap a la porta d'entrada dels invasors. */
+  anarALaPorta() {
+    const porta = this.ctx?.dades?.nivell?.portaHerois;
+    if (!porta) return false;
+    this.ctx?.bus?.emit?.('camera:anar', { x: porta.x + 0.5, z: porta.z + 0.5, suau: true });
+    this.ctx?.bus?.emit?.('so:reproduir', { nom: 'clic' });
+    return true;
+  }
 
   /** Foto per a les proves i per a depurar. */
   estat() {

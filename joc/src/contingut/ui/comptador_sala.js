@@ -323,9 +323,40 @@ export class ComptadorSala {
 
     const ample = d.documentElement?.clientWidth ?? d.body?.clientWidth ?? 1280;
     const alt = d.documentElement?.clientHeight ?? d.body?.clientHeight ?? 760;
+    const uiEl = d.getElementById?.('ui');
+    const pantallaEl = d.getElementById?.('fets-pantalla');
+    const estatMobil = uiEl?.dataset?.mobil;
+    const ocultPerUi = !!uiEl?.classList?.contains?.('fets-menu-obert')
+      || !!pantallaEl?.classList?.contains?.('oberta')
+      || (!!estatMobil && estatMobil !== 'joc');
+
     const panell = d.getElementById?.('fets-panell');
     const rp = panell?.getBoundingClientRect?.();
     this._panellRect = rp && rp.width > 0 ? rp : null;
+
+    const obstacles = [];
+    const afegirObstacle = (el) => {
+      if (!el?.getBoundingClientRect) return;
+      const r = el.getBoundingClientRect();
+      if (r && r.width > 0 && r.height > 0) obstacles.push(r);
+    };
+    const hudRect = d.getElementById?.('fets-hud')?.getBoundingClientRect?.();
+    const objEl = d.getElementById?.('fets-objectiu');
+    const objRect = objEl?.style?.display !== 'none' ? objEl?.getBoundingClientRect?.() : null;
+    const topMin = Math.max(
+      84,
+      (hudRect?.bottom ?? 52) + 30,
+      objRect?.height > 0 ? objRect.bottom + 34 : 0,
+    );
+    const iaiaEl = d.querySelector?.('.fets-iaia');
+    if (iaiaEl && (iaiaEl.querySelector?.('.fets-iaia-bafarada.visible') || iaiaEl.querySelector?.('.fets-iaia-retrats'))) {
+      afegirObstacle(iaiaEl);
+    }
+    afegirObstacle(d.querySelector?.('.fets-info.visible'));
+    afegirObstacle(d.querySelector?.('#fets-minimapa.obert'));
+    afegirObstacle(d.querySelector?.('.fets-onada-cares:not([hidden])'));
+
+    const colLocades = [];
 
     for (const sala of this.sales()) {
       // 1) La mida es mira SEMPRE, encara que la sala no es pinte: si no,
@@ -335,6 +366,8 @@ export class ComptadorSala {
         this._celebrar(sala);
       }
       this._mides.set(sala.tipus, sala.mida);
+
+      if (ocultPerUi) continue;
 
       // 2) Ara sí: què es pinta.
       const falten = this.falten(sala);
@@ -374,24 +407,60 @@ export class ComptadorSala {
       //    quedar amb el cartell mig fora.
       el.hidden = false;
       const mig = (el.offsetWidth || 120) / 2;
+      const altPill = el.offsetHeight || 28;
       let x = Math.min(Math.max(xy.x, mig + 6), Math.max(mig + 6, ample - mig - 6));
-      const y = Math.min(Math.max(xy.y, 28), Math.max(28, alt - 6));
+      let y = Math.min(Math.max(xy.y, topMin), Math.max(topMin, alt - 6));
+
+      const topaCaixa = (xc, yc, r, marge = 8) => xc + mig > r.left - marge && xc - mig < r.right + marge
+        && yc > r.top - marge && (yc - altPill) < r.bottom + marge;
+
       // Davall del panell de construcció no es llig res. I ací està el detall:
       // una sala de la vora esquerra té el punt fora de pantalla, el topall de
       // dalt l'arrossega cap a dins i el cartell acaba damunt del panell. Per
       // això la comprovació es fa DESPRÉS de topar, amb la caixa de veritat.
-      if (this._panellRect) {
-        const rp = this._panellRect;
-        const dalt = y - (el.offsetHeight || 30), baix = y;
-        const topa = (xc) => xc + mig > rp.left - 8 && xc - mig < rp.right + 8
-          && baix > rp.top - 8 && dalt < rp.bottom + 8;
-        if (topa(x)) {
-          // Se'l trau cap a la dreta del panell, que sí que es pot vore.
-          const fora = rp.right + 8 + mig;
-          if (fora + mig <= ample - 6) x = fora;
-          else { el.hidden = true; continue; }
+      if (this._panellRect && topaCaixa(x, y, this._panellRect)) {
+        const fora = this._panellRect.right + 8 + mig;
+        if (fora + mig <= ample - 6) x = fora;
+        else { el.hidden = true; continue; }
+      }
+
+      // Evita xocs amb la Iaia, la fitxa d'info, el minimapa i la pròxima onada.
+      let amagat = false;
+      for (const obs of obstacles) {
+        if (!topaCaixa(x, y, obs, 6)) continue;
+        const esquerra = obs.left - 10 - mig;
+        if (obs.left > ample * 0.45 && esquerra - mig >= 6) {
+          x = esquerra;
+        } else {
+          const daltObs = obs.top - 8;
+          if (daltObs >= topMin) y = daltObs;
+          else { amagat = true; break; }
+        }
+        if (this._panellRect && topaCaixa(x, y, this._panellRect)) {
+          amagat = true;
+          break;
         }
       }
+      if (amagat) { el.hidden = true; continue; }
+
+      // Apila etiquetes pròximes sense encavalcar-les.
+      const xocaAltra = (xc, yc) => colLocades.some((c) => (
+        xc + mig > c.esq - 6 && xc - mig < c.dre + 6 && yc > c.dalt - 4 && (yc - altPill) < c.baix + 4
+      ));
+      let intents = 0;
+      while (xocaAltra(x, y) && intents < 6) {
+        const novaAmunt = y - altPill - 6;
+        if (novaAmunt >= topMin) y = novaAmunt;
+        else y += altPill + 6;
+        intents++;
+      }
+      const limitBaix = this._panellRect ? this._panellRect.top - 8 : alt - 6;
+      if (y > limitBaix || y < topMin - 4 || xocaAltra(x, y)) {
+        el.hidden = true;
+        continue;
+      }
+
+      colLocades.push({ esq: x - mig, dre: x + mig, dalt: y - altPill, baix: y });
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
       vistos.add(sala.tipus);
       projeccions.push({ id: sala.id, tipus: sala.tipus, x, y, estat: el.dataset.estat });

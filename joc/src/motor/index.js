@@ -220,6 +220,7 @@ const motor = {
       anarA: (x, z, suau = true) => this.cameraCtl.anarA(x, z, suau),
       monAPantalla: (x, y, z) => this.cameraCtl.monAPantalla(x, y, z),
       casellaSotaCursor: () => this.entrada.casellaSotaCursor(),
+      rectangleActual: () => this.entrada.rectangleActual(),
       visualDe: (id) => this.sincronitzador.visualDe(id),
       // BUG-CAVAR: quantes parets estan marcades i quantes crides costa la marca.
       marques: () => this.marques.estadistiques(),

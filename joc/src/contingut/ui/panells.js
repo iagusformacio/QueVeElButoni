@@ -165,6 +165,7 @@ const modul = {
     // quan hi ha eina triada (`modeTipus`) el marc esdevé hit target.
     amfit.classList?.remove('interactiu');
     amfit.innerHTML = `
+      <div class="fets-previsio" id="fets-previsio" hidden aria-live="polite"></div>
       <div class="fets-sanefa" aria-hidden="true"></div>
       <div class="fets-pestanyes" id="fets-pestanyes">
         <button class="fets-plegar interactiu" id="fets-plegar" type="button" aria-expanded="true"></button>
@@ -174,6 +175,7 @@ const modul = {
         <span class="fets-recerca" id="fets-recerca"></span>
         <button class="fets-vendre interactiu" id="fets-vendre" type="button"></button>
       </div>`;
+    this.previsioEl = this.doc?.getElementById?.('fets-previsio');
     this.pestanyes = this.doc?.getElementById?.('fets-pestanyes');
     this.contingut = this.doc?.getElementById?.('fets-contingut');
     this.recercaEl = this.doc?.getElementById?.('fets-recerca');
@@ -265,8 +267,16 @@ const modul = {
 
   /** El fons només captura el punter quan hi ha una eina (modeTipus) triada. */
   _actualitzarCaptura() {
+    const mode = this.ctx?.estat?.jugador?.mode ?? MODE.MA;
     const hiHaEina = !!this.ctx?.estat?.jugador?.modeTipus;
     this.arrel?.classList?.toggle('interactiu', hiHaEina);
+    this._ultimaPrevisio = null;
+    if (mode === MODE.MA && this.previsioEl) {
+      this.previsioEl.hidden = true;
+      this.previsioEl.classList?.remove?.('sense-fons');
+    } else if (this.previsioEl) {
+      this._pintarPrevisio();
+    }
   },
 
   /** Canvia de pestanya (0 Sales, 1 Pirotècnia, 2 Encanteris, 3 Criatures). */
@@ -349,6 +359,18 @@ const modul = {
     tip.textContent = this.textTooltip(item, bloquejat);
     b.appendChild(tip);
 
+    const ancorarTip = () => {
+      if (!this.arrel?.getBoundingClientRect || !b.getBoundingClientRect) return;
+      const rectPanell = this.arrel.getBoundingClientRect();
+      const rectBoto = b.getBoundingClientRect();
+      if (!rectPanell?.width || !rectBoto?.width) return;
+      const centre = rectBoto.left - rectPanell.left + rectBoto.width / 2;
+      const marge = Math.min(155, rectPanell.width / 2);
+      const x = Math.max(marge, Math.min(Math.max(marge, rectPanell.width - marge), centre));
+      b.style?.setProperty?.('--tip-x', `${Math.round(x)}px`);
+    };
+    b.addEventListener('pointerenter', ancorarTip);
+    b.addEventListener('focus', ancorarTip);
     b.addEventListener('click', () => this.clic(item, bloquejat));
     parent.appendChild(b);
   },
@@ -381,11 +403,119 @@ const modul = {
       const e = llista[pas % llista.length];
       this.cicleCriatura.set(item.tipus, pas);
       this.so('agafar', { volum: 0.6 });
-      ctx.bus.emit(EV.CAMERA_ANAR, { x: (e.x ?? 0) + 0.5, z: (e.z ?? 0) + 0.5, suau: true });
+      const x = Number.isFinite(e.x) ? e.x : 0;
+      const z = Number.isFinite(e.z) ? e.z : 0;
+      ctx.bus.emit(EV.CAMERA_ANAR, { x, z, suau: true });
+      this.servei?.seleccionarInfo?.(e.id);
+      return;
+    }
+    if (item.mode && ctx.estat.jugador.mode === item.mode && ctx.estat.jugador.modeTipus === item.tipus) {
+      this.so('clic');
+      if (this.servei?.posarMode) this.servei.posarMode(MODE.MA, null);
       return;
     }
     this.so('clic');
     if (this.servei?.posarMode) this.servei.posarMode(item.mode, item.tipus);
+  },
+
+  /** Mostra un resum viu de caselles vàlides i cost total damunt del panell. */
+  _pintarPrevisio() {
+    const el = this.previsioEl;
+    if (!el) return;
+    const { ctx } = this;
+    const mode = ctx?.estat?.jugador?.mode ?? MODE.MA;
+    const tipus = ctx?.estat?.jugador?.modeTipus ?? null;
+    if (mode === MODE.MA) {
+      el.hidden = true;
+      el.classList?.remove?.('sense-fons');
+      this._ultimaPrevisio = '';
+      return;
+    }
+    if (mode === MODE.VENDRE) {
+      const msg = 'Mode vendre · clica una sala, trampa o porta per a recuperar caramels (clic dret cancel·la)';
+      if (this._ultimaPrevisio !== msg) {
+        this._ultimaPrevisio = msg;
+        el.textContent = msg;
+        el.classList?.remove?.('sense-fons');
+        el.hidden = false;
+      }
+      return;
+    }
+    if (!tipus) {
+      el.hidden = true;
+      el.classList?.remove?.('sense-fons');
+      this._ultimaPrevisio = '';
+      return;
+    }
+    const cat = mode === MODE.SALA ? 'sala'
+      : mode === MODE.TRAMPA ? 'trampa'
+        : mode === MODE.PORTA ? 'porta'
+          : mode === MODE.ENCANTERI ? 'encanteri' : null;
+    if (!cat) { el.hidden = true; return; }
+    const joc = this.joc();
+    const costUnit = costDe(ctx, joc, { categoria: cat, tipus });
+    const clauNom = `${cat}.${tipus}.nom`;
+    const nom = ctx.t.te?.(clauNom) ? ctx.t(clauNom) : tipus;
+    const motor = ctx.serveis?.obtenir?.('motor');
+    const rect = mode === MODE.SALA ? (motor?.rectangleActual?.() ?? null) : null;
+    const casella = motor?.casellaSotaCursor?.() ?? ctx.estat?.jugador?.casellaSobre ?? null;
+
+    let totalCaselles = 0;
+    let valides = 0;
+    if (rect) {
+      const maxArrossegar = ctx.dades?.equilibri?.jugabilitat?.construccio?.maximCasellesPerArrossegar ?? 64;
+      const xa = Math.min(rect.x0, rect.x1);
+      const xb = Math.max(rect.x0, rect.x1);
+      const za = Math.min(rect.z0, rect.z1);
+      const zb = Math.max(rect.z0, rect.z1);
+      for (let z = za; z <= zb; z++) {
+        for (let x = xa; x <= xb; x++) {
+          totalCaselles++;
+          if (valides >= maxArrossegar) continue;
+          if (!joc?.potConstruir || joc.potConstruir(mode, tipus, x, z)?.ok !== false) valides++;
+        }
+      }
+    } else if (casella && Number.isInteger(casella.x) && Number.isInteger(casella.z)) {
+      totalCaselles = 1;
+      if (!joc?.potConstruir || joc.potConstruir(mode, tipus, casella.x, casella.z)?.ok !== false) valides = 1;
+    }
+
+    const mult = valides > 0 ? valides : 1;
+    const totalCar = (costUnit.caramels ?? 0) * mult;
+    const totalPor = (costUnit.por ?? 0) * mult;
+    const caramelsAct = Math.floor(ctx.estat?.recursos?.caramels ?? 0);
+    const porAct = Math.floor(ctx.estat?.recursos?.por ?? 0);
+    const faltenCar = totalCar > caramelsAct ? totalCar - caramelsAct : 0;
+    const faltenPor = totalPor > porAct ? totalPor - porAct : 0;
+    const senseFons = faltenCar > 0 || faltenPor > 0;
+    const fmt = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    const parts = [nom];
+    if (totalCaselles > 0) {
+      if (mode === MODE.SALA) {
+        parts.push(valides === 1 ? '1 casella vàlida' : `${valides} caselles vàlides`);
+      } else if (valides === 0) {
+        parts.push('no es pot posar ací');
+      }
+    }
+    const costos = [];
+    if (totalCar > 0) costos.push(`${fmt(totalCar)} caramels`);
+    if (totalPor > 0) costos.push(`${fmt(totalPor)} Por`);
+    if (costos.length) {
+      let txtCost = costos.join(' + ');
+      if (faltenCar > 0 && faltenPor > 0) txtCost += ` (te'n falten ${fmt(faltenCar)} caramels i ${fmt(faltenPor)} Por)`;
+      else if (faltenCar > 0) txtCost += ` (te'n falten ${fmt(faltenCar)})`;
+      else if (faltenPor > 0) txtCost += ` (te'n falten ${fmt(faltenPor)} Por)`;
+      parts.push(txtCost);
+    }
+    const text = `${parts.join(' · ')} · clic dret cancel·la`;
+    const clau = `${text}|${senseFons ? 1 : 0}`;
+    if (this._ultimaPrevisio !== clau) {
+      this._ultimaPrevisio = clau;
+      el.textContent = text;
+      el.classList?.toggle?.('sense-fons', senseFons);
+      el.hidden = false;
+    }
   },
 
   /** Recerca en curs i percentatge, sempre amb textos de ctx.t(). */
@@ -400,6 +530,11 @@ const modul = {
 
   /** @param {number} dt @param {object} ctx */
   frame(dt) {
+    this._acumPrevisio = (this._acumPrevisio ?? 0) + dt;
+    if (this._acumPrevisio >= 0.1) {
+      this._acumPrevisio = 0;
+      if ((this.ctx?.estat?.jugador?.mode ?? MODE.MA) !== MODE.MA) this._pintarPrevisio();
+    }
     this._acumulat = (this._acumulat ?? 0) + dt;
     if (this._acumulat < 0.4) return;
     this._acumulat = 0;

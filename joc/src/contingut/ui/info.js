@@ -135,6 +135,15 @@ const modul = {
       this.ultimId = null;
       amfit.classList.remove('visible');
     });
+    const serveiUi = ctx.serveis?.obtenir?.('ui');
+    if (serveiUi) {
+      Object.assign(serveiUi, {
+        seleccionarInfo: (id) => {
+          this.seleccionat = id ?? null;
+          this.pintar();
+        },
+      });
+    }
   },
 
   /** Entitat a mostrar: primer la seleccionada, després la més pròxima al cursor. */

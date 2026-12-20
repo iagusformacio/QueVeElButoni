@@ -257,6 +257,13 @@ const base = {
       }
       return;
     }
+    if (codi === 'KeyG') {
+      const porta = ctx.dades?.nivell?.portaHerois;
+      if (porta) {
+        ctx.bus.emit(EV.CAMERA_ANAR, { x: porta.x + 0.5, z: porta.z + 0.5, suau: true });
+      }
+      return;
+    }
   },
 
   /** Fallback de pestanya mentre panells.js no ha mutat el servei. */

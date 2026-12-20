@@ -687,6 +687,36 @@ const modul = {
     this.titol(cos, t('ajuda.titol'));
     this.linia(cos, 'ajuda.text');
     this.linia(cos, 'ajuda.tecles');
+    const graella = this.doc.createElement('div');
+    graella.className = 'fets-ajuda-graella';
+    const afegirBloc = (titolTxt, punts) => {
+      const bloc = this.doc.createElement('section');
+      bloc.className = 'fets-ajuda-bloc';
+      const h3 = this.doc.createElement('h3');
+      h3.textContent = titolTxt;
+      bloc.appendChild(h3);
+      const ul = this.doc.createElement('ul');
+      for (const txt of punts) {
+        const li = this.doc.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+      }
+      bloc.appendChild(ul);
+      graella.appendChild(bloc);
+    };
+    afegirBloc('Ratolí i teclat', [
+      'Clic esquerre / arrossegar: marca parets per a cavar o construïx sales en bloc.',
+      'Clic dret sobre un monstre: espardenyada (si no portes ningú a la Mà).',
+      'WASD / fletxes o botó del mig: mou la càmera · Q/E o roda: gira i aproxima.',
+      'H: torna a la Perola · G: mira la porta dels invasors · F: pantalla completa.',
+    ]);
+    afegirBloc('Mòbil i tauleta', [
+      'Un dit sobre terra mou la càmera; sobre una paret la marca per a cavar.',
+      'Dos dits: pessiga per a apropar/allunyar i gira el mapa.',
+      'Mantenir el dit sobre un monstre l’agafa amb la Mà; doble toc dona espardenyada.',
+      'Barra inferior: obri Sales, Mapa, Guia i Eines (també pantalla completa).',
+    ]);
+    cos.appendChild(graella);
     const g = this.grup(cos);
     this.boto(g, 'ajuda.tornar', () => this.servei.tancar());
     this.boto(g, 'menu.tornar', () => this.servei.tancar(), true);
