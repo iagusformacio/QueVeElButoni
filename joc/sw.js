@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v28-20261221-mobil-tactil';
+const VERSIO = 'butoni-v29-20261221-menu-dreta-jugabilitat';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 

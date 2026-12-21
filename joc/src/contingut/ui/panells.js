@@ -11,7 +11,7 @@
  * Mutem el servei 'ui' amb Object.assign (no el tornem a registrar).
  */
 import {
-  EV, MODE, TRAMPA, PORTA, ENCANTERI, SALES_CONSTRUIBLES,
+  EV, MODE, SALA, BANDOL, TERRENY, TRAMPA, PORTA, ENCANTERI, SALES_CONSTRUIBLES,
   CATEGORIA, VERSIO_CONTRACTE,
 } from '../../nucli/contracte.js';
 
@@ -135,15 +135,38 @@ function recercaDe(ctx, joc) {
   return { tipus: r.tipus, punts: r.punts ?? 0, cost: r.cost || pas?.cost || 0 };
 }
 
+const SALES_GRANS_RESERVA = new Set(['sac', 'trinquet', 'rondalles', 'taller', 'raco', 'bar']);
+
+/** La sala demana almenys 9 caselles (3×3) per a funcionar o atraure el monstre? */
+function esSalaGran(ctx, tipus) {
+  if (!tipus) return false;
+  const minima = ctx?.dades?.equilibri?.sales?.[tipus]?.midaMinima;
+  if (Number.isFinite(minima) && minima >= 9) return true;
+  const atraccio = ctx?.dades?.equilibri?.atraccio ?? {};
+  for (const regles of Object.values(atraccio)) {
+    const q = regles?.sales?.[tipus];
+    if (Number.isFinite(q) && q >= 9) return true;
+  }
+  return SALES_GRANS_RESERVA.has(tipus);
+}
+
+/** Relació alerta → sala que resol el problema al menú de la dreta. */
+const ALERTA_A_SALA = Object.freeze({
+  sac_ple: 'sac',
+  gana: 'forn',
+  son: 'cau',
+  sense_lloc: 'cau',
+});
+
 /** Firma lleugera per a no redibuixar el panell a cada fotograma. */
-function firma(ctx, pestanya, items, joc, recerca) {
-  const estatMode = `${ctx.estat.jugador.mode}:${ctx.estat.jugador.modeTipus ?? ''}`;
+function firma(ctx, pestanya, items, joc, recerca, recomanat = null) {
+  const estatMode = `${ctx.estat.jugador.mode}:${ctx.estat.jugador.modeTipus ?? ''}:${ctx.estat.jugador.segell3x3 ? 1 : 0}`;
   const dades = items.map((it) => {
     const c = costDe(ctx, joc, it);
     return [it.tipus, desbloquejatDe(ctx, joc, it) ? 1 : 0, c.caramels, c.por, it.total ?? 0];
   });
   const r = recerca ? [recerca.tipus, Math.floor(recerca.punts), recerca.cost] : null;
-  return JSON.stringify([pestanya, estatMode, r, dades]);
+  return JSON.stringify([pestanya, estatMode, r, recomanat, dades]);
 }
 
 const modul = {
@@ -167,20 +190,29 @@ const modul = {
     amfit.innerHTML = `
       <div class="fets-previsio" id="fets-previsio" hidden aria-live="polite"></div>
       <div class="fets-sanefa" aria-hidden="true"></div>
+      <div class="fets-safata-ma" id="fets-safata-ma" hidden></div>
       <div class="fets-pestanyes" id="fets-pestanyes">
         <button class="fets-plegar interactiu" id="fets-plegar" type="button" aria-expanded="true"></button>
       </div>
       <div class="fets-contingut" id="fets-contingut"></div>
       <div class="fets-peu-panell">
+        <button class="fets-ma-boto interactiu" id="fets-ma-boto" type="button"></button>
+        <button class="fets-segell3x3 interactiu" id="fets-segell3x3" type="button" hidden></button>
         <span class="fets-recerca" id="fets-recerca"></span>
         <button class="fets-vendre interactiu" id="fets-vendre" type="button"></button>
       </div>`;
     this.previsioEl = this.doc?.getElementById?.('fets-previsio');
+    this.safataMaEl = this.doc?.getElementById?.('fets-safata-ma');
     this.pestanyes = this.doc?.getElementById?.('fets-pestanyes');
     this.contingut = this.doc?.getElementById?.('fets-contingut');
+    this.maBotoEl = this.doc?.getElementById?.('fets-ma-boto');
+    this.segellEl = this.doc?.getElementById?.('fets-segell3x3');
     this.recercaEl = this.doc?.getElementById?.('fets-recerca');
     this.vendreEl = this.doc?.getElementById?.('fets-vendre');
     this.servei = ctx.serveis.obtenir('ui');
+    this._recomanat = null;
+    this._cursor = null;
+    this._vetaInicial = null;
     this._actualitzarCaptura();
     if (!this.pestanyes || !this.contingut) return;
 
@@ -211,12 +243,34 @@ const modul = {
     }
     this._posarPlegat(this.plegat, true);
 
+    if (this.maBotoEl) {
+      this.maBotoEl.textContent = '🖐️ Mà / Cavar';
+      this.maBotoEl.title = 'Torna al mode Mà per cavar parets i agafar monstres (Esc / clic dret)';
+      this.maBotoEl.addEventListener?.('click', () => {
+        this.so('clic');
+        if (this.servei?.posarMode) this.servei.posarMode(MODE.MA, null);
+      });
+    }
+    if (this.segellEl) {
+      this.segellEl.textContent = '📐 3×3: NO';
+      this.segellEl.title = 'Posa sales de 3×3 amb un sol clic (o mantín Shift)';
+      this.segellEl.addEventListener?.('click', () => {
+        this.so('clic');
+        if (ctx.estat?.jugador) ctx.estat.jugador.segell3x3 = !ctx.estat.jugador.segell3x3;
+        this._forcar = true;
+        this.pintar();
+        this._pintarPrevisio();
+      });
+    }
+
     this.vendreEl.textContent = ctx.t('ui.vendre');
     this.vendreEl.title = ctx.t('ui.vendre');
     this.vendreEl.addEventListener('click', () => {
       this.so('vendre');
       if (this.servei?.posarMode) this.servei.posarMode(MODE.VENDRE, null);
     });
+
+    this._muntarAjudesWeb();
 
     // P0-11/F.11: mutem el servei 'ui' existent, no en registrem un altre.
     if (this.servei) {
@@ -235,9 +289,74 @@ const modul = {
         this._forcar = true;
       });
     }
+    ctx.bus.on(EV.MA_AGAFAT, () => this._actualitzarSafataMa());
+    ctx.bus.on(EV.MA_DEIXAT, () => this._actualitzarSafataMa());
+    ctx.bus.on(EV.ALERTA, (d) => {
+      const sala = ALERTA_A_SALA[d?.tipus];
+      if (!sala) return;
+      this._recomanat = { tipus: sala, fins: Date.now() + 14000 };
+      this._forcar = true;
+      this.pintar();
+    });
+    ctx.bus.on(EV.JOC_INICI, () => this._buscarVetaInicial());
+    ctx.bus.on(EV.MAPA_CANVI, (d) => {
+      if (this._vetaInicial && Number.isInteger(d?.x) && Number.isInteger(d?.z) && ctx.mapa?.marcat?.(d.x, d.z)) {
+        this._vetaInicial = null;
+        if (this.pistaVetaEl) this.pistaVetaEl.hidden = true;
+      }
+    });
+    ctx.bus.on(EV.MAPA_CANVI_LOT, () => {
+      if (!this._vetaInicial) return;
+      const v = this._vetaInicial;
+      if (ctx.mapa?.marcat?.(v.x, v.z)) {
+        this._vetaInicial = null;
+        if (this.pistaVetaEl) this.pistaVetaEl.hidden = true;
+      }
+    });
     this._silenci = true;
     this.pestanya(0);
     this._silenci = false;
+    this._actualitzarSafataMa();
+  },
+
+  /** Munta les ajudes exclusives d'escriptori: pista sota el cursor i veta inicial. */
+  _muntarAjudesWeb() {
+    const uiEl = this.doc?.getElementById?.('ui');
+    if (!uiEl || !this.doc?.createElement) return;
+    let pc = this.doc.getElementById?.('fets-pista-cursor') ?? null;
+    if (!pc) {
+      pc = this.doc.createElement('div');
+      pc.id = 'fets-pista-cursor';
+      pc.className = 'fets-pista-cursor';
+      pc.hidden = true;
+      uiEl.appendChild(pc);
+    }
+    let pv = this.doc.getElementById?.('fets-pista-veta') ?? null;
+    if (!pv) {
+      pv = this.doc.createElement('div');
+      pv.id = 'fets-pista-veta';
+      pv.className = 'fets-pista-veta';
+      pv.hidden = true;
+      uiEl.appendChild(pv);
+    }
+    this.uiEl = uiEl;
+    this.pistaCursorEl = pc;
+    this.pistaVetaEl = pv;
+    const win = this.doc.defaultView;
+    if (win?.addEventListener && !this._cursorListener) {
+      this._cursorListener = (ev) => {
+        if (ev?.pointerType === 'touch') {
+          this._cursor = null;
+          if (this.pistaCursorEl) this.pistaCursorEl.hidden = true;
+          return;
+        }
+        const sobreUi = !!ev?.target?.closest?.(
+          '.interactiu, #fets-panell, #fets-hud, .fets-onada-cares, #fets-minimapa, #fets-info, .fets-tut-objectiu, .fets-pantalla, .fets-iaia',
+        );
+        this._cursor = { x: ev.clientX, y: ev.clientY, sobreUi };
+      };
+      win.addEventListener('pointermove', this._cursorListener, { passive: true });
+    }
   },
 
   /** Emmagatzematge del navegador, si n'hi ha (pot estar prohibit: mai llancem). */
@@ -307,7 +426,9 @@ const modul = {
     const joc = this.joc();
     const items = elements(ctx, pestanya, joc);
     const recerca = recercaDe(ctx, joc);
-    const f = firma(ctx, pestanya, items, joc, recerca);
+    const recomanatActiu = this._recomanat && Date.now() < this._recomanat.fins ? this._recomanat.tipus : null;
+    if (!recomanatActiu) this._recomanat = null;
+    const f = firma(ctx, pestanya, items, joc, recerca, recomanatActiu);
     if (f === this._firma && !this._forcar) return;
     this._firma = f;
     this._forcar = false;
@@ -322,6 +443,16 @@ const modul = {
       contingut.appendChild(buit);
     }
     this.pintarPeu(recerca);
+    if (this.maBotoEl) this.maBotoEl.classList?.toggle?.('actiu', modeActual === MODE.MA);
+    if (this.segellEl) {
+      const mostrarSegell = modeActual === MODE.SALA && esSalaGran(ctx, tipusActual);
+      this.segellEl.hidden = !mostrarSegell;
+      if (mostrarSegell) {
+        const actiu = !!ctx.estat?.jugador?.segell3x3;
+        this.segellEl.textContent = actiu ? '📐 3×3: SÍ' : '📐 3×3: NO';
+        this.segellEl.classList?.toggle?.('actiu', actiu);
+      }
+    }
     if (this.vendreEl) this.vendreEl.classList.toggle('actiu', modeActual === MODE.VENDRE);
   },
 
@@ -332,7 +463,9 @@ const modul = {
     b.type = 'button';
     const bloquejat = !desbloquejatDe(ctx, joc, item);
     const actiu = item.mode && modeActual === item.mode && tipusActual === item.tipus;
-    b.className = `fets-element interactiu${bloquejat ? ' bloquejat' : ''}${actiu ? ' actiu' : ''}`;
+    const recomanat = !!(this._recomanat && Date.now() < this._recomanat.fins
+      && item.categoria === 'sala' && item.tipus === this._recomanat.tipus);
+    b.className = `fets-element interactiu${bloquejat ? ' bloquejat' : ''}${actiu ? ' actiu' : ''}${recomanat ? ' recomanat' : ''}`;
     b.dataset.tipus = item.tipus;
     b.dataset.categoria = item.categoria;
 
@@ -368,6 +501,9 @@ const modul = {
       const marge = Math.min(155, rectPanell.width / 2);
       const x = Math.max(marge, Math.min(Math.max(marge, rectPanell.width - marge), centre));
       b.style?.setProperty?.('--tip-x', `${Math.round(x)}px`);
+      const altFin = this.doc?.defaultView?.innerHeight ?? 720;
+      const cy = Math.max(76, Math.min(altFin - 76, rectBoto.top + rectBoto.height / 2));
+      b.style?.setProperty?.('--tip-y', `${Math.round(cy)}px`);
     };
     b.addEventListener('pointerenter', ancorarTip);
     b.addEventListener('focus', ancorarTip);
@@ -462,12 +598,13 @@ const modul = {
 
     let totalCaselles = 0;
     let valides = 0;
-    if (rect) {
+    const segell = !rect && mode === MODE.SALA && !!ctx.estat?.jugador?.segell3x3 && casella;
+    if (rect || segell) {
       const maxArrossegar = ctx.dades?.equilibri?.jugabilitat?.construccio?.maximCasellesPerArrossegar ?? 64;
-      const xa = Math.min(rect.x0, rect.x1);
-      const xb = Math.max(rect.x0, rect.x1);
-      const za = Math.min(rect.z0, rect.z1);
-      const zb = Math.max(rect.z0, rect.z1);
+      const xa = rect ? Math.min(rect.x0, rect.x1) : casella.x - 1;
+      const xb = rect ? Math.max(rect.x0, rect.x1) : casella.x + 1;
+      const za = rect ? Math.min(rect.z0, rect.z1) : casella.z - 1;
+      const zb = rect ? Math.max(rect.z0, rect.z1) : casella.z + 1;
       for (let z = za; z <= zb; z++) {
         for (let x = xa; x <= xb; x++) {
           totalCaselles++;
@@ -528,16 +665,223 @@ const modul = {
     recercaEl.textContent = ctx.t('ui.recerca', { nom: ctx.t(`recerca.${recerca.tipus}.nom`), p });
   },
 
+  /** Safata amb els monstres que portes a la Mà i botó ràpid «Al Cau». */
+  _actualitzarSafataMa() {
+    const el = this.safataMaEl;
+    if (!el) return;
+    const { ctx } = this;
+    const ids = ctx?.estat?.jugador?.ma ?? [];
+    if (!ids.length) {
+      el.hidden = true;
+      this._firmaMa = '';
+      return;
+    }
+    const ultim = ctx.entitats?.get?.(ids[ids.length - 1]);
+    const clauNom = ultim ? `monstre.${ultim.tipus}.nom` : '';
+    const nom = clauNom && ctx.t?.te?.(clauNom) ? ctx.t(clauNom) : 'Monstre';
+    const firmaMa = `${ids.length}:${ultim?.id ?? ''}`;
+    if (this._firmaMa === firmaMa) { el.hidden = false; return; }
+    this._firmaMa = firmaMa;
+    el.replaceChildren?.();
+    const txt = this.doc.createElement('div');
+    txt.className = 'fets-safata-ma__txt';
+    txt.textContent = ids.length > 1
+      ? `🖐️ En la Mà: ${nom} (×${ids.length})`
+      : `🖐️ En la Mà: ${nom}`;
+    const ajuda = this.doc.createElement('div');
+    ajuda.className = 'fets-safata-ma__ajuda';
+    ajuda.textContent = 'Clic dret al mapa per soltar (al Cau dorm i es cura)';
+    const boto = this.doc.createElement('button');
+    boto.type = 'button';
+    boto.className = 'fets-safata-cau interactiu';
+    boto.textContent = '🛏️ Deixar al Cau';
+    boto.addEventListener?.('click', () => this._soltarMaAlCau());
+    el.appendChild(txt);
+    el.appendChild(ajuda);
+    el.appendChild(boto);
+    el.hidden = false;
+  },
+
+  /** Deixa el monstre de dalt de la Mà en una casella lliure del teu Cau. */
+  _soltarMaAlCau() {
+    const { ctx } = this;
+    const ids = ctx?.estat?.jugador?.ma ?? [];
+    if (!ids.length) return false;
+    const ent = ctx.entitats?.get?.(ids[ids.length - 1]);
+    if (!ent) return false;
+    const caus = ctx.sales?.perTipus?.(SALA.CAU, BANDOL.MONSTRES) ?? [];
+    const caselles = [];
+    for (const sala of caus) for (const c of sala.caselles ?? []) caselles.push(c);
+    if (!caselles.length) {
+      this.servei?.avis?.('Construïx primer un Cau!');
+      ctx.bus?.emit?.(EV.ALERTA, { tipus: 'sense_lloc', x: Math.floor(ent.x), z: Math.floor(ent.z) });
+      return false;
+    }
+    const ocupada = (c) => (ctx.entitats?.perCategoria?.(CATEGORIA.MONSTRE) ?? []).some((m) => (
+      m.id !== ent.id && !m.enMa && Math.floor(m.x) === c.x && Math.floor(m.z) === c.z && m.anim === 'dormir'
+    ));
+    const desti = caselles.find((c) => !ocupada(c)) ?? caselles[0];
+    const ok = !!ctx.serveis?.obtenir?.('joc.ma')?.deixar?.(ent, desti.x, desti.z);
+    if (ok) {
+      ctx.bus?.emit?.(EV.CAMERA_ANAR, { x: desti.x + 0.5, z: desti.z + 0.5, suau: true });
+      this._actualitzarSafataMa();
+    }
+    return ok;
+  },
+
+  /** Busca la veta de caramels revelada més pròxima a la Perola en començar partida. */
+  _buscarVetaInicial() {
+    const { ctx } = this;
+    const mapa = ctx?.mapa;
+    const perola = ctx?.dades?.nivell?.perola;
+    if (!mapa || !perola) return;
+    let millor = null;
+    let millorDist = Infinity;
+    const w = mapa.amplada ?? 48;
+    const h = mapa.alcada ?? 48;
+    for (let z = 0; z < h; z++) {
+      for (let x = 0; x < w; x++) {
+        if (!mapa.revelat?.(x, z)) continue;
+        const terr = mapa.terreny?.(x, z);
+        if (terr !== TERRENY.VETA && terr !== TERRENY.TORRO) continue;
+        if (mapa.marcat?.(x, z)) { this._vetaInicial = null; return; }
+        const d = Math.hypot(x - perola.x, z - perola.z);
+        if (d < millorDist) { millorDist = d; millor = { x, z, fins: 45 }; }
+      }
+    }
+    this._vetaInicial = millor;
+  },
+
+  /** Pinta l'etiqueta contextual al costat del cursor en escriptori. */
+  _pintarPistaCursor() {
+    const el = this.pistaCursorEl;
+    const uiEl = this.uiEl;
+    if (!el || !uiEl) return;
+    if (uiEl.dataset?.mobil || uiEl.classList?.contains?.('fets-menu-obert') || !this._cursor || this._cursor.sobreUi) {
+      el.hidden = true;
+      return;
+    }
+    const { ctx } = this;
+    const motor = ctx.serveis?.obtenir?.('motor');
+    const casella = motor?.casellaSotaCursor?.() ?? ctx.estat?.jugador?.casellaSobre ?? null;
+    if (!casella || !Number.isInteger(casella.x) || !Number.isInteger(casella.z)) {
+      el.hidden = true;
+      return;
+    }
+    const { x, z } = casella;
+    const mapa = ctx.mapa;
+    const mode = ctx.estat?.jugador?.mode ?? MODE.MA;
+    const tipus = ctx.estat?.jugador?.modeTipus ?? null;
+    const portaMa = (ctx.estat?.jugador?.ma?.length ?? 0) > 0;
+    let text = '';
+    let to = 'neutre';
+
+    if (portaMa) {
+      const potDeixar = !!mapa?.esCaminable?.(x, z) && !!mapa?.esSolDe?.(x, z, BANDOL.MONSTRES);
+      const sala = ctx.sales?.aCasella?.(x, z);
+      if (potDeixar && sala?.tipus === SALA.CAU && sala.propietari === BANDOL.MONSTRES) {
+        text = '🛏️ Clic dret: deixar al Cau (dorm i es cura!)';
+        to = 'cura';
+      } else if (potDeixar && sala?.propietari === BANDOL.MONSTRES) {
+        const nomSala = ctx.t?.te?.(`sala.${sala.tipus}.nom`) ? ctx.t(`sala.${sala.tipus}.nom`) : sala.tipus;
+        text = `🖐️ Clic dret: deixar a ${nomSala}`;
+        to = 'ok';
+      } else if (potDeixar) {
+        text = '🖐️ Clic dret: soltar ací';
+        to = 'ok';
+      } else {
+        text = '⛔ Busca sòl teu per soltar';
+        to = 'avis';
+      }
+    } else if (mode === MODE.MA) {
+      const prop = ctx.entitats?.aprop?.(x + 0.5, z + 0.5, 0.72, (e) => (
+        e.categoria === CATEGORIA.MONSTRE && e.bandol === BANDOL.MONSTRES && !e.enMa
+      )) ?? [];
+      if (prop.length) {
+        text = '🖐️ Clic: agafar · Clic dret: espardenyada';
+        to = 'ok';
+      } else if (mapa?.revelat?.(x, z) && mapa?.esCavable?.(x, z)) {
+        const terr = mapa.terreny?.(x, z);
+        if (mapa.marcat?.(x, z)) {
+          text = '⛏️ Marcada per cavar (clic: desmarcar)';
+          to = 'neutre';
+        } else if (terr === TERRENY.VETA || terr === TERRENY.TORRO) {
+          text = '🍬 Clic: cavar caramels!';
+          to = 'ok';
+        } else {
+          text = '⛏️ Clic o arrossega: cavar';
+          to = 'ok';
+        }
+      }
+    } else if (mode === MODE.SALA && tipus) {
+      const joc = this.joc();
+      const nom = ctx.t?.te?.(`sala.${tipus}.nom`) ? ctx.t(`sala.${tipus}.nom`) : tipus;
+      const pot = !joc?.potConstruir || joc.potConstruir(mode, tipus, x, z)?.ok !== false;
+      if (pot) {
+        text = esSalaGran(ctx, tipus) && !ctx.estat?.jugador?.segell3x3
+          ? `📐 ${nom}: arrossega 3×3 (o Shift+Clic)`
+          : `✅ Clic: construir ${nom}`;
+        to = 'ok';
+      } else if (mapa?.esSolid?.(x, z)) {
+        text = '⛏️ Primer cava esta paret (botó Mà / Cavar)';
+        to = 'avis';
+      } else if (mapa?.terreny?.(x, z) === TERRENY.SOL && mapa?.propietari?.(x, z) !== BANDOL.MONSTRES) {
+        text = '⏳ Espera que un Butoni colonitze este sòl';
+        to = 'avis';
+      }
+    }
+
+    if (!text) { el.hidden = true; return; }
+    el.textContent = text;
+    el.dataset.to = to;
+    const win = this.doc?.defaultView;
+    const w = win?.innerWidth ?? 1280;
+    const h = win?.innerHeight ?? 720;
+    const px = Math.min(w - 280, Math.max(8, this._cursor.x + 16));
+    const py = Math.min(h - 40, Math.max(58, this._cursor.y + 18));
+    el.style.left = `${Math.round(px)}px`;
+    el.style.top = `${Math.round(py)}px`;
+    el.hidden = false;
+  },
+
+  /** Projecta una píndola discreta sobre la veta inicial fins que es marca la 1a paret. */
+  _pintarPistaVeta(dt) {
+    const el = this.pistaVetaEl;
+    const uiEl = this.uiEl;
+    const v = this._vetaInicial;
+    if (!el || !uiEl || !v) { if (el) el.hidden = true; return; }
+    if (uiEl.dataset?.mobil || uiEl.classList?.contains?.('fets-menu-obert')) {
+      el.hidden = true;
+      return;
+    }
+    v.fins -= dt;
+    if (v.fins <= 0 || this.ctx.mapa?.marcat?.(v.x, v.z)) {
+      this._vetaInicial = null;
+      el.hidden = true;
+      return;
+    }
+    const motor = this.ctx.serveis?.obtenir?.('motor');
+    const xy = motor?.monAPantalla?.(v.x + 0.5, 1.35, v.z + 0.5);
+    if (!xy || !xy.visible) { el.hidden = true; return; }
+    el.textContent = '🍬 Cava esta veta per traure caramels!';
+    el.style.left = `${Math.round(xy.x)}px`;
+    el.style.top = `${Math.round(xy.y)}px`;
+    el.hidden = false;
+  },
+
   /** @param {number} dt @param {object} ctx */
   frame(dt) {
     this._acumPrevisio = (this._acumPrevisio ?? 0) + dt;
     if (this._acumPrevisio >= 0.1) {
       this._acumPrevisio = 0;
       if ((this.ctx?.estat?.jugador?.mode ?? MODE.MA) !== MODE.MA) this._pintarPrevisio();
+      this._pintarPistaCursor();
+      this._pintarPistaVeta(0.1);
     }
     this._acumulat = (this._acumulat ?? 0) + dt;
     if (this._acumulat < 0.4) return;
     this._acumulat = 0;
+    this._actualitzarSafataMa();
     const mobil = this.arrel?.parentElement?.dataset?.mobil;
     if (!mobil || mobil === 'sales') this.pintar();
   },

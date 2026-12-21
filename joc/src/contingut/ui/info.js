@@ -8,7 +8,7 @@
  * servei no hi és, usa els camps de l'entitat. Tots els rètols via ctx.t().
  */
 import {
-  EV, CATEGORIA, CATEGORIA_DE_TIPUS, VERSIO_CONTRACTE,
+  EV, CATEGORIA, CATEGORIA_DE_TIPUS, BANDOL, SALA, MODE, VERSIO_CONTRACTE,
 } from '../../nucli/contracte.js';
 
 /** Categories amb fitxa; decorats i projectils no en tenen. */
@@ -122,6 +122,28 @@ const modul = {
     this.titolEl = titol;
     this.nivellEl = nivell;
 
+    const accions = this.doc.createElement('div');
+    accions.className = 'fets-info-accions';
+    accions.hidden = true;
+    const botoAgafar = this.doc.createElement('button');
+    botoAgafar.type = 'button';
+    botoAgafar.className = 'fets-boto-mini interactiu';
+    botoAgafar.textContent = '🖐️ Agafar';
+    botoAgafar.title = 'Agafa este monstre amb la Mà';
+    botoAgafar.addEventListener?.('click', () => this._agafarActual());
+    const botoAlCau = this.doc.createElement('button');
+    botoAlCau.type = 'button';
+    botoAlCau.className = 'fets-boto-mini interactiu';
+    botoAlCau.textContent = '🛏️ Al Cau';
+    botoAlCau.title = 'Deixa este monstre al Cau perquè dorma i es cure';
+    botoAlCau.addEventListener?.('click', () => this._portarAlCauActual());
+    accions.appendChild(botoAgafar);
+    accions.appendChild(botoAlCau);
+    amfit.appendChild(accions);
+    this.accionsEl = accions;
+    this.botoAgafar = botoAgafar;
+    this.botoAlCau = botoAlCau;
+
     ctx.bus.on(EV.SOBRE_CASELLA, (d) => {
       this.sobre = d && Number.isInteger(d.x) && Number.isInteger(d.z)
         ? { x: d.x, z: d.z } : null;
@@ -216,7 +238,66 @@ const modul = {
     this.valorXp.textContent = xpSeguent
       ? t('ui.caramels_capacitat', { n: Math.floor(xp), max: Math.floor(xpSeguent) })
       : String(Math.floor(xp));
+    if (this.accionsEl) {
+      const cat = e.categoria ?? CATEGORIA_DE_TIPUS[e.tipus];
+      const esPropi = cat === CATEGORIA.MONSTRE && e.bandol === BANDOL.MONSTRES && !e.enMa;
+      this.accionsEl.hidden = !esPropi;
+      if (esPropi && this.botoAgafar) {
+        this.botoAgafar.textContent = e.dades?.estabornit ? '🖐️ Rescatar' : '🖐️ Agafar';
+      }
+    }
     this.ultimId = e.id ?? this.ultimId;
+  },
+
+  /** Agafa el monstre seleccionat amb la Mà. */
+  _agafarActual() {
+    const { ctx } = this;
+    const e = this.objectiu(ctx);
+    if (!e || e.bandol !== BANDOL.MONSTRES) return false;
+    const ma = ctx.serveis?.obtenir?.('joc.ma');
+    const ui = ctx.serveis?.obtenir?.('ui');
+    if (ctx.estat?.jugador?.mode !== MODE.MA) ui?.posarMode?.(MODE.MA, null);
+    if (!ma?.agafar?.(e)) return false;
+    this.pintar();
+    return true;
+  },
+
+  /** Porta el monstre seleccionat directament a una casella del Cau perquè dorma i es cure. */
+  _portarAlCauActual() {
+    const { ctx } = this;
+    const e = this.objectiu(ctx);
+    if (!e || e.bandol !== BANDOL.MONSTRES) return false;
+    const casella = this._casellaCauLliure(ctx, e.id);
+    if (!casella) {
+      ctx.serveis?.obtenir?.('ui')?.avis?.('Construïx primer un Cau!');
+      ctx.bus?.emit?.(EV.ALERTA, { tipus: 'sense_lloc', x: Math.floor(e.x), z: Math.floor(e.z) });
+      return false;
+    }
+    const ma = ctx.serveis?.obtenir?.('joc.ma');
+    const ui = ctx.serveis?.obtenir?.('ui');
+    if (ctx.estat?.jugador?.mode !== MODE.MA) ui?.posarMode?.(MODE.MA, null);
+    if (!e.enMa && !ma?.agafar?.(e)) return false;
+    const ok = !!ma?.deixar?.(e, casella.x, casella.z);
+    if (ok) {
+      ctx.bus?.emit?.(EV.CAMERA_ANAR, { x: casella.x + 0.5, z: casella.z + 0.5, suau: true });
+      this.pintar();
+    }
+    return ok;
+  },
+
+  /** Busca una casella lliure dins d'un Cau propi (preferix una sense ningú dormint). */
+  _casellaCauLliure(ctx, ignorarId = null) {
+    const caus = ctx.sales?.perTipus?.(SALA.CAU, BANDOL.MONSTRES) ?? [];
+    const caselles = [];
+    for (const sala of caus) {
+      for (const c of sala.caselles ?? []) caselles.push(c);
+    }
+    if (!caselles.length) return null;
+    const ocupada = (c) => (ctx.entitats?.perCategoria?.(CATEGORIA.MONSTRE) ?? []).some((m) => (
+      m.id !== ignorarId && !m.enMa && Math.floor(m.x) === c.x && Math.floor(m.z) === c.z
+      && m.anim === 'dormir'
+    ));
+    return caselles.find((c) => !ocupada(c)) ?? caselles[0];
   },
 
   /** @param {number} dt @param {object} ctx */

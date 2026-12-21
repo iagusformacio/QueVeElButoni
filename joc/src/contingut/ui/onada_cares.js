@@ -148,6 +148,12 @@ export const CSS = `
   backdrop-filter:blur(3px);max-width:min(46vw,420px);pointer-events:auto;cursor:pointer;
   transition:border-color .2s,transform .15s}
 .fets-onada-cares:hover{border-color:#ffb84d}
+.fets-onada-cares--imminent{border-color:#ff7b3b;box-shadow:0 0 0 2px rgba(255,123,59,.28),0 10px 30px #0009}
+.fets-onada-cares__ja{margin-top:2px;padding:5px 8px;border-radius:8px;border:1px solid #ffd24a;
+  background:linear-gradient(180deg,#6e4312,#442608);color:#fff0c2;font:700 11.5px/1.2 system-ui,sans-serif;
+  cursor:pointer;pointer-events:auto;transition:filter .15s,transform .1s}
+.fets-onada-cares__ja:hover{filter:brightness(1.18);transform:translateY(-1px)}
+.fets-onada-cares__ja[hidden]{display:none}
 .fets-onada-cares[hidden]{display:none}
 .fets-onada-cares[data-ubicacio="dins"]{position:static;box-shadow:none;backdrop-filter:none;
   background:none;border:0;padding:0;max-width:none;pointer-events:none;cursor:default}
@@ -233,13 +239,22 @@ export class OnadaCares {
       + `<span class="fets-onada-cares__etiqueta">${escapar(this.etiqueta())}</span>`
       + '<span class="fets-onada-cares__nom"></span>'
       + '<span class="fets-onada-cares__hora"></span>'
-      + '</div><ul class="fets-onada-cares__cares"></ul>';
+      + '</div><ul class="fets-onada-cares__cares"></ul>'
+      + (this.ubicacio !== 'dins'
+        ? '<button type="button" class="fets-onada-cares__ja interactiu" hidden>⏭️ Que vinguen ja! (+100 🍬)</button>'
+        : '');
     pare.appendChild(caixa);
+    const botoJa = caixa.querySelector('.fets-onada-cares__ja');
+    botoJa?.addEventListener?.('click', (ev) => {
+      ev?.stopPropagation?.();
+      this.cridarJa();
+    });
     this.el = {
       caixa,
       nom: caixa.querySelector('.fets-onada-cares__nom'),
       hora: caixa.querySelector('.fets-onada-cares__hora'),
       cares: caixa.querySelector('.fets-onada-cares__cares'),
+      botoJa,
     };
     // Dins d'un HUD alié, la caixa no flota.
     if (this.ubicacio === 'dins') caixa.dataset.ubicacio = 'dins';
@@ -309,6 +324,12 @@ export class OnadaCares {
     this.el.caixa.hidden = false;
     this.el.nom.textContent = this.nomDe(onada);
     this.el.hora.textContent = onada.hora ? `· ${onada.hora}` : '';
+    const onadesServei = this.ctx?.serveis?.obtenir?.('joc.onades');
+    const avis = onadesServei?.avisProperaOnada?.() ?? null;
+    this.el.caixa.classList?.toggle?.('fets-onada-cares--imminent', avis?.fase === 'urgent' || avis?.fase === 'avis');
+    if (this.el.botoJa) {
+      this.el.botoJa.hidden = !onadesServei?.potCridarProperaOnada?.();
+    }
     const firma = comp.map((c) => `${c.tipus}:${c.quantitat}`).join('|');
     if (firma === this._firma) return this.estat();
     this._firma = firma;
@@ -321,6 +342,17 @@ export class OnadaCares {
 
   mostrar() { if (this.el) this.el.caixa.hidden = false; }
   amagar() { if (this.el) this.el.caixa.hidden = true; }
+
+  /** Avança l'onada següent a canvi de 100 caramels. */
+  cridarJa() {
+    const servei = this.ctx?.serveis?.obtenir?.('joc.onades');
+    const ok = !!servei?.cridarProperaOnada?.();
+    if (ok) {
+      this.ctx?.bus?.emit?.('so:reproduir', { nom: 'clic' });
+      this.actualitzar();
+    }
+    return ok;
+  }
 
   /** Mou la càmera cap a la porta d'entrada dels invasors. */
   anarALaPorta() {

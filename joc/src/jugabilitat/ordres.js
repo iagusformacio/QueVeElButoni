@@ -300,7 +300,13 @@ export class Ordres {
         break;
       }
       case MODE.SALA:
-        if (tipus) construccio?.construir(tipus, cx, cz);
+        if (tipus) {
+          if (mods?.shift === true || ctx.estat?.jugador?.segell3x3 === true) {
+            this.construirRectangle(tipus, cx - 1, cz - 1, cx + 1, cz + 1);
+          } else {
+            construccio?.construir(tipus, cx, cz);
+          }
+        }
         break;
       case MODE.TRAMPA:
         this._construirTrampa(tipus, cx, cz);

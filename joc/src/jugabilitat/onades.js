@@ -17,7 +17,7 @@
  * Servici «joc.onades»: iniciarOnada, seguent, estat, comprovarFinal.
  */
 import {
-  EV, HEROI, SALA, FASE, HORA_MITJANIT, VERSIO_CONTRACTE,
+  EV, HEROI, SALA, CATEGORIA, FASE, HORA_MITJANIT, VERSIO_CONTRACTE,
 } from '../nucli/contracte.js';
 import { emetreAlerta } from './economia.js';
 
@@ -103,6 +103,40 @@ export class Onades {
 
   /** Propietat llegible des de ctx.serveis.obtenir('joc.onades').avis. */
   get avis() { return this.avisProperaOnada(); }
+
+  /** Es pot cridar ja la pròxima onada (en calma, fora del tutorial i amb onada pendent)? */
+  potCridarProperaOnada() {
+    const { ctx } = this;
+    if (ctx.estat?.nivell?.fase !== FASE.JOC || ctx.estat?.temps?.pausat) return false;
+    if (this._cua.length > 0) return false;
+    const tut = ctx.serveis?.obtenir?.('joc.tutorial');
+    if (tut?.estat?.()?.actiu) return false;
+    const o = this.seguent();
+    if (!o) return false;
+    const desti = minutsDeHora(o.hora);
+    if (!Number.isFinite(desti) || desti <= this.minut) return false;
+    const heroisActius = (ctx.entitats?.perCategoria?.(CATEGORIA.HEROI) ?? [])
+      .some((h) => (h.vida ?? 0) > 0 && !h.dades?.fugint && !h.dades?.derrotat && !h.dades?.alRaco);
+    return !heroisActius;
+  }
+
+  /** Avança el rellotge fins a la pròxima onada a canvi d'una propina de 100 caramels. */
+  cridarProperaOnada() {
+    if (!this.potCridarProperaOnada()) return false;
+    const { ctx } = this;
+    const o = this.seguent();
+    if (!o) return false;
+    const desti = minutsDeHora(o.hora);
+    ctx.canviarRecursos?.({ caramels: 100 }, 'onada_avancada');
+    for (let m = this.minut + 1; m <= desti; m++) {
+      ctx.estat.temps.segons = m * 5;
+      ctx.estat.temps.hora = 20 + Math.floor(m / 60);
+      ctx.estat.temps.minut = m % 60;
+      ctx.bus.emit(EV.JOC_MINUT, { hora: ctx.estat.temps.hora, minut: ctx.estat.temps.minut });
+      this.comprovarCalendari();
+    }
+    return true;
+  }
 
   /**
    * R19-4A · Avisos de la Iaia a −8 i −4 minuts de cada onada, en minuts de RELLOTGE del

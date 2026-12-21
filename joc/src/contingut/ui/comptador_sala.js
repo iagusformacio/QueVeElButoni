@@ -418,10 +418,18 @@ export class ComptadorSala {
       // una sala de la vora esquerra té el punt fora de pantalla, el topall de
       // dalt l'arrossega cap a dins i el cartell acaba damunt del panell. Per
       // això la comprovació es fa DESPRÉS de topar, amb la caixa de veritat.
+      const panellEsLateralDret = !!this._panellRect && this._panellRect.left > ample * 0.48;
+      const panellEsInferior = !!this._panellRect && !panellEsLateralDret && this._panellRect.top > alt * 0.5;
       if (this._panellRect && topaCaixa(x, y, this._panellRect)) {
-        const fora = this._panellRect.right + 8 + mig;
-        if (fora + mig <= ample - 6) x = fora;
-        else { el.hidden = true; continue; }
+        if (panellEsLateralDret) {
+          const esq = this._panellRect.left - 10 - mig;
+          if (esq - mig >= 6) x = esq;
+          else { el.hidden = true; continue; }
+        } else {
+          const fora = this._panellRect.right + 8 + mig;
+          if (fora + mig <= ample - 6) x = fora;
+          else { el.hidden = true; continue; }
+        }
       }
 
       // Evita xocs amb la Iaia, la fitxa d'info, el minimapa i la pròxima onada.
@@ -454,7 +462,7 @@ export class ComptadorSala {
         else y += altPill + 6;
         intents++;
       }
-      const limitBaix = this._panellRect ? this._panellRect.top - 8 : alt - 6;
+      const limitBaix = panellEsInferior ? this._panellRect.top - 8 : alt - 6;
       if (y > limitBaix || y < topMin - 4 || xocaAltra(x, y)) {
         el.hidden = true;
         continue;

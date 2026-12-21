@@ -944,3 +944,91 @@ test('Migdiada al Cau · textos en valencià expliquen la curació al Cau', () =
   assert.ok(textos['mentora.cau_cura'], 'falta mentora.cau_cura');
   assert.match(textos['sala.cau.desc'], /Mà|becadeta|curen/);
 });
+
+test('Poliment Web v6 · menú lateral dret, segell 3×3 i cridar onada ja', async () => {
+  const { default: jugabilitat } = await import('../src/jugabilitat/index.js');
+  const { MODE, SALA, BANDOL, TERRENY } = await import('../src/nucli/contracte.js');
+  const ctx = nouContext();
+  for (const m of jugabilitat) await m.init?.(ctx);
+  ctx.iniciarPartida();
+
+  // Preparem un bloc 3x3 de sòl propi i provem segell 3x3 via CLIC_CASELLA.
+  for (let z = 19; z <= 21; z++) {
+    for (let x = 19; x <= 21; x++) {
+      ctx.mapa.posarTerreny(x, z, TERRENY.SOL);
+      ctx.mapa.posarPropietari(x, z, BANDOL.MONSTRES);
+      ctx.mapa.posarRevelat(x, z, true);
+    }
+  }
+  ctx.estat.recursos.caramels = 5000;
+  ctx.estat.jugador.mode = MODE.SALA;
+  ctx.estat.jugador.modeTipus = SALA.SAC;
+  ctx.estat.jugador.segell3x3 = true;
+  ctx.bus.emit(EV.CLIC_CASELLA, { x: 20, z: 20, boto: 0, mods: {} });
+  const salaSac = ctx.sales.aCasella(20, 20);
+  assert.ok(salaSac && salaSac.tipus === SALA.SAC, 'ha de crear el Sac amb el segell 3×3');
+  assert.equal(salaSac.caselles.length, 9, 'el segell 3×3 ha de col·locar 9 caselles');
+
+  // Cridar onada ja: avança el rellotge, regala +100 caramels i inicia la 1a onada.
+  const onades = ctx.serveis.obtenir('joc.onades');
+  assert.equal(onades.potCridarProperaOnada(), true);
+  const caramelsAbans = ctx.estat.recursos.caramels;
+  const ok = onades.cridarProperaOnada();
+  assert.equal(ok, true);
+  assert.ok(ctx.estat.recursos.caramels >= caramelsAbans + 100, 'ha de sumar +100 caramels');
+  assert.ok(ctx.estat.nivell.onada >= 1, 'ha d’iniciar la primera onada');
+
+  // Regles del menú lateral dret i Iaia a l'esquerra a arranjament.css.
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment Web v6 \(v29\)/);
+  assert.match(arr, /width:\s*300px\s*!important;/);
+  assert.match(arr, /left:\s*12px\s*!important;\s*right:\s*auto\s*!important;\s*bottom:\s*58px\s*!important;/);
+  const panellsJs = llig('src/contingut/ui/panells.js');
+  assert.match(panellsJs, /fets-ma-boto/);
+  assert.match(panellsJs, /fets-segell3x3/);
+  assert.match(panellsJs, /fets-safata-ma/);
+  assert.match(panellsJs, /fets-pista-cursor/);
+  assert.match(panellsJs, /fets-pista-veta/);
+});
+
+test('Poliment Web v6 · comptador_sala esquiva el menú lateral dret sense amagar el centre', async () => {
+  const { ComptadorSala } = await import('../src/contingut/ui/comptador_sala.js');
+  const { SALA, BANDOL, TERRENY } = await import('../src/nucli/contracte.js');
+  const ctx = nouContext();
+  for (let z = 19; z <= 20; z++) {
+    for (let x = 19; x <= 20; x++) {
+      ctx.mapa.posarTerreny(x, z, TERRENY.SOL);
+      ctx.mapa.posarPropietari(x, z, BANDOL.MONSTRES);
+      ctx.mapa.posarRevelat(x, z, true);
+    }
+  }
+  ctx.sales.crear(SALA.SAC, [{ x: 19, z: 19 }, { x: 20, z: 19 }], BANDOL.MONSTRES);
+  const nodes = new Map();
+  const crear = (t, id = '') => {
+    const n = crearNode(t, id);
+    n.offsetWidth = 140;
+    n.offsetHeight = 28;
+    n.querySelector = (s) => n.children.find((c) => `.${c.className}`.includes(s)) ?? crearNode('span');
+    n.appendChild = (c) => { n.children.push(c); c.parentNode = n; return c; };
+    return n;
+  };
+  const panell = crear('div', 'fets-panell');
+  panell.getBoundingClientRect = () => ({ left: 970, right: 1270, top: 62, bottom: 710, width: 300, height: 648 });
+  nodes.set('fets-panell', panell);
+  const ui = crear('div', 'ui');
+  nodes.set('ui', ui);
+  ctx.doc = {
+    body: crear('body'),
+    head: crear('head'),
+    defaultView: { innerWidth: 1280, innerHeight: 720, getComputedStyle: () => ({ display: 'flex' }) },
+    getElementById: (id) => nodes.get(id) ?? null,
+    querySelector: () => null,
+    createElement: (t) => crear(t),
+  };
+  ctx.serveis.registrar('motor', { monAPantalla: () => ({ x: 900, y: 420, visible: true }) });
+  const c = new ComptadorSala(ctx, { panell: false });
+  const res = c.actualitzar(0.05);
+  const proj = res.projeccions ?? [];
+  assert.equal(proj.length, 1, 'la píndola del Sac ha de continuar visible al costat del menú dret');
+  assert.ok(proj[0].x + 70 <= 970, `esperava que s’empenyera a l’esquerra del menú dret (970), tinc dreta=${proj[0].x + 70}`);
+});
