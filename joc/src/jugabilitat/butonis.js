@@ -20,6 +20,7 @@ import {
 import { TASCA } from './tasques.js';
 import { casellaDe, distancia } from './cami.js';
 import { Feines } from './feines.js';
+import { iniciarMigdiadaCau, cancelarMigdiadaCau } from './ma.js';
 
 /**
  * El botet de l'espardenyada (R14): el Butoni s'alça 0,34 caselles en 0,42 s,
@@ -406,7 +407,45 @@ export class Butonis {
             (e) => e.bandol === BANDOL.HEROIS && !e.enMa && e.anim !== ANIM.ESTABORNIT);
           if (enemic) this._iniciarFugida(b, enemic);
         }
-        if (b.dades.fugint) { this._deixarAjudaRecerca(b); this._executarFugida(b, dt, velocitat); continue; }
+        if (b.dades.fugint) {
+          cancelarMigdiadaCau(b);
+          this._deixarAjudaRecerca(b);
+          this._executarFugida(b, dt, velocitat);
+          continue;
+        }
+
+        if (b.dades.migdiadaActiva) {
+          this._deixarAjudaRecerca(b);
+          this.tauler?.alliberar(b);
+          b.dades.tascaId = null;
+          b.dades.migdiadaRestant = (b.dades.migdiadaRestant ?? 0) - dt;
+          b.dades.migdiadaMaxRestant = (b.dades.migdiadaMaxRestant ?? 24) - dt;
+          const taxaCura = eq.necessitats?.migdiadaCuraPerSegon ?? 0.08;
+          b.vida = Math.min(b.vidaMax, b.vida + b.vidaMax * taxaCura * dt);
+          b.dades.humor = Math.min(100, (b.dades.humor ?? 70) + 1.5 * dt);
+          const encaraFerit = b.vida < b.vidaMax - 0.5;
+          if (b.dades.migdiadaMaxRestant <= 0 || (b.dades.migdiadaRestant <= 0 && !encaraFerit)) {
+            cancelarMigdiadaCau(b);
+          } else {
+            const cas = b.dades.migdiadaCasella;
+            if (cas && Math.hypot((cas.x + 0.5) - b.x, (cas.z + 0.5) - b.z) > this.cfg.distanciaCasella) {
+              this.apropar(b, cas, dt, velocitat);
+            } else {
+              b.anim = ANIM.DORMIR;
+            }
+            b.dades.estatText = 'estat.dormint';
+            b.icones = encaraFerit ? [ICONA.SON, ICONA.CURA] : [ICONA.SON];
+            b.dades.migdiadaFxRestant = (b.dades.migdiadaFxRestant ?? 0) - dt;
+            if (encaraFerit && b.dades.migdiadaFxRestant <= 0) {
+              b.dades.migdiadaFxRestant = 2.0;
+              ctx.bus.emit(EV.FX, { tipus: 'cura', x: b.x, y: 0.45, z: b.z });
+            }
+            if (ctx.atzar.probabilitat(0.003)) {
+              ctx.bus.emit(EV.SO, { nom: 'roncar', x: b.x, z: b.z });
+            }
+            continue;
+          }
+        }
 
         // Descarregar: ple o amb una càrrega parcial que ja té prou temps.
         const parcial = b.dades.caramels > 0
@@ -485,6 +524,7 @@ export class Butonis {
     const eq = ctx.dades.equilibri;
     const ara = ctx.estat.temps.sim;
     const { bus, estat, entitats } = ctx;
+    cancelarMigdiadaCau(b);
     estat.estadistiques.espardenyades++;
     bus.emit(EV.MA_BUFETADA, { id: b.id });
     bus.emit(EV.SO, { nom: 'bufetada', x: b.x, z: b.z });
@@ -546,6 +586,7 @@ export class Butonis {
   agafar(ent) {
     const { estat, bus } = this.ctx;
     if (!this.potAgafar(ent) || estat.jugador.ma.length >= this.cfg.maximMa) return false;
+    cancelarMigdiadaCau(ent);
     this.tauler?.alliberar(ent);
     this.camins?.cancelar(ent);
     ent.enMa = true;
@@ -574,6 +615,7 @@ export class Butonis {
     bus.emit(EV.MA_DEIXAT, { id: ent.id, x, z });
     bus.emit(EV.SO, { nom: 'deixar', x, z });
     bus.emit(EV.FX, { tipus: 'pols', x: x + 0.5, y: 0.3, z: z + 0.5 });
+    iniciarMigdiadaCau(this.ctx, ent, x, z);
     return true;
   }
 }

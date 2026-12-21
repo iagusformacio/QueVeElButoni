@@ -38,6 +38,61 @@ function configuracio(ctx) {
 }
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/**
+ * Inicia una migdiada curativa si la casella és un Cau dels monstres.
+ * Comparteix la regla entre monstres grans i Butonis.
+ */
+export function iniciarMigdiadaCau(ctx, ent, x, z) {
+  const sala = ctx?.sales?.aCasella?.(x, z);
+  if (!sala || sala.propietari !== BANDOL.MONSTRES || sala.tipus !== SALA.CAU) return false;
+  if (!ent.dades) ent.dades = {};
+  const d = ent.dades;
+  const eqNec = ctx.dades?.equilibri?.necessitats ?? {};
+  const ferit = (ent.vida ?? 0) < (ent.vidaMax ?? 0) - 0.5;
+  d.atordit = 0;
+  d.investigant = false;
+  d.ajudantRecerca = false;
+  d.migdiadaActiva = true;
+  d.migdiadaRestant = Number(eqNec.segonsMigdiadaCau ?? 10);
+  d.migdiadaMaxRestant = Number(eqNec.segonsMigdiadaCauMax ?? 24);
+  d.migdiadaCasella = { x, z };
+  d.migdiadaFxRestant = 0.2;
+  d.dormint = true;
+  if (ent.tipus !== MONSTRE.BUTONI && !d.jac) d.jac = { x, z };
+  ent.anim = ANIM.DORMIR;
+  d.estatText = 'estat.dormint';
+  const icones = Array.isArray(ent.icones) ? ent.icones.filter((ic) => ic !== ICONA.ATORDIT) : [];
+  if (!icones.includes(ICONA.SON)) icones.push(ICONA.SON);
+  if (ferit && !icones.includes(ICONA.CURA)) icones.push(ICONA.CURA);
+  ent.icones = icones;
+  ctx.bus?.emit?.(EV.SO, { nom: ferit ? 'cura' : 'roncar', x, z });
+  if (ferit) {
+    ctx.bus?.emit?.(EV.FX, { tipus: 'cura', x: x + 0.5, y: 0.45, z: z + 0.5 });
+  }
+  if (ctx.estat?.flags && !ctx.estat.flags['jugabilitat.primeraMigdiadaCau']) {
+    ctx.estat.flags['jugabilitat.primeraMigdiadaCau'] = true;
+    ctx.bus?.emit?.(EV.MENTORA, { clau: 'mentora.cau_cura', prioritat: 1 });
+  }
+  return true;
+}
+
+/**
+ * Desperta un monstre que estava fent la migdiada al Cau.
+ */
+export function cancelarMigdiadaCau(ent) {
+  const d = ent?.dades;
+  if (!d) return;
+  const netejarIcones = !!d.migdiadaActiva || !!d.dormint;
+  d.migdiadaActiva = false;
+  d.migdiadaRestant = 0;
+  d.migdiadaMaxRestant = 0;
+  d.migdiadaCasella = null;
+  d.dormint = false;
+  if (netejarIcones && Array.isArray(ent.icones)) {
+    ent.icones = ent.icones.filter((ic) => ic !== ICONA.SON && ic !== ICONA.CURA);
+  }
+}
 /** Nombre finit; si no, el fallback. */
 const n = (v, fb = 0) => {
   const x = Number(v);
@@ -99,6 +154,7 @@ export class Ma {
     if (estat.jugador.ma.length >= this.cfg.maximMa) return false;
     if (!ent.dades) ent.dades = {};
     this._inercia.delete(ent.id);
+    cancelarMigdiadaCau(ent);
     ctx.serveis.obtenir('joc.camins')?.cancelar(ent);
     ctx.serveis.obtenir('joc.tasques')?.alliberar(ent);
     ctx.serveis.obtenir('joc.necessitats')?.inicialitzar(ent);
@@ -130,7 +186,8 @@ export class Ma {
     if (ent.tipus === MONSTRE.BUTONI && !ent.dades?.estabornit && butonis?.deixar) {
       const ox = n(ent.x), oz = n(ent.z);
       const ok = butonis.deixar(ent, x, z);
-      if (ok) this._marcarInercia(ent, ox, oz, x, z);
+      if (ok && !ent.dades?.migdiadaActiva) this._marcarInercia(ent, ox, oz, x, z);
+      else if (ok) this._inercia.delete(ent.id);
       return ok;
     }
     if (!ent.dades) ent.dades = {};
@@ -156,6 +213,9 @@ export class Ma {
       ent.dades.atordit = 0;
       ctx.log('jugabilitat.ma', 'rescat manual', ent.tipus, ent.id);
     }
+    if (!ent.dades?.estabornit && iniciarMigdiadaCau(ctx, ent, x, z)) {
+      this._inercia.delete(ent.id);
+    }
     return true;
   }
 
@@ -175,6 +235,7 @@ export class Ma {
     const ara = n(ctx.estat?.temps?.segons);
     const { bus, estat } = ctx;
     if (!ent.dades) ent.dades = {};
+    cancelarMigdiadaCau(ent);
     // Impacte sempre al mateix tick (E19): so + FX, també si després deleguem al Butoni.
     bus.emit(EV.MA_BUFETADA, { id: ent.id });
     bus.emit(EV.SO, { nom: 'bufetada', x: n(ent.x), z: n(ent.z) });

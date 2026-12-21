@@ -827,3 +827,120 @@ test('Poliment v5 · intro amb delegarInici emet INTRO_ACABADA sense iniciar el 
     globalThis.window = antWin;
   }
 });
+
+test('Migdiada al Cau · deixar un monstre gran ferit el dorm, el cura i desperta amb espardenyada', async () => {
+  const { default: jugabilitat } = await import('../src/jugabilitat/index.js');
+  const { SALA, BANDOL, MONSTRE, HEROI, ANIM, ICONA, TERRENY } = await import('../src/nucli/contracte.js');
+  const ctx = nouContext();
+  for (const m of jugabilitat) await m.init?.(ctx);
+  ctx.iniciarPartida();
+  const x = 22, z = 22;
+  ctx.mapa.posarTerreny(x, z, TERRENY.SOL);
+  ctx.mapa.posarPropietari(x, z, BANDOL.MONSTRES);
+  ctx.mapa.posarRevelat(x, z, true);
+  ctx.sales.crear(SALA.CAU, [{ x, z }], BANDOL.MONSTRES);
+
+  const ma = ctx.serveis.obtenir('joc.ma');
+  const cri = ctx.serveis.obtenir('joc.criatures');
+  const nec = ctx.serveis.obtenir('joc.necessitats');
+  const m = ctx.entitats.crear(MONSTRE.BUBOTA, {
+    x: x + 0.5, z: z + 0.5, vida: 15, vidaMax: 50,
+    dades: { gana: 0, son: 0, humor: 60 },
+  });
+  const mentora = [];
+  ctx.bus.on(EV.MENTORA, (e) => mentora.push(e));
+  assert.equal(ma.agafar(m), true);
+  assert.equal(ma.deixar(m, x, z), true);
+  assert.equal(m.anim, ANIM.DORMIR);
+  assert.equal(m.dades.atordit, 0);
+  assert.equal(m.dades.estatText, 'estat.dormint');
+  assert.equal(m.dades.migdiadaActiva, true);
+  assert.ok(m.icones.includes(ICONA.SON));
+  assert.ok(m.icones.includes(ICONA.CURA));
+  assert.ok(mentora.some((e) => e.clau === 'mentora.cau_cura'));
+
+  // 4 segons dormint al Cau: continua dormint i ha recuperat força vida.
+  for (let i = 0; i < 40; i++) {
+    ctx.estat.temps.sim += 0.1;
+    cri.tick(0.1);
+    nec.tick(0.1);
+  }
+  assert.equal(m.dades.migdiadaActiva, true);
+  assert.equal(m.anim, ANIM.DORMIR);
+  assert.ok(m.vida > 28, `esperava vida > 28, tinc ${m.vida}`);
+
+  // 8 segons més: vida completa i acaba despertant-se sol.
+  for (let i = 0; i < 80; i++) {
+    ctx.estat.temps.sim += 0.1;
+    cri.tick(0.1);
+    nec.tick(0.1);
+  }
+  assert.equal(m.vida, 50);
+  assert.equal(m.dades.migdiadaActiva, false);
+
+  // Espardenyada desperta a l'instant si estava fent migdiada.
+  m.vida = 20;
+  assert.equal(ma.agafar(m), true);
+  assert.equal(ma.deixar(m, x, z), true);
+  assert.equal(m.dades.migdiadaActiva, true);
+  assert.equal(ma.espardenyada(m), true);
+  assert.equal(m.dades.migdiadaActiva, false);
+  assert.equal(m.dades.dormint, false);
+
+  // Un invasor proper desperta immediatament el monstre i neteja d.dormint per a poder fer BU.
+  assert.equal(ma.agafar(m), true);
+  assert.equal(ma.deixar(m, x, z), true);
+  assert.equal(m.dades.migdiadaActiva, true);
+  assert.equal(m.dades.dormint, true);
+  ctx.entitats.crear(HEROI.FANTASMA, { x: x + 1.5, z: z + 0.5, vida: 20, vidaMax: 20 });
+  cri.tick(0.1);
+  assert.equal(m.dades.migdiadaActiva, false);
+  assert.equal(m.dades.dormint, false);
+  assert.equal(m.dades.lluitant, true);
+});
+
+test('Migdiada al Cau · deixar un Butoni ferit al Cau el manté dormint i li cura la vida', async () => {
+  const { default: jugabilitat } = await import('../src/jugabilitat/index.js');
+  const { SALA, BANDOL, MONSTRE, ANIM, ICONA, TERRENY } = await import('../src/nucli/contracte.js');
+  const ctx = nouContext();
+  for (const m of jugabilitat) await m.init?.(ctx);
+  ctx.iniciarPartida();
+  const x = 22, z = 22;
+  ctx.mapa.posarTerreny(x, z, TERRENY.SOL);
+  ctx.mapa.posarPropietari(x, z, BANDOL.MONSTRES);
+  ctx.mapa.posarRevelat(x, z, true);
+  ctx.sales.crear(SALA.CAU, [{ x, z }], BANDOL.MONSTRES);
+
+  const ma = ctx.serveis.obtenir('joc.ma');
+  const buts = ctx.serveis.obtenir('joc.butonis');
+  const b = ctx.entitats.perTipus(MONSTRE.BUTONI)[0];
+  b.vidaMax = 60;
+  b.vida = 20;
+  assert.equal(ma.agafar(b), true);
+  assert.equal(ma.deixar(b, x, z), true);
+  assert.equal(b.anim, ANIM.DORMIR);
+  assert.equal(b.dades.migdiadaActiva, true);
+  assert.ok(b.icones.includes(ICONA.SON));
+  assert.ok(b.icones.includes(ICONA.CURA));
+
+  for (let i = 0; i < 40; i++) {
+    ctx.estat.temps.sim += 0.1;
+    buts.tick(0.1);
+  }
+  assert.equal(b.dades.migdiadaActiva, true);
+  assert.equal(b.anim, ANIM.DORMIR);
+  assert.ok(b.vida > 35, `esperava vida > 35, tinc ${b.vida}`);
+
+  for (let i = 0; i < 80; i++) {
+    ctx.estat.temps.sim += 0.1;
+    buts.tick(0.1);
+  }
+  assert.equal(b.vida, 60);
+  assert.equal(b.dades.migdiadaActiva, false);
+});
+
+test('Migdiada al Cau · textos en valencià expliquen la curació al Cau', () => {
+  const textos = JSON.parse(llig('dades/textos_va.json'));
+  assert.ok(textos['mentora.cau_cura'], 'falta mentora.cau_cura');
+  assert.match(textos['sala.cau.desc'], /Mà|becadeta|curen/);
+});

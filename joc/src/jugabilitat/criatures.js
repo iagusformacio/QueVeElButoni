@@ -17,6 +17,7 @@ import {
   EV, SALA, BANDOL, CATEGORIA, MONSTRE, ANIM, ICONA, VERSIO_CONTRACTE,
 } from '../nucli/contracte.js';
 import { emetreAlerta } from './economia.js';
+import { cancelarMigdiadaCau } from './ma.js';
 
 /** Configuració amb valors de seguretat. */
 function configuracio(ctx) {
@@ -222,7 +223,9 @@ export class Criatures {
     if (d.son <= this.cfg.llindarDespertar) {
       d.dormint = false;
       d.estatText = 'estat.passejant';
-      m.icones = (m.icones ?? []).filter((i) => i !== ICONA.SON);
+      const ara = ctx.estat?.temps?.sim ?? 0;
+      const seguirCura = (d.curatFins ?? 0) > ara;
+      m.icones = (m.icones ?? []).filter((i) => i !== ICONA.SON && (seguirCura || i !== ICONA.CURA));
       return;
     }
     if (!jac) { d.dormint = false; return; }
@@ -405,7 +408,7 @@ export class Criatures {
       this._assegurar(m);
       const d = m.dades;
       if (d.atordit > 0) { d.investigant = false; d.ajudantRecerca = false; d.atordit -= dt; m.anim = ANIM.ATORDIT; continue; }
-      if (d.estabornit) { d.investigant = false; d.ajudantRecerca = false; m.anim = ANIM.ESTABORNIT; d.estatText = 'estat.estabornit'; continue; }
+      if (d.estabornit) { cancelarMigdiadaCau(m); d.investigant = false; d.ajudantRecerca = false; m.anim = ANIM.ESTABORNIT; d.estatText = 'estat.estabornit'; continue; }
       d.entrenant = false;
       d.investigant = false;
       d.ajudantRecerca = false;
@@ -419,13 +422,35 @@ export class Criatures {
 
       // E21: després d'estabornit, abans de vaga/faena.
       const enemic = this._enemicProper(m);
-      if (enemic) { this._lluitar(m, enemic, dt, vel, opcions); continue; }
+      if (enemic) { cancelarMigdiadaCau(m); this._lluitar(m, enemic, dt, vel, opcions); continue; }
       if (d.vaga) {
+        cancelarMigdiadaCau(m);
         m.anim = ANIM.REPOS;
         d.estatText = 'estat.vaga';
         continue;
       }
       if (d.cobrant && this._cobrar(m, dt, vel, opcions)) continue;
+      if (d.migdiadaActiva) {
+        d.migdiadaRestant = (d.migdiadaRestant ?? 0) - dt;
+        d.migdiadaMaxRestant = (d.migdiadaMaxRestant ?? 24) - dt;
+        const encaraFerit = m.vida < m.vidaMax - 0.5;
+        const teSon = (d.son ?? 0) > this.cfg.llindarDespertar;
+        if (d.migdiadaMaxRestant <= 0 || (d.migdiadaRestant <= 0 && !encaraFerit && !teSon)) {
+          cancelarMigdiadaCau(m);
+        } else {
+          const desti = d.migdiadaCasella ?? d.jac;
+          if (!desti || Math.hypot((desti.x + 0.5) - m.x, (desti.z + 0.5) - m.z) <= this.cfg.distanciaCasella) {
+            m.anim = ANIM.DORMIR;
+            d.estatText = 'estat.dormint';
+            if (ctx.atzar.probabilitat(0.003)) ctx.bus.emit(EV.SO, { nom: 'roncar', x: m.x, z: m.z });
+          } else {
+            const res = this._apropa(m, desti, opcions, `migdiada:${desti.x},${desti.z}`, dt, vel);
+            m.anim = res === 'aprop' ? ANIM.DORMIR : ANIM.CAMINAR;
+            d.estatText = 'estat.dormint';
+          }
+          continue;
+        }
+      }
       if ((d.dormint || d.son >= (n.llindarSon ?? 80)) && d.jac) {
         this._dormir(m, dt, vel, opcions);
         continue;

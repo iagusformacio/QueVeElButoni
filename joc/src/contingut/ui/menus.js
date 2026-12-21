@@ -747,6 +747,11 @@ const modul = {
       'Mantenir el dit sobre un monstre l’agafa amb la Mà; doble toc dona espardenyada.',
       'Barra inferior: obri Sales, Mapa, Guia i Eines (també pantalla completa).',
     ]);
+    afegirBloc('Vida i descans dels monstres', [
+      'Deixa qualsevol monstre amb la Mà damunt del Cau perquè s’hi quede dormint i recupere la vida.',
+      'Quan tenen son també van sols al seu llit del Cau a dormir i curar-se.',
+      'L’encanteri Herbes de la Iaia els cura a l’instant en combat.',
+    ]);
     cos.appendChild(graella);
     const g = this.grup(cos);
     this.boto(g, 'ajuda.tornar', () => this.servei.tancar());

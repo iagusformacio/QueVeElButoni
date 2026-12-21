@@ -212,7 +212,9 @@ export class Necessitats {
       if (!d.estabornit && m.vida <= 0) { this.estabornir(m); continue; }
 
       // Neteja d'icones temporals.
-      if (d.curatFins && ara > d.curatFins) { d.curatFins = 0; llevarIcona(m, ICONA.CURA); }
+      const curantAlLlit = m.anim === ANIM.DORMIR && m.vida < m.vidaMax - 0.5;
+      if (!curantAlLlit && d.curatFins && ara > d.curatFins) { d.curatFins = 0; llevarIcona(m, ICONA.CURA); }
+      else if (!curantAlLlit && !d.curatFins) llevarIcona(m, ICONA.CURA);
       if (d.nivellFins && ara > d.nivellFins) { d.nivellFins = 0; llevarIcona(m, ICONA.NIVELL); }
       if (d.espardenyadaFins < ara) llevarIcona(m, ICONA.ENFADAT);
 
@@ -238,10 +240,24 @@ export class Necessitats {
       if (d.humorPerSegonExtra) humor += d.humorPerSegonExtra * dt;
       d.humor = clamp(humor, 0, 100);
 
-      // Dormir: recupera son i cura.
+      // Dormir: recupera son, cura i (en migdiada) puja l'humor.
       if (m.anim === ANIM.DORMIR) {
+        const taxaCura = d.migdiadaActiva
+          ? (n.migdiadaCuraPerSegon ?? 0.08)
+          : (n.dormirCuraPerSegon ?? 0.045);
         d.son = Math.max(0, d.son - (n.dormirRecuperaPerSegon ?? 3.4) * dt);
-        m.vida = Math.min(m.vidaMax, m.vida + m.vidaMax * (n.dormirCuraPerSegon ?? 0.03) * dt);
+        m.vida = Math.min(m.vidaMax, m.vida + m.vidaMax * taxaCura * dt);
+        if (d.migdiadaActiva) {
+          d.humor = clamp(d.humor + 1.2 * dt, 0, 100);
+        }
+        if (m.vida < m.vidaMax - 0.5) {
+          afegirIcona(m, ICONA.CURA);
+          d.migdiadaFxRestant = (d.migdiadaFxRestant ?? 0) - dt;
+          if (d.migdiadaFxRestant <= 0) {
+            d.migdiadaFxRestant = 2.0;
+            ctx.bus.emit(EV.FX, { tipus: 'cura', x: m.x, y: 0.5, z: m.z });
+          }
+        }
       }
       // E22: gana / son / vaga es veuen (icona + estatText). Claus ja existents.
       const ocupat = d.vaga || d.estabornit || d.lluitant;
