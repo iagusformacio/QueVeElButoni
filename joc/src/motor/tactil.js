@@ -109,7 +109,7 @@ export function crearTactil(ctx, { escenaCtl = null, cameraCtl = null, entrada =
     // `entrada.js` crida `releasePointerCapture` en cancel·lar, i amb un punter
     // sintètic pot no existir el captura → `NotFoundError` a la consola. Es fa
     // que eixa crida (i només eixa) no puga llançar.
-    const proto = Element.prototype;
+    const proto = typeof Element !== 'undefined' ? Element.prototype : {};
     const original = proto.releasePointerCapture;
     try {
       proto.releasePointerCapture = function segur(id) {
@@ -265,8 +265,12 @@ export function crearTactil(ctx, { escenaCtl = null, cameraCtl = null, entrada =
       clearTimeout(temporitzadorLlarg);
       const inici = casellaDe(dit.x0, dit.y0);
       traça('decisio', llarg.toFixed(0), inici ? 'solid=' + inici.solid : 'fora-del-map');
-      if (inici?.solid) {
-        // Comença damunt d'una paret: que ho porte `entrada.js` (marcar-ne moltes).
+      // Mòbil: amb la Mà, arrossegar SEMPRE mou la càmera (abans, començar damunt
+      // d'una paret marcava un rectangle enorme de parets). Per a cavar es toca
+      // cada paret; el rectangle només es manté per a construir sales.
+      const mode = ctx?.estat?.jugador?.mode;
+      if (inici?.solid && mode && mode !== 'ma') {
+        // Comença damunt d'una paret amb una eina activa: que ho porte `entrada.js`.
         gest = 'res';
         dits.delete(ev.pointerId);
         return;
@@ -361,6 +365,11 @@ export function crearTactil(ctx, { escenaCtl = null, cameraCtl = null, entrada =
     }
     ctx?.bus?.emit?.(EV.CLIC_ENTITAT, { id: entitat.id, boto: 0, mods: {} });
     idAgafat = entitat.id;
+    // `entrada.js` ja tenia un arrossegament obert des del primer toc: si no es
+    // cancel·la, en alçar el dit marcava un rectangle de parets i tornava a
+    // agafar el monstre just soltat (impossible de deixar-lo anar).
+    const dit = [...dits.keys()][0];
+    if (dit != null) cancelarEntrada(dit);
   }
 
   /* ─────────────────────────── rendiment ─────────────────────────── */
