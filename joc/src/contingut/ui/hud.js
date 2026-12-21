@@ -106,7 +106,8 @@ export function botoPantalla(doc, pare, compacte = false) {
 function actualitzarPantalla(doc, boto) {
   const plena = !!(doc.fullscreenElement || doc.webkitFullscreenElement);
   const text = plena ? 'Eixir de pantalla completa' : 'Pantalla completa';
-  boto.title = text;
+  boto.dataset.plena = plena ? '1' : '0';
+  boto.title = `${text} (F)`;
   boto.setAttribute('aria-label', text);
   if (boto.dataset.butoniPantalla !== 'icona') {
     boto.textContent = text;

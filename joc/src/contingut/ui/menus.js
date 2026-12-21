@@ -504,31 +504,7 @@ const modul = {
       const anarAHistoria = () => {
         if (jaNavegat) return;
         jaNavegat = true;
-        if (this.doc?.body && !this.doc.getElementById('carregant')) {
-          const tel = this.doc.createElement('div');
-          tel.id = 'carregant';
-          const caixa = this.doc.createElement('div');
-          caixa.className = 'carregant-caixa';
-          const anell = this.doc.createElement('div');
-          anell.className = 'carregant-escut';
-          const rot = this.doc.createElement('div');
-          rot.className = 'carregant-anell';
-          rot.setAttribute('aria-hidden', 'true');
-          anell.appendChild(rot);
-          const ic = this.doc.createElement('img');
-          ic.src = './recursos/icones/pwa_icona_192.png';
-          ic.alt = '';
-          ic.className = 'carregant-icona';
-          ic.width = 84;
-          ic.height = 84;
-          anell.appendChild(ic);
-          const titol = this.doc.createElement('p');
-          titol.className = 'carregant-sub';
-          titol.textContent = `Obrint ${pobleSeguent.nom || 'el poble'}…`;
-          caixa.append(anell, titol);
-          tel.appendChild(caixa);
-          this.doc.body.appendChild(tel);
-        }
+        this._mostrarCortinaCarrega(`Obrint ${pobleSeguent.nom || 'el poble'}…`);
         window.location.assign(rutaAmbNivell(pobleSeguent.id));
       };
       // V-13 · la primera vegada, la introducció (vinyetes + «Que ve el Butoni!»).
@@ -545,16 +521,16 @@ const modul = {
             anarAHistoria();
           });
         }
-        Promise.resolve(intro.reproduir())
+        Promise.resolve(intro.reproduir({ delegarInici: !!obrirHistoria }))
           .then((ok) => {
             if (!ok) {
               if (obrirHistoria) anarAHistoria();
-              else this.ctx.iniciarPartida();
+              else this._iniciarAmbCarrega('Preparant el cau…');
             }
           })
           .catch(() => {
             if (obrirHistoria) anarAHistoria();
-            else this.ctx.iniciarPartida();
+            else this._iniciarAmbCarrega('Preparant el cau…');
           });
         return;
       }
@@ -562,8 +538,9 @@ const modul = {
         anarAHistoria();
         return;
       }
-      this.ctx.iniciarPartida();
+      this._iniciarAmbCarrega('Preparant el cau…');
     });
+    botoPantalla(this.doc, g);
     if (Array.isArray(this.ctx?.dades?.campanya?.nivells)) {
       this.boto(g, 'mapa.entrar', () => this.servei.mostrar('mapa', {
         pobles: this.ctx.dades.campanya.nivells,
@@ -577,19 +554,73 @@ const modul = {
         bMicalet.textContent = 'Cau del Micalet (lliure)';
         bMicalet.addEventListener('click', () => {
           this.so()?.desbloquejar?.();
-          this.ctx.iniciarPartida();
+          this._iniciarAmbCarrega('Preparant el Cau del Micalet…');
         });
         g.appendChild(bMicalet);
       }
     }
     this.boto(g, 'menu.bestiari', () => this.servei.mostrar('bestiari'));
     this._afegirBotoTemaButoni(g, t);
-    botoPantalla(this.doc, g);
     this.boto(g, 'menu.opcions', () => this.servei.mostrar('opcions'), true);
     this.boto(g, 'menu.credits', () => this.servei.mostrar('credits'), true);
     this.boto(g, 'menu.ajuda', () => this.servei.mostrar('ajuda'), true);
     this._afegirBotoInstallar(g);
     this.linia(ac, 'ajuda.tecles');
+  },
+
+  /** Mostra una cortina de càrrega per damunt de la intro i els menús. */
+  _mostrarCortinaCarrega(missatge = 'Preparant el cau…') {
+    if (!this.doc?.body) return null;
+    const existent = this.doc.getElementById?.('carregant');
+    if (existent) {
+      const sub = existent.querySelector?.('#carregant-text,.carregant-sub');
+      if (sub) sub.textContent = missatge;
+      if (existent.style) existent.style.zIndex = '10000';
+      return existent;
+    }
+    const tel = this.doc.createElement('div');
+    tel.id = 'carregant';
+    if (tel.style) tel.style.zIndex = '10000';
+    const caixa = this.doc.createElement('div');
+    caixa.className = 'carregant-caixa';
+    const anell = this.doc.createElement('div');
+    anell.className = 'carregant-escut';
+    const rot = this.doc.createElement('div');
+    rot.className = 'carregant-anell';
+    rot.setAttribute('aria-hidden', 'true');
+    anell.appendChild(rot);
+    const ic = this.doc.createElement('img');
+    ic.src = './recursos/icones/pwa_icona_192.png';
+    ic.alt = '';
+    ic.className = 'carregant-icona';
+    ic.width = 84;
+    ic.height = 84;
+    anell.appendChild(ic);
+    const titol = this.doc.createElement('p');
+    titol.className = 'carregant-sub';
+    titol.id = 'carregant-text';
+    titol.textContent = missatge;
+    caixa.append(anell, titol);
+    tel.appendChild(caixa);
+    this.doc.body.appendChild(tel);
+    return tel;
+  },
+
+  /** Inicia la partida sota la cortina de càrrega i preescalfa la GPU abans d'alçar-la. */
+  _iniciarAmbCarrega(missatge = 'Preparant el cau…') {
+    const cortina = this._mostrarCortinaCarrega(missatge);
+    this.ctx.iniciarPartida();
+    if (!cortina) return;
+    const tancar = () => {
+      cortina.classList?.add?.('eixint');
+      setTimeout(() => cortina.remove?.(), 220);
+    };
+    const preescalfar = this.ctx?.serveis?.obtenir?.('motor')?.preescalfarPartida;
+    if (typeof preescalfar === 'function') {
+      Promise.resolve(preescalfar()).then(tancar, tancar);
+    } else {
+      setTimeout(tancar, 80);
+    }
   },
 
   /** Torna el primer poble pendent del Mode Història (o el primer de la campanya). */

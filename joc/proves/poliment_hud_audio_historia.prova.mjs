@@ -777,3 +777,53 @@ test('Poliment v4 · onada_cares és clicable cap a la porta, KeyG hi va i besti
   assert.match(textos['ajuda.tecles'], /G porta/);
   assert.match(textos['ajuda.tecles'], /F pantalla completa/);
 });
+
+test('Poliment v5 · fitxa dreta sense xocar amb la Iaia i botó Pantalla completa destacat', () => {
+  const arr = llig('src/contingut/ui/arranjament.css');
+  const menusJs = llig('src/contingut/ui/menus.js');
+  const hudJs = llig('src/contingut/ui/hud.js');
+  const mainJs = llig('src/main.js');
+  assert.match(arr, /Poliment HUD i càrrega v5/);
+  assert.match(arr, /right:\s*238px\s*!important;/);
+  assert.match(arr, /content:\s*"Pantalla completa";/);
+  assert.match(arr, /content:\s*"⛶ ";/);
+  assert.match(hudJs, /boto\.dataset\.plena\s*=/);
+  assert.match(menusJs, /botoPantalla\(this\.doc,\s*g\);[\s\S]{0,120}mapa\.entrar/);
+  assert.match(mainJs, /preescalfarPartida/);
+});
+
+test('Poliment v5 · intro amb delegarInici emet INTRO_ACABADA sense iniciar el nivell de fons', async () => {
+  const { crearIntro } = await import('../src/motor/intro.js');
+  const antDoc = globalThis.document;
+  const antWin = globalThis.window;
+  const body = crearNode('body');
+  const docEl = crearNode('html');
+  globalThis.document = {
+    body,
+    head: crearNode('head'),
+    documentElement: docEl,
+    hidden: false,
+    getElementById: () => null,
+    createElement: (t) => Object.assign(crearNode(t), { remove() {} }),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  globalThis.window = { addEventListener() {}, removeEventListener() {} };
+  try {
+    const ctx = nouContext();
+    let iniciades = 0;
+    let acabades = 0;
+    ctx.iniciarPartida = () => { iniciades += 1; };
+    ctx.bus.on(EV.INTRO_ACABADA, () => { acabades += 1; });
+    const intro = crearIntro(ctx, {});
+    const ok = await intro.reproduir({ delegarInici: true });
+    assert.equal(ok, true);
+    assert.equal(intro.saltar('salt'), true);
+    assert.equal(acabades, 1);
+    assert.equal(iniciades, 0, 'delegarInici no ha de cridar iniciarPartida() sobre el Micalet de fons');
+    intro.destruir();
+  } finally {
+    globalThis.document = antDoc;
+    globalThis.window = antWin;
+  }
+});

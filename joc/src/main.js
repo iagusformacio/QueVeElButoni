@@ -279,6 +279,21 @@ async function arrencar() {
     await cedirPintat();
   }
 
+  // V-13 és global i s'encarrega del seu propi handoff. En l'entrada ordinària
+  // des del mapa, preescalfem la partida mentre #carregant encara cobrix la
+  // pantalla per evitar segons d'estrebades en aparéixer el cau.
+  const entradaDirectaJoc = params.has('jugar') && !params.has('intro') && !params.has('mapa');
+  const ambB17 = entradaDirectaJoc && params.get('b17') === '1';
+  if (entradaDirectaJoc && !ambB17) {
+    actualitzarCarrega(96, 'Despertant els monstres i encenent les torxes…');
+    await cedirPintat();
+    ctx.iniciarPartida();
+    const motorSrv = ctx.serveis.obtenir('motor');
+    if (!config.prova && typeof motorSrv?.preescalfarPartida === 'function') {
+      await motorSrv.preescalfarPartida();
+    }
+  }
+
   clearTimeout(gos);
   gos = null;
   actualitzarCarrega(100, 'Tot a punt! Bona nit de Tots Sants…');
@@ -292,17 +307,11 @@ async function arrencar() {
     window.joc = ctx;
     console.log('[main] mòduls:', moduls.map((m) => m.id).join(', '), '· serveis:', ctx.serveis.noms().join(', '));
   }
-  // V-13 és global i s'encarrega del seu propi handoff. En l'entrada ordinària
-  // des del mapa, la B17 del nivell acaba abans que comence la partida; repetir=1
-  // (botó «Torna a provar») la salta expressament.
   if (params.get('mapa') === '1' && campanya) {
     ctx.serveis.obtenir('ui')?.mostrar('mapa', { pobles: campanya.nivells, progres: campanya.estat() });
   }
-  if (params.has('jugar') && !params.has('intro') && !params.has('mapa')) {
-    // La intro provisional Canvas 2D (B17) es desactiva per defecte; només entra amb ?b17=1.
-    if (params.get('b17') === '1') {
-      await prepararIntroB17(ctx, params, ctx.dades?.nivell?.id);
-    }
+  if (ambB17) {
+    await prepararIntroB17(ctx, params, ctx.dades?.nivell?.id);
     ctx.iniciarPartida();
   }
 }

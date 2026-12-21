@@ -201,6 +201,7 @@ const motor = {
     /* ── el servei que demana el contracte ── */
     ctx.serveis.registrar('motor', {
       prepararTros: () => this.mapa3d.prepararTros(),
+      preescalfarPartida: (onProgres) => this._preescalfarPartida(onProgres),
       escena: this.escenaCtl.escena,
       camera: this.cameraCtl.camera,
       renderer: this.escenaCtl.renderer,
@@ -397,6 +398,43 @@ const motor = {
       this._posarQualitat('mitjana');
       this.postproces.posarActiu(false);
     }
+  },
+
+  /**
+   * Prepara tot el terreny pendent, els mobles, les ombres i compila els shaders
+   * WebGL mentre la pantalla de càrrega encara tapa la partida.
+   * @param {(pct: number, text: string) => void} [onProgres]
+   */
+  async _preescalfarPartida(onProgres) {
+    if (this.ctx?.config?.prova) return;
+    const cedir = () => (typeof requestAnimationFrame === 'function'
+      ? new Promise((r) => requestAnimationFrame(r))
+      : Promise.resolve());
+    const total = this.mapa3d?.estadistiques?.().pendents ?? 0;
+    let pendents = total;
+    let tandes = 0;
+    while (pendents > 0) {
+      pendents = this.mapa3d.prepararTros();
+      tandes++;
+      if (onProgres && total > 0) {
+        onProgres(Math.round(100 * (1 - pendents / total)), 'Preparant el terreny del cau…');
+      }
+      if (pendents && tandes % 2 === 0) await cedir();
+    }
+    this.cameraCtl?.actualitzar?.(0.016);
+    this.mapa3d?.actualitzar?.(0.016);
+    this.sincronitzador?.actualitzar?.(0.016);
+    this.mobles?.actualitzar?.(0.016);
+    this.propsCasa?.actualitzar?.(0.016);
+    this.llumsSala?.actualitzar?.(0.016);
+    this.torxes?.actualitzar?.(0.016);
+    this.escenaCtl?.prepararOmbres?.();
+    try {
+      this.escenaCtl?.renderer?.compile?.(this.escenaCtl.escena, this.cameraCtl.camera);
+    } catch { /* alguns renderers headless no exposen compile */ }
+    this.frame(0.016, this.ctx);
+    await cedir();
+    await cedir();
   },
 
   /**

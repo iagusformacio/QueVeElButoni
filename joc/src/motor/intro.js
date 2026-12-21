@@ -81,6 +81,7 @@ export function crearIntro(ctx, { escenaCtl = null, cameraCtl = null } = {}) {
   let t = 0;              // segons de reproducció (rellotge del motor)
   let plaActiu = -1;
   let acabat = false;     // el handoff ja s'ha fet (idempotència)
+  let delegarInici = false; // si true, el caller gestiona iniciarPartida() en rebre INTRO_ACABADA
   let engegades = 0;      // voltes de `iniciarPartida()` fetes per la intro
   let salts = 0;
   let fosa = 0;           // 0..1 opacitat de la fosa final
@@ -517,8 +518,32 @@ export function crearIntro(ctx, { escenaCtl = null, cameraCtl = null } = {}) {
       cameraCtl?.zoomACaselles?.(13);
     } catch { /* la càmera no ha d'impedir acabar */ }
 
+    if (delegarInici) {
+      // Emetem INTRO_ACABADA abans de retirar #intro_v13 perquè el caller
+      // puga muntar la cortina #carregant (z-index: 10000) sense cap flaix.
+      ctx?.bus?.emit?.(EV.INTRO_ACABADA, { motiu });
+      if (dom?.arrel) dom.arrel.remove?.();
+      if (typeof document !== 'undefined') document.documentElement?.classList?.remove?.('intro-v13-activa');
+      dom = null;
+      treureEscoltadors();
+      return;
+    }
+
+    const teDom = typeof document !== 'undefined' && !!document.body && !ctx?.config?.prova;
+    let cortina = null;
+    if (teDom && !document.getElementById('carregant')) {
+      cortina = document.createElement('div');
+      cortina.id = 'carregant';
+      cortina.style.zIndex = '10000';
+      cortina.innerHTML = '<div class="carregant-caixa"><div class="carregant-escut">'
+        + '<div class="carregant-anell" aria-hidden="true"></div>'
+        + '<img src="./recursos/icones/pwa_icona_192.png" alt="" class="carregant-icona" width="84" height="84">'
+        + '</div><p class="carregant-sub" id="carregant-text">Preparant el cau…</p></div>';
+      document.body.appendChild(cortina);
+    }
+
     if (dom?.arrel) dom.arrel.remove?.();
-    document.documentElement?.classList?.remove?.('intro-v13-activa');
+    if (typeof document !== 'undefined') document.documentElement?.classList?.remove?.('intro-v13-activa');
     dom = null;
 
     // El tutorial NO es toca: si la persona el tenia saltat, seguirà saltat.
@@ -533,6 +558,19 @@ export function crearIntro(ctx, { escenaCtl = null, cameraCtl = null } = {}) {
     }
     ctx?.bus?.emit?.(EV.INTRO_ACABADA, { motiu });
     treureEscoltadors();
+
+    if (cortina) {
+      const preescalfar = ctx?.serveis?.obtenir?.('motor')?.preescalfarPartida;
+      const tancar = () => {
+        cortina.classList.add('eixint');
+        setTimeout(() => cortina.remove(), 220);
+      };
+      if (typeof preescalfar === 'function') {
+        Promise.resolve(preescalfar()).then(tancar, tancar);
+      } else {
+        setTimeout(tancar, 80);
+      }
+    }
   }
 
   /* ───────────────────── saltar / pausar / reprendre ───────────────────── */
@@ -622,8 +660,9 @@ export function crearIntro(ctx, { escenaCtl = null, cameraCtl = null } = {}) {
    * Engega la intro des del principi. Si ja s'ha acabat, no fa res.
    * @returns {Promise<boolean>} si ha arrancat
    */
-  async function reproduir() {
+  async function reproduir(opcions = {}) {
     if (aturat || acabat || estat === 'reproduint') return false;
+    delegarInici = !!opcions?.delegarInici;
     await carregaGuio;
     if (!plans?.length) plans = GUIÓ_RESERVA.acte1.plans;
     t = 0;

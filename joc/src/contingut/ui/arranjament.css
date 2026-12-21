@@ -755,3 +755,45 @@ body:has(#ui[data-mobil]) {
     height: 5.1rem !important;
   }
 }
+
+/* Poliment HUD i càrrega v5 — columna pròpia per a .fets-info en escriptori
+   (mai tapada per la Iaia encara que el tutorial estiga tancat) i botó de
+   Pantalla completa impossible de perdre de vista al menú i al HUD. */
+@media (min-width: 901px) and (max-height: 900px) {
+  #ui:not([data-mobil]) .fets-info {
+    right: 238px !important;
+    top: 122px !important;
+    z-index: 29 !important;
+  }
+}
+@media (min-width: 901px) {
+  #ui:not([data-mobil]):has(.fets-iaia-bafarada.visible, .fets-tut-objectiu.visible) .fets-info {
+    right: 238px !important;
+    top: 122px !important;
+    z-index: 29 !important;
+  }
+}
+#ui [data-butoni-pantalla="text"] {
+  border-color: #ffd089 !important;
+  color: #fff0cc !important;
+}
+#ui [data-butoni-pantalla="text"]::before {
+  content: "⛶ ";
+}
+@media (min-width: 1120px) {
+  #ui:not([data-mobil]) #fets-hud [data-butoni-pantalla="icona"] {
+    width: auto !important;
+    padding: 0 9px !important;
+    gap: 5px;
+    border-color: #e0a85c !important;
+    color: #fff0cc !important;
+  }
+  #ui:not([data-mobil]) #fets-hud [data-butoni-pantalla="icona"]::after {
+    content: "Pantalla completa";
+    font: 600 12px/1 system-ui, sans-serif;
+    white-space: nowrap;
+  }
+  #ui:not([data-mobil]) #fets-hud [data-butoni-pantalla="icona"][data-plena="1"]::after {
+    content: "Eixir";
+  }
+}
