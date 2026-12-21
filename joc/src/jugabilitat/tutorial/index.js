@@ -72,6 +72,7 @@ class Tutorial {
     this._cel = this._triarCasella();
     this._agafatsAlPas = new Set();
     this._tempsPas = 0;
+    this._tempsTotal = 0;
     this._ultimaMostraPista = this._ara();
     this._terrenysPas = new Map();
     this.ctx.mapa?.perCada?.((x, z) => {
@@ -228,6 +229,14 @@ class Tutorial {
     // Temps real visible i sense pausa, independent del ×1/×3 i del límit de dt.
     if (!ctx.estat.temps.pausat && !globalThis.document?.hidden && Number.isFinite(delta)) {
       this._tempsPas += delta;
+      this._tempsTotal = (this._tempsTotal ?? 0) + delta;
+      // Al navegador real, després de 22 s (o en arribar al pas 4) deixem córrer
+      // el rellotge perquè la 1a onada no quede bloquejada indefinidament.
+      const enNavegador = !ctx.config?.prova && !!globalThis.document?.getElementById?.('ui');
+      if (enNavegador && (this._tempsTotal >= 22 || this._pas >= 3)) {
+        this._descongelar();
+        return;
+      }
       if (this._tempsPas >= TEMPS_REPETIR_PISTA) {
         this._tempsPas %= TEMPS_REPETIR_PISTA;
         if (PASSOS[this._pas] === 'cavar' && !this._casellaValida(this._cel)) {
@@ -264,6 +273,9 @@ class Tutorial {
     this._pas += 1;
     this._tempsPas = 0;
     this._ultimaMostraPista = this._ara();
+    if (!this.ctx.config?.prova && this._pas >= 3 && globalThis.document?.getElementById?.('ui')) {
+      this._descongelar();
+    }
     if (PASSOS[this._pas] === 'monstre') {
       // Si ja porta un monstre quan arriba al pas, també val deixar-lo.
       this._agafatsAlPas = new Set(this.ctx.estat.jugador.ma ?? []);

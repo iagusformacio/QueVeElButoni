@@ -211,6 +211,7 @@ const modul = {
     this.vendreEl = this.doc?.getElementById?.('fets-vendre');
     this.servei = ctx.serveis.obtenir('ui');
     this._recomanat = null;
+    this._sobreMenu = null;
     this._cursor = null;
     this._vetaInicial = null;
     this._actualitzarCaptura();
@@ -246,6 +247,8 @@ const modul = {
     if (this.maBotoEl) {
       this.maBotoEl.textContent = '🖐️ Mà / Cavar';
       this.maBotoEl.title = 'Torna al mode Mà per cavar parets i agafar monstres (Esc / clic dret)';
+      this.maBotoEl.addEventListener?.('pointerenter', () => { this._sobreMenu = { tipus: 'ma' }; this._pintarPrevisio(); });
+      this.maBotoEl.addEventListener?.('pointerleave', () => { if (this._sobreMenu?.tipus === 'ma') { this._sobreMenu = null; this._pintarPrevisio(); } });
       this.maBotoEl.addEventListener?.('click', () => {
         this.so('clic');
         if (this.servei?.posarMode) this.servei.posarMode(MODE.MA, null);
@@ -254,6 +257,8 @@ const modul = {
     if (this.segellEl) {
       this.segellEl.textContent = '📐 3×3: NO';
       this.segellEl.title = 'Posa sales de 3×3 amb un sol clic (o mantín Shift)';
+      this.segellEl.addEventListener?.('pointerenter', () => { this._sobreMenu = { tipus: 'segell3x3' }; this._pintarPrevisio(); });
+      this.segellEl.addEventListener?.('pointerleave', () => { if (this._sobreMenu?.tipus === 'segell3x3') { this._sobreMenu = null; this._pintarPrevisio(); } });
       this.segellEl.addEventListener?.('click', () => {
         this.so('clic');
         if (ctx.estat?.jugador) ctx.estat.jugador.segell3x3 = !ctx.estat.jugador.segell3x3;
@@ -265,6 +270,8 @@ const modul = {
 
     this.vendreEl.textContent = ctx.t('ui.vendre');
     this.vendreEl.title = ctx.t('ui.vendre');
+    this.vendreEl.addEventListener?.('pointerenter', () => { this._sobreMenu = { tipus: 'vendre' }; this._pintarPrevisio(); });
+    this.vendreEl.addEventListener?.('pointerleave', () => { if (this._sobreMenu?.tipus === 'vendre') { this._sobreMenu = null; this._pintarPrevisio(); } });
     this.vendreEl.addEventListener('click', () => {
       this.so('vendre');
       if (this.servei?.posarMode) this.servei.posarMode(MODE.VENDRE, null);
@@ -393,12 +400,7 @@ const modul = {
     const uiEl = this.uiEl ?? this.doc?.getElementById?.('ui');
     if (uiEl?.dataset) uiEl.dataset.mode = mode;
     this._ultimaPrevisio = null;
-    if (mode === MODE.MA && this.previsioEl) {
-      this.previsioEl.hidden = true;
-      this.previsioEl.classList?.remove?.('sense-fons');
-    } else if (this.previsioEl) {
-      this._pintarPrevisio();
-    }
+    if (this.previsioEl) this._pintarPrevisio();
   },
 
   /** Canvia de pestanya (0 Sales, 1 Pirotècnia, 2 Encanteris, 3 Criatures). */
@@ -508,8 +510,22 @@ const modul = {
       const cy = Math.max(76, Math.min(altFin - 76, rectBoto.top + rectBoto.height / 2));
       b.style?.setProperty?.('--tip-y', `${Math.round(cy)}px`);
     };
-    b.addEventListener('pointerenter', ancorarTip);
-    b.addEventListener('focus', ancorarTip);
+    b.addEventListener('pointerenter', () => {
+      ancorarTip();
+      this._sobreMenu = { tipus: 'item', item, bloquejat };
+      this._pintarPrevisio();
+    });
+    b.addEventListener('pointerleave', () => {
+      if (this._sobreMenu?.item?.tipus === item.tipus && this._sobreMenu?.item?.categoria === item.categoria) {
+        this._sobreMenu = null;
+        this._pintarPrevisio();
+      }
+    });
+    b.addEventListener('focus', () => {
+      ancorarTip();
+      this._sobreMenu = { tipus: 'item', item, bloquejat };
+      this._pintarPrevisio();
+    });
     b.addEventListener('click', () => this.clic(item, bloquejat));
     parent.appendChild(b);
   },
@@ -557,51 +573,99 @@ const modul = {
     if (this.servei?.posarMode) this.servei.posarMode(item.mode, item.tipus);
   },
 
-  /** Mostra un resum viu de caselles vàlides i cost total damunt del panell. */
+  /** Fitxa descriptiva superior del menú dret (què fa cada botó/sala i cost viu). */
   _pintarPrevisio() {
     const el = this.previsioEl;
     if (!el) return;
     const { ctx } = this;
+    const uiEl = this.uiEl ?? this.doc?.getElementById?.('ui');
+    const esMobil = !!uiEl?.dataset?.mobil;
     const mode = ctx?.estat?.jugador?.mode ?? MODE.MA;
     const tipus = ctx?.estat?.jugador?.modeTipus ?? null;
-    if (mode === MODE.MA) {
-      el.hidden = true;
-      el.classList?.remove?.('sense-fons');
-      this._ultimaPrevisio = '';
-      return;
-    }
-    if (mode === MODE.VENDRE) {
-      const msg = 'Mode vendre · clica una sala, trampa o porta per a recuperar caramels (clic dret cancel·la)';
-      if (this._ultimaPrevisio !== msg) {
-        this._ultimaPrevisio = msg;
-        el.textContent = msg;
-        el.classList?.remove?.('sense-fons');
-        el.hidden = false;
+    const sobre = this._sobreMenu;
+    const fmt = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const escriureCard = (capEsq, capDret, desc, senseFons = false) => {
+      const clau = `${capEsq}|${capDret}|${desc}|${senseFons ? 1 : 0}`;
+      if (this._ultimaPrevisio === clau) { el.hidden = false; return; }
+      this._ultimaPrevisio = clau;
+      if (el.replaceChildren && this.doc?.createElement) {
+        const cap = this.doc.createElement('div');
+        cap.className = 'fets-previsio__cap';
+        const titol = this.doc.createElement('span');
+        titol.textContent = capEsq;
+        cap.appendChild(titol);
+        if (capDret) {
+          const badge = this.doc.createElement('span');
+          badge.className = 'fets-previsio__cost';
+          badge.textContent = capDret;
+          cap.appendChild(badge);
+        }
+        const cos = this.doc.createElement('div');
+        cos.className = 'fets-previsio__desc';
+        cos.textContent = desc;
+        el.replaceChildren(cap, cos);
+      } else {
+        el.textContent = capDret ? `${capEsq} (${capDret}) · ${desc}` : `${capEsq} · ${desc}`;
       }
-      return;
-    }
-    if (!tipus) {
+      el.classList?.toggle?.('sense-fons', !!senseFons);
+      el.hidden = false;
+    };
+
+    if (esMobil && mode === MODE.MA && !sobre) {
       el.hidden = true;
       el.classList?.remove?.('sense-fons');
       this._ultimaPrevisio = '';
       return;
     }
-    const cat = mode === MODE.SALA ? 'sala'
-      : mode === MODE.TRAMPA ? 'trampa'
-        : mode === MODE.PORTA ? 'porta'
-          : mode === MODE.ENCANTERI ? 'encanteri' : null;
-    if (!cat) { el.hidden = true; return; }
-    const joc = this.joc();
-    const costUnit = costDe(ctx, joc, { categoria: cat, tipus });
-    const clauNom = `${cat}.${tipus}.nom`;
-    const nom = ctx.t.te?.(clauNom) ? ctx.t(clauNom) : tipus;
-    const motor = ctx.serveis?.obtenir?.('motor');
-    const rect = mode === MODE.SALA ? (motor?.rectangleActual?.() ?? null) : null;
-    const casella = motor?.casellaSotaCursor?.() ?? ctx.estat?.jugador?.casellaSobre ?? null;
+    if (sobre?.tipus === 'ma') {
+      escriureCard('🖐️ Mà i pic', '', 'Clica parets per cavar caramels o un monstre per agafar-lo. Clic dret per soltar-lo (al Cau dorm i es cura) o pegar espardenyada.');
+      return;
+    }
+    if (sobre?.tipus === 'vendre' || (!sobre && mode === MODE.VENDRE)) {
+      escriureCard('🪙 Vendre', '', 'Clica una sala, trampa o porta teua per desmuntar-la i recuperar la meitat dels caramels.');
+      return;
+    }
+    if (sobre?.tipus === 'segell3x3') {
+      escriureCard('📐 Plantilla 3×3', '', 'Construeix un bloc de 9 caselles (3×3) d’un sol clic, ideal per a sales grans com el Sac, Rondalles o Trinquet.');
+      return;
+    }
+    const itemSobre = sobre?.tipus === 'item' ? sobre.item : null;
+    const cat = itemSobre
+      ? itemSobre.categoria
+      : mode === MODE.SALA ? 'sala'
+        : mode === MODE.TRAMPA ? 'trampa'
+          : mode === MODE.PORTA ? 'porta'
+            : mode === MODE.ENCANTERI ? 'encanteri' : null;
+    const tipusMostrar = itemSobre ? itemSobre.tipus : tipus;
+    if (!cat || !tipusMostrar) {
+      escriureCard('🖐️ Mà i pic', '', 'Clica parets per cavar caramels o un monstre per agafar-lo. Clic dret per soltar-lo (al Cau dorm i es cura) o pegar espardenyada.');
+      return;
+    }
 
-    let totalCaselles = 0;
+    const joc = this.joc();
+    const clauNom = `${cat}.${tipusMostrar}.nom`;
+    const clauDesc = `${cat}.${tipusMostrar}.desc`;
+    const nom = ctx.t.te?.(clauNom) ? ctx.t(clauNom) : tipusMostrar;
+    let desc = ctx.t.te?.(clauDesc) ? ctx.t(clauDesc) : '';
+    if (cat === 'monstre' && itemSobre) {
+      desc = `${desc} Treballant: ${itemSobre.treballant} · Lluitant: ${itemSobre.lluitant} · Dormint: ${itemSobre.dormint}`.trim();
+    } else if (sobre?.bloquejat) {
+      desc = `${desc} (Cal investigar-ho a la Sala de Rondalles)`.trim();
+    }
+
+    if (cat === 'monstre') {
+      escriureCard(nom, `${itemSobre?.total ?? 0}`, desc, false);
+      return;
+    }
+
+    const costUnit = costDe(ctx, joc, { categoria: cat, tipus: tipusMostrar });
+    const motor = ctx.serveis?.obtenir?.('motor');
+    const esActiva = !itemSobre || (mode === itemSobre.mode && tipus === itemSobre.tipus);
+    const rect = esActiva && mode === MODE.SALA ? (motor?.rectangleActual?.() ?? null) : null;
+    const casella = esActiva ? (motor?.casellaSotaCursor?.() ?? ctx.estat?.jugador?.casellaSobre ?? null) : null;
+
     let valides = 0;
-    const segell = !rect && mode === MODE.SALA && !!ctx.estat?.jugador?.segell3x3 && casella;
+    const segell = esActiva && !rect && mode === MODE.SALA && !!ctx.estat?.jugador?.segell3x3 && casella;
     if (rect || segell) {
       const maxArrossegar = ctx.dades?.equilibri?.jugabilitat?.construccio?.maximCasellesPerArrossegar ?? 64;
       const xa = rect ? Math.min(rect.x0, rect.x1) : casella.x - 1;
@@ -610,14 +674,12 @@ const modul = {
       const zb = rect ? Math.max(rect.z0, rect.z1) : casella.z + 1;
       for (let z = za; z <= zb; z++) {
         for (let x = xa; x <= xb; x++) {
-          totalCaselles++;
           if (valides >= maxArrossegar) continue;
-          if (!joc?.potConstruir || joc.potConstruir(mode, tipus, x, z)?.ok !== false) valides++;
+          if (!joc?.potConstruir || joc.potConstruir(mode, tipusMostrar, x, z)?.ok !== false) valides++;
         }
       }
-    } else if (casella && Number.isInteger(casella.x) && Number.isInteger(casella.z)) {
-      totalCaselles = 1;
-      if (!joc?.potConstruir || joc.potConstruir(mode, tipus, casella.x, casella.z)?.ok !== false) valides = 1;
+    } else if (esActiva && casella && Number.isInteger(casella.x) && Number.isInteger(casella.z)) {
+      if (!joc?.potConstruir || joc.potConstruir(mode, tipusMostrar, casella.x, casella.z)?.ok !== false) valides = 1;
     }
 
     const mult = valides > 0 ? valides : 1;
@@ -627,35 +689,15 @@ const modul = {
     const porAct = Math.floor(ctx.estat?.recursos?.por ?? 0);
     const faltenCar = totalCar > caramelsAct ? totalCar - caramelsAct : 0;
     const faltenPor = totalPor > porAct ? totalPor - porAct : 0;
-    const senseFons = faltenCar > 0 || faltenPor > 0;
-    const fmt = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-
-    const parts = [nom];
-    if (totalCaselles > 0) {
-      if (mode === MODE.SALA) {
-        parts.push(valides === 1 ? '1 casella vàlida' : `${valides} caselles vàlides`);
-      } else if (valides === 0) {
-        parts.push('no es pot posar ací');
-      }
+    const senseFons = !sobre?.bloquejat && (faltenCar > 0 || faltenPor > 0);
+    const partsCost = [];
+    if (totalCar > 0) partsCost.push(`${fmt(totalCar)} 🍬`);
+    if (totalPor > 0) partsCost.push(`${fmt(totalPor)} Por`);
+    if (valides > 1) partsCost.unshift(`${valides} cas.`);
+    if (senseFons) {
+      desc = `${desc} · Et falten ${faltenCar > 0 ? fmt(faltenCar) + ' caramels' : ''}${faltenCar > 0 && faltenPor > 0 ? ' i ' : ''}${faltenPor > 0 ? fmt(faltenPor) + ' Por' : ''}.`;
     }
-    const costos = [];
-    if (totalCar > 0) costos.push(`${fmt(totalCar)} caramels`);
-    if (totalPor > 0) costos.push(`${fmt(totalPor)} Por`);
-    if (costos.length) {
-      let txtCost = costos.join(' + ');
-      if (faltenCar > 0 && faltenPor > 0) txtCost += ` (te'n falten ${fmt(faltenCar)} caramels i ${fmt(faltenPor)} Por)`;
-      else if (faltenCar > 0) txtCost += ` (te'n falten ${fmt(faltenCar)})`;
-      else if (faltenPor > 0) txtCost += ` (te'n falten ${fmt(faltenPor)} Por)`;
-      parts.push(txtCost);
-    }
-    const text = `${parts.join(' · ')} · clic dret cancel·la`;
-    const clau = `${text}|${senseFons ? 1 : 0}`;
-    if (this._ultimaPrevisio !== clau) {
-      this._ultimaPrevisio = clau;
-      el.textContent = text;
-      el.classList?.toggle?.('sense-fons', senseFons);
-      el.hidden = false;
-    }
+    escriureCard(nom, partsCost.join(' · '), desc, senseFons);
   },
 
   /** Recerca en curs i percentatge, sempre amb textos de ctx.t(). */
@@ -844,7 +886,7 @@ const modul = {
     this._acumPrevisio = (this._acumPrevisio ?? 0) + dt;
     if (this._acumPrevisio >= 0.1) {
       this._acumPrevisio = 0;
-      if ((this.ctx?.estat?.jugador?.mode ?? MODE.MA) !== MODE.MA) this._pintarPrevisio();
+      if ((this.ctx?.estat?.jugador?.mode ?? MODE.MA) !== MODE.MA || this._sobreMenu) this._pintarPrevisio();
       this._pintarPistaCursor();
       this._pintarPistaVeta(0.1);
     }

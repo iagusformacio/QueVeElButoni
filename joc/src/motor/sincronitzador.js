@@ -372,7 +372,8 @@ export function crearSincronitzador(ctx, { escenaCtl, obtenirMa = () => null }) 
       const o = vis.objecte;
 
       const tx = ent.x ?? vis.x;
-      const ty = ent.y ?? 0;
+      // Quan dorm damunt del matalàs del Cau (y ≈ 0.23), l'alcem perquè no s'enfonse dins del llit.
+      const ty = (ent.y ?? 0) + (!ent.enMa && ent.anim === 'dormir' ? 0.23 : 0);
       const tz = ent.z ?? vis.z;
 
       // Salts grans (teleport, eixida del Pou): de colp, no interpolats.

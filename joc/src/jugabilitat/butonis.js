@@ -420,7 +420,7 @@ export class Butonis {
           b.dades.tascaId = null;
           b.dades.migdiadaRestant = (b.dades.migdiadaRestant ?? 0) - dt;
           b.dades.migdiadaMaxRestant = (b.dades.migdiadaMaxRestant ?? 24) - dt;
-          const taxaCura = eq.necessitats?.migdiadaCuraPerSegon ?? 0.08;
+          const taxaCura = eq.necessitats?.migdiadaCuraPerSegon ?? 0.07;
           b.vida = Math.min(b.vidaMax, b.vida + b.vidaMax * taxaCura * dt);
           b.dades.humor = Math.min(100, (b.dades.humor ?? 70) + 1.5 * dt);
           const encaraFerit = b.vida < b.vidaMax - 0.5;
@@ -432,13 +432,14 @@ export class Butonis {
               this.apropar(b, cas, dt, velocitat);
             } else {
               b.anim = ANIM.DORMIR;
+              b.rot = 0;
             }
             b.dades.estatText = 'estat.dormint';
             b.icones = encaraFerit ? [ICONA.SON, ICONA.CURA] : [ICONA.SON];
             b.dades.migdiadaFxRestant = (b.dades.migdiadaFxRestant ?? 0) - dt;
             if (encaraFerit && b.dades.migdiadaFxRestant <= 0) {
-              b.dades.migdiadaFxRestant = 2.0;
-              ctx.bus.emit(EV.FX, { tipus: 'cura', x: b.x, y: 0.45, z: b.z });
+              b.dades.migdiadaFxRestant = 1.2;
+              ctx.bus.emit(EV.FX, { tipus: 'cura', x: b.x, y: 0.65, z: b.z });
             }
             if (ctx.atzar.probabilitat(0.003)) {
               ctx.bus.emit(EV.SO, { nom: 'roncar', x: b.x, z: b.z });

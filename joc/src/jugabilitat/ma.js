@@ -54,12 +54,13 @@ export function iniciarMigdiadaCau(ctx, ent, x, z) {
   d.investigant = false;
   d.ajudantRecerca = false;
   d.migdiadaActiva = true;
-  d.migdiadaRestant = Number(eqNec.segonsMigdiadaCau ?? 10);
-  d.migdiadaMaxRestant = Number(eqNec.segonsMigdiadaCauMax ?? 24);
+  d.migdiadaRestant = Number(eqNec.segonsMigdiadaCau ?? 14);
+  d.migdiadaMaxRestant = Number(eqNec.segonsMigdiadaCauMax ?? 28);
   d.migdiadaCasella = { x, z };
   d.migdiadaFxRestant = 0.2;
   d.dormint = true;
   if (ent.tipus !== MONSTRE.BUTONI && !d.jac) d.jac = { x, z };
+  ent.rot = 0;
   ent.anim = ANIM.DORMIR;
   d.estatText = 'estat.dormint';
   const icones = Array.isArray(ent.icones) ? ent.icones.filter((ic) => ic !== ICONA.ATORDIT) : [];
@@ -67,9 +68,7 @@ export function iniciarMigdiadaCau(ctx, ent, x, z) {
   if (ferit && !icones.includes(ICONA.CURA)) icones.push(ICONA.CURA);
   ent.icones = icones;
   ctx.bus?.emit?.(EV.SO, { nom: ferit ? 'cura' : 'roncar', x, z });
-  if (ferit) {
-    ctx.bus?.emit?.(EV.FX, { tipus: 'cura', x: x + 0.5, y: 0.45, z: z + 0.5 });
-  }
+  ctx.bus?.emit?.(EV.FX, { tipus: 'cura', x: x + 0.5, y: 0.65, z: z + 0.5 });
   if (ctx.estat?.flags && !ctx.estat.flags['jugabilitat.primeraMigdiadaCau']) {
     ctx.estat.flags['jugabilitat.primeraMigdiadaCau'] = true;
     ctx.bus?.emit?.(EV.MENTORA, { clau: 'mentora.cau_cura', prioritat: 1 });

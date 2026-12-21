@@ -675,8 +675,9 @@ test('Poliment v4 · tooltips ancorats, #fets-previsio, desselecció i selecció
 
   mod._pintarPrevisio();
   assert.equal(previsioEl.hidden, false);
-  assert.match(previsioEl.textContent, /2 caselles vàlides/);
-  assert.match(previsioEl.textContent, /te'n falten/);
+  const txtPrevisio = (previsioEl.children ?? []).map((n) => n.textContent || (n.children ?? []).map((c) => c.textContent).join(' ')).join(' ');
+  assert.match(txtPrevisio, /2 cas\./);
+  assert.match(txtPrevisio, /Et falten/);
   assert.equal(previsioEl.classList.contains('sense-fons'), true);
 
   // Tornar a clicar l'eina activa torna a MODE.MA
@@ -869,8 +870,8 @@ test('Migdiada al Cau · deixar un monstre gran ferit el dorm, el cura i despert
   assert.equal(m.anim, ANIM.DORMIR);
   assert.ok(m.vida > 28, `esperava vida > 28, tinc ${m.vida}`);
 
-  // 8 segons més: vida completa i acaba despertant-se sol.
-  for (let i = 0; i < 80; i++) {
+  // 12 segons més: vida completa i acaba despertant-se sol.
+  for (let i = 0; i < 120; i++) {
     ctx.estat.temps.sim += 0.1;
     cri.tick(0.1);
     nec.tick(0.1);
@@ -931,7 +932,7 @@ test('Migdiada al Cau · deixar un Butoni ferit al Cau el manté dormint i li cu
   assert.equal(b.anim, ANIM.DORMIR);
   assert.ok(b.vida > 35, `esperava vida > 35, tinc ${b.vida}`);
 
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 120; i++) {
     ctx.estat.temps.sim += 0.1;
     buts.tick(0.1);
   }
@@ -1066,4 +1067,16 @@ test('Poliment Pantalla Neta v7 · fitxa auto-tancable i regles netes d’escrip
   assert.match(arr, /width:\s*268px\s*!important;/);
   assert.match(arr, /fets-iaia:not\(:has\(\.fets-iaia-bafarada\.visible\)\)/);
   assert.match(arr, /data-estat="en-curs"/);
+});
+
+test('Poliment v8 · barra de vida visible en dormir, descripció clara dalt del menú i onada sempre accessible', () => {
+  const barresJs = llig('src/motor/barres.js');
+  const sincJs = llig('src/motor/sincronitzador.js');
+  const panellsJs = llig('src/contingut/ui/panells.js');
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(barresJs, /const dormint = ent\.anim === 'dormir';/);
+  assert.match(barresJs, /g\.fillText\(numVida,/);
+  assert.match(sincJs, /ent\.anim === 'dormir' \? 0\.23 : 0/);
+  assert.doesNotMatch(panellsJs, /clic dret cancel·la/);
+  assert.match(arr, /Poliment v8 \(v31\)/);
 });

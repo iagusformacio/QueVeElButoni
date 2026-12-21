@@ -311,12 +311,13 @@ const ANIMS_BUBOTA = {
   },
 
   [ANIM.DORMIR](t, p) {
-    const resp = Math.sin(t * 1.6);
-    p.pos('maluc', 0, -0.05 + resp * 0.01, 0);
-    p.escala('cos', 1.12 + resp * 0.04, 0.68 - resp * 0.03, 1.12 + resp * 0.04);
-    p.rot('cap', 0.32, 0, 0.12);
-    p.rot('bracEsq', -0.15, 0.3, 0.45);
-    p.rot('bracDret', -0.15, -0.3, -0.45);
+    const resp = Math.sin(t * 2.0);
+    p.pos('maluc', 0, -0.03 + resp * 0.012, 0.05);
+    p.rot('cos', -1.12, 0, 0.14 + resp * 0.05);
+    p.escala('cos', 1.12 + resp * 0.05, 0.72 - resp * 0.04, 1.12 + resp * 0.05);
+    p.rot('cap', 0.38 + resp * 0.04, 0, 0.12);
+    p.rot('bracEsq', -0.2, 0.35, 0.5);
+    p.rot('bracDret', -0.2, -0.35, -0.5);
   },
 
   [ANIM.PENJAT](t, p) {

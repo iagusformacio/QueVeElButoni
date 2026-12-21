@@ -214,7 +214,11 @@ export function crearBarres(ctx, { escenaCtl, obtenirVisual = () => null }) {
     const rapid = (ent.dades?.espardenyadaFins ?? 0) > segons;
     if (rapid && !icones.includes(ICONA.RAPID)) icones.push(ICONA.RAPID);
     icones.length = Math.min(icones.length, ICONES_MAX);
-    const clau = `${Math.round(vida * 20)}|${icones.join(',')}|${ent.nivell ?? 0}|${seleccionada ? 1 : 0}`;
+    const dormint = ent.anim === 'dormir';
+    const curant = dormint && vida < 0.999;
+    const passos = dormint ? 100 : 20;
+    const numVida = dormint ? `${Math.ceil(ent.vida ?? vidaMax)}/${Math.ceil(vidaMax)}` : '';
+    const clau = `${Math.round(vida * passos)}|${numVida}|${icones.join(',')}|${ent.nivell ?? 0}|${seleccionada ? 1 : 0}|${curant ? 1 : 0}`;
     if (clau === b.clau) return;
     b.clau = clau;
 
@@ -227,13 +231,13 @@ export function crearBarres(ctx, { escenaCtl, obtenirVisual = () => null }) {
     const x0 = 2;
     const y0 = 2;
     const ample = AMPLADA_LLENÇ - 4;
-    const alt = 9;
-    g.fillStyle = seleccionada ? 'rgba(255,224,102,0.95)' : 'rgba(12,8,18,0.82)';
+    const alt = dormint ? 11 : 9;
+    g.fillStyle = curant ? 'rgba(99,230,150,0.95)' : (seleccionada ? 'rgba(255,224,102,0.95)' : 'rgba(12,8,18,0.82)');
     g.fillRect(x0 - 1, y0 - 1, ample + 2, alt + 2);
     g.fillStyle = 'rgba(30,22,40,0.95)';
     g.fillRect(x0, y0, ample, alt);
     const plena = Math.round(ample * vida);
-    const color = COLOR_VIDA[vida > 0.6 ? 2 : vida > 0.3 ? 1 : 0];
+    const color = curant ? 0x52df86 : COLOR_VIDA[vida > 0.6 ? 2 : vida > 0.3 ? 1 : 0];
     g.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
     g.fillRect(x0, y0, plena, alt);
     // Brillantor de dalt (com una barra de joc vell).
@@ -244,6 +248,15 @@ export function crearBarres(ctx, { escenaCtl, obtenirVisual = () => null }) {
     // Marques cada 25 %.
     g.fillStyle = 'rgba(0,0,0,0.45)';
     for (let i = 1; i < 4; i++) g.fillRect(x0 + Math.round((ample * i) / 4), y0, 1, alt);
+    if (dormint && g.fillText) {
+      g.font = 'bold 8px sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(10,6,14,0.9)';
+      g.fillText(numVida, x0 + ample / 2 + 1, y0 + alt / 2 + 1);
+      g.fillStyle = '#f8fff9';
+      g.fillText(numVida, x0 + ample / 2, y0 + alt / 2);
+    }
 
     /* ── icones ── */
     if (icones.length) {
@@ -278,11 +291,12 @@ export function crearBarres(ctx, { escenaCtl, obtenirVisual = () => null }) {
       if (ent.visible === false) continue;
       if (mapa && typeof mapa.revelat === 'function' && !ent.enMa && !mapa.revelat(Math.floor(ent.x), Math.floor(ent.z))) continue;
       const ferida = (ent.vida ?? 1) < (ent.vidaMax ?? 1) - 0.0001;
+      const dormint = ent.anim === 'dormir';
       const teIcones = (Array.isArray(ent.icones) && ent.icones.length > 0)
         || (ent.dades?.espardenyadaFins ?? 0) > (ctx.estat?.temps?.segons ?? 0);
       const aLaMa = enMa.includes(ent.id);
       const seleccionada = ent.dades?.seleccionada === true;
-      if (!ferida && !teIcones && !aLaMa && !seleccionada) continue;
+      if (!ferida && !dormint && !teIcones && !aLaMa && !seleccionada) continue;
       const dist = camera ? camera.position.distanceTo(_punt.set(ent.x, ent.y ?? 0, ent.z)) : 10;
       candidates.push({ ent, dist });
     }

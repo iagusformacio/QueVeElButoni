@@ -104,13 +104,11 @@ export class Onades {
   /** Propietat llegible des de ctx.serveis.obtenir('joc.onades').avis. */
   get avis() { return this.avisProperaOnada(); }
 
-  /** Es pot cridar ja la pròxima onada (en calma, fora del tutorial i amb onada pendent)? */
+  /** Es pot cridar ja la pròxima onada (en calma i amb onada pendent)? */
   potCridarProperaOnada() {
     const { ctx } = this;
     if (ctx.estat?.nivell?.fase !== FASE.JOC || ctx.estat?.temps?.pausat) return false;
     if (this._cua.length > 0) return false;
-    const tut = ctx.serveis?.obtenir?.('joc.tutorial');
-    if (tut?.estat?.()?.actiu) return false;
     const o = this.seguent();
     if (!o) return false;
     const desti = minutsDeHora(o.hora);
@@ -126,6 +124,9 @@ export class Onades {
     const { ctx } = this;
     const o = this.seguent();
     if (!o) return false;
+    // Si el tutorial estava congelant el rellotge, l'alliberem perquè l'onada avance normalment.
+    const tut = ctx.serveis?.obtenir?.('joc.tutorial');
+    if (typeof tut?._descongelar === 'function') tut._descongelar();
     const desti = minutsDeHora(o.hora);
     ctx.canviarRecursos?.({ caramels: 100 }, 'onada_avancada');
     for (let m = this.minut + 1; m <= desti; m++) {

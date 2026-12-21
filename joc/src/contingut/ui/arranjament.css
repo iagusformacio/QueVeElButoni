@@ -1305,3 +1305,54 @@ body:has(#ui[data-mobil]) {
     transition: opacity .2s ease;
   }
 }
+
+/* ==========================================================================
+   Poliment v8 (v31) — Fitxa descriptiva clara dalt del menú dret (sense
+   tooltips duplicats ni «clic dret cancel·la») i Pròxima onada sempre
+   accessible amb el botó «Que vinguen ja!».
+   ========================================================================== */
+@media (min-width: 901px) {
+  #ui:not([data-mobil]) #fets-panell #fets-previsio {
+    display: flex !important;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left !important;
+    padding: 6px 9px !important;
+    border: 1px solid rgba(255, 198, 112, 0.45) !important;
+    background: rgba(18, 10, 28, 0.92) !important;
+    min-height: 46px;
+  }
+  #ui:not([data-mobil]) #fets-panell #fets-previsio.sense-fons {
+    border-color: #ff6b6b !important;
+    background: rgba(48, 14, 20, 0.94) !important;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-previsio__cap {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font: 700 12px/1.15 var(--fets-text);
+    color: #ffd984;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-previsio__cost {
+    font: 700 11px/1.1 var(--fets-text);
+    color: #ffe8b8;
+    white-space: nowrap;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-previsio__desc {
+    font: 500 11.2px/1.28 var(--fets-text);
+    color: #ede2cf;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-element .fets-tooltip {
+    display: none !important;
+  }
+  #ui:not([data-mobil]):has(.fets-tut-objectiu.visible) .fets-onada-cares {
+    display: flex !important;
+  }
+  #ui:not([data-mobil]) .fets-tut-objectiu {
+    top: calc(var(--alt-barra, 54px) + 148px) !important;
+  }
+  #ui:not([data-mobil]):has(.fets-onada-cares[hidden]) .fets-tut-objectiu {
+    top: calc(var(--alt-barra, 54px) + 8px) !important;
+  }
+}

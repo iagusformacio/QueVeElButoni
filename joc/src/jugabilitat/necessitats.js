@@ -243,7 +243,7 @@ export class Necessitats {
       // Dormir: recupera son, cura i (en migdiada) puja l'humor.
       if (m.anim === ANIM.DORMIR) {
         const taxaCura = d.migdiadaActiva
-          ? (n.migdiadaCuraPerSegon ?? 0.08)
+          ? (n.migdiadaCuraPerSegon ?? 0.07)
           : (n.dormirCuraPerSegon ?? 0.045);
         d.son = Math.max(0, d.son - (n.dormirRecuperaPerSegon ?? 3.4) * dt);
         m.vida = Math.min(m.vidaMax, m.vida + m.vidaMax * taxaCura * dt);
@@ -254,8 +254,8 @@ export class Necessitats {
           afegirIcona(m, ICONA.CURA);
           d.migdiadaFxRestant = (d.migdiadaFxRestant ?? 0) - dt;
           if (d.migdiadaFxRestant <= 0) {
-            d.migdiadaFxRestant = 2.0;
-            ctx.bus.emit(EV.FX, { tipus: 'cura', x: m.x, y: 0.5, z: m.z });
+            d.migdiadaFxRestant = 1.2;
+            ctx.bus.emit(EV.FX, { tipus: 'cura', x: m.x, y: 0.65, z: m.z });
           }
         }
       }
