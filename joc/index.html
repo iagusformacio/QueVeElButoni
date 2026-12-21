@@ -130,7 +130,48 @@
       });
     }
   </script>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module">
+    const VERSIO_ESPERADA = 'butoni-v25-20261221-cache-net';
+    async function purgarCauAnticSiCal() {
+      if (!('caches' in window) || !navigator.onLine) return false;
+      let claus = [];
+      try {
+        claus = await caches.keys();
+      } catch {
+        return false;
+      }
+      const antigues = claus.filter((n) => /^butoni-/.test(n) && !n.startsWith(VERSIO_ESPERADA));
+      const teNova = claus.includes(`${VERSIO_ESPERADA}-estatic`);
+      const swControlaSenseNova = !!navigator.serviceWorker?.controller && !teNova;
+      if (!antigues.length && !swControlaSenseNova) return false;
+      try {
+        if (sessionStorage.getItem('butoni.purga') === VERSIO_ESPERADA) return false;
+      } catch { /* sense sessionStorage */ }
+      try {
+        const res = await fetch(`./sw.js?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return false;
+      } catch {
+        return false;
+      }
+      const txt = document.getElementById('carregant-text');
+      if (txt) txt.textContent = 'Actualitzant el cau a la nova versió…';
+      await Promise.allSettled(antigues.map((n) => caches.delete(n)));
+      if ('serviceWorker' in navigator) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.allSettled(regs.map((r) => r.unregister()));
+        } catch { /* res */ }
+      }
+      try {
+        sessionStorage.setItem('butoni.purga', VERSIO_ESPERADA);
+      } catch { /* sense sessionStorage */ }
+      location.reload();
+      return true;
+    }
+    if (!(await purgarCauAnticSiCal())) {
+      await import('./src/main.js');
+    }
+  </script>
   <script data-goatcounter="https://butoni.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -743,3 +743,15 @@ body:has(#ui[data-mobil]) {
 #ui[data-mobil] .fets-iaia .fets-iaia-nom {
   order: -1;
 }
+
+/* Protecció per a finestres d'escriptori amb poca alçària (p. ex. 1000×450 o
+   navegador amb «Vista d'ordinador» en horitzontal). */
+@media (max-height: 560px) {
+  #ui:not([data-mobil]):has(#fets-minimapa.obert) { --espai-mapa: 184px; }
+  #ui:not([data-mobil]) #fets-minimapa canvas { width: 124px; height: 124px; }
+  #ui:not([data-mobil]):has(#fets-minimapa.obert) .fets-tut-ajuda { bottom: 218px !important; }
+  #ui:not([data-mobil]) .fets-iaia-retrats {
+    width: 4.8rem !important;
+    height: 5.1rem !important;
+  }
+}

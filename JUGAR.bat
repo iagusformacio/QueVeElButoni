@@ -30,7 +30,11 @@ if not exist "joc\index.html" (
   exit /b 1
 )
 
-rem --- 1) Python: el cami mes curt ---
+rem --- 1) Node.js (envia Cache-Control: no-cache i redirigix / -> /joc/index.html) ---
+where node >nul 2>nul
+if not errorlevel 1 goto :node
+
+rem --- 2) Python: reserva si no hi ha Node.js ---
 set "PY="
 where py >nul 2>nul && set "PY=py -3"
 if not defined PY ( where python >nul 2>nul && set "PY=python" )
@@ -38,7 +42,7 @@ rem El "python" de la Microsoft Store es un apuntador buit: el comprovem.
 if defined PY ( %PY% -c "import http.server" >nul 2>nul || set "PY=" )
 
 if defined PY goto :python
-goto :node
+goto :res
 
 :python
 echo   Servint el joc amb Python a la porta %PORTA%...

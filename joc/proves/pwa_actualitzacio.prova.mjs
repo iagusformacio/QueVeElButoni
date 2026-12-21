@@ -34,3 +34,14 @@ test('PWA · precache.js no inclou sw.js i inclou el nucli i els nivells', () =>
   assert.ok(precache.includes('"./index.html"'));
   assert.ok(precache.includes('"./src/jugabilitat/combat.js"'));
 });
+
+test('PWA · index.html purga memòries cau antigues i coincidix amb VERSIO de sw.js', () => {
+  const html = llegir('index.html');
+  const sw = llegir('sw.js');
+  const mSw = sw.match(/const VERSIO = '([^']+)';/);
+  const mHtml = html.match(/const VERSIO_ESPERADA = '([^']+)';/);
+  assert.ok(mSw && mHtml, 'cal definir VERSIO a sw.js i VERSIO_ESPERADA a index.html');
+  assert.equal(mHtml[1], mSw[1], 'VERSIO_ESPERADA a index.html ha de coincidir amb VERSIO a sw.js');
+  assert.match(html, /purgarCauAnticSiCal/);
+  assert.match(html, /await import\('\.\/src\/main\.js'\)/);
+});

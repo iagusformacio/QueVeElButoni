@@ -27,7 +27,7 @@
 // La llista es genera en Git: així una instal·lació nova funciona sencera sense xarxa.
 importScripts('./precache.js');
 
-const VERSIO = 'butoni-v24-20261220-poliment-joc';
+const VERSIO = 'butoni-v25-20261221-cache-net';
 const CACHE = `${VERSIO}-estatic`;
 const CACHE_RECURSOS = `${VERSIO}-recursos`;
 
@@ -85,7 +85,7 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const noms = await caches.keys();
-    await Promise.all(noms.filter((n) => /^butoni-v\d+-/.test(n) && !n.startsWith(VERSIO)).map((n) => caches.delete(n)));
+    await Promise.all(noms.filter((n) => /^butoni-(?:v\d+|h\d+)-/.test(n) && !n.startsWith(VERSIO)).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
