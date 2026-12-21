@@ -81,6 +81,19 @@ const modul = {
     const titol = this.doc.createElement('h3');
     titol.id = 'fets-info-titol';
     amfit.appendChild(titol);
+    const botoTancar = this.doc.createElement('button');
+    botoTancar.type = 'button';
+    botoTancar.className = 'fets-info-tancar interactiu';
+    botoTancar.textContent = '×';
+    botoTancar.title = 'Tancar fitxa (Esc)';
+    botoTancar.setAttribute?.('aria-label', 'Tancar fitxa');
+    botoTancar.addEventListener?.('click', () => {
+      this.seleccionat = null;
+      this.sobre = null;
+      this.ultimId = null;
+      amfit.classList.remove('visible');
+    });
+    amfit.appendChild(botoTancar);
     const nivell = this.doc.createElement('div');
     nivell.id = 'fets-info-nivell';
     nivell.className = 'fets-info-fila';
@@ -144,19 +157,34 @@ const modul = {
     this.botoAgafar = botoAgafar;
     this.botoAlCau = botoAlCau;
 
+    const tancar = () => {
+      this.seleccionat = null;
+      this.sobre = null;
+      this.ultimId = null;
+      amfit.classList.remove('visible');
+    };
     ctx.bus.on(EV.SOBRE_CASELLA, (d) => {
       this.sobre = d && Number.isInteger(d.x) && Number.isInteger(d.z)
         ? { x: d.x, z: d.z } : null;
     });
     ctx.bus.on(EV.CLIC_ENTITAT, (d) => {
+      const ent = ctx.entitats?.get?.(d?.id);
+      if (!ent || ent.enMa || ctx.estat?.jugador?.ma?.includes?.(ent.id)) {
+        tancar();
+        return;
+      }
       this.seleccionat = d?.id ?? null;
     });
-    ctx.bus.on(EV.JOC_INICI, () => {
-      this.sobre = null;
-      this.seleccionat = null;
-      this.ultimId = null;
-      amfit.classList.remove('visible');
+    ctx.bus.on(EV.MA_AGAFAT, tancar);
+    ctx.bus.on(EV.MA_DEIXAT, tancar);
+    ctx.bus.on(EV.CLIC_CASELLA, tancar);
+    ctx.bus.on(EV.MODE_CANVI, (d) => {
+      if (d?.mode && d.mode !== MODE.MA) tancar();
     });
+    ctx.bus.on(EV.TECLA, (d) => {
+      if (d?.codi === 'Escape') tancar();
+    });
+    ctx.bus.on(EV.JOC_INICI, tancar);
     const serveiUi = ctx.serveis?.obtenir?.('ui');
     if (serveiUi) {
       Object.assign(serveiUi, {
@@ -174,8 +202,9 @@ const modul = {
     if (!E) return null;
     if (this.seleccionat) {
       const e = E.get(this.seleccionat);
-      if (e && VISIBLES.has(e.categoria ?? CATEGORIA_DE_TIPUS[e.tipus])) return e;
+      if (e && !e.enMa && VISIBLES.has(e.categoria ?? CATEGORIA_DE_TIPUS[e.tipus])) return e;
     }
+    if (this.doc?.getElementById?.('fets-panell')) return null;
     if (!this.sobre) return null;
     const filtre = (e) => VISIBLES.has(e.categoria ?? CATEGORIA_DE_TIPUS[e.tipus]);
     const x = this.sobre.x + 0.5;

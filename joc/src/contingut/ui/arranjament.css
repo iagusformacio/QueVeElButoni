@@ -1118,3 +1118,190 @@ body:has(#ui[data-mobil]) {
     justify-content: flex-start !important;
   }
 }
+
+/* ==========================================================================
+   Poliment Pantalla Neta v7 (v30) — Desbrossat visual en escriptori:
+   menys caixes flotants alhora, Iaia només visible mentre parla, minimapa
+   compacte, previsió integrada dins del menú i comptadors de sala només en
+   construir. NO altera la vista mòbil (`#ui[data-mobil]`).
+   ========================================================================== */
+#ui .fets-info-tancar {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 210, 130, 0.35);
+  background: rgba(34, 20, 44, 0.85);
+  color: #f4ead8;
+  font: 700 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#ui .fets-info-tancar:hover {
+  border-color: #ff9d3b;
+  color: #fff;
+}
+
+@media (min-width: 901px) {
+  /* Menú lateral dret més esvelt i net, sense barra divisòria tallant la llista */
+  #ui:not([data-mobil]) #fets-panell {
+    width: 268px !important;
+    min-width: 268px !important;
+    max-width: 268px !important;
+    padding: 7px !important;
+    gap: 5px !important;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-plegar {
+    display: none !important;
+  }
+  #ui:not([data-mobil]) #fets-panell #fets-previsio {
+    position: static !important;
+    order: 0;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+    border-radius: 8px !important;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    text-align: center;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-safata-ma {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 4px 8px !important;
+    gap: 6px !important;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-safata-ma__txt {
+    font-size: 12px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-safata-cau {
+    margin-top: 0 !important;
+    padding: 4px 8px !important;
+    font-size: 11.5px !important;
+    flex: 0 0 auto;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-element {
+    min-height: 40px !important;
+    padding: 5px 8px !important;
+    gap: 2px 6px !important;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-element .fets-tipus-nom {
+    font-size: 12.5px !important;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-element .fets-atraccio {
+    font-size: 11px !important;
+    padding-top: 2px !important;
+  }
+  #ui:not([data-mobil]) #fets-panell .fets-element .fets-tooltip {
+    right: 286px !important;
+  }
+
+  /* Columna contigua alineada al nou ample (268 px) */
+  #ui:not([data-mobil]) .fets-onada-cares {
+    right: 286px !important;
+    max-width: 245px !important;
+  }
+  #ui:not([data-mobil]) .fets-tut-objectiu {
+    right: 286px !important;
+    top: calc(var(--alt-barra, 54px) + 8px) !important;
+    max-width: 230px !important;
+  }
+  #ui:not([data-mobil]) .fets-info,
+  #ui:not([data-mobil]):has(.fets-iaia-bafarada.visible, .fets-tut-objectiu.visible) .fets-info,
+  #ui:not([data-mobil]):has(#fets-previsio:not([hidden])) .fets-info {
+    right: 286px !important;
+    bottom: 12px !important;
+    width: 220px !important;
+  }
+
+  /* Minimapa compacte i sense botó d'ajuda duplicat durant el tutorial */
+  #ui:not([data-mobil]) #fets-minimapa canvas {
+    width: 116px !important;
+    height: 116px !important;
+  }
+  #ui:not([data-mobil]) #fets-mapa-alterna {
+    padding: 2px 6px !important;
+    min-height: 26px !important;
+    font-size: 12.5px !important;
+  }
+  #ui:not([data-mobil]) .fets-mapa-clau {
+    font-size: 10.5px !important;
+  }
+  #ui:not([data-mobil]):has(.fets-tut-objectiu.visible) .fets-tut-ajuda {
+    display: none !important;
+  }
+  #ui:not([data-mobil]) .fets-tut-ajuda {
+    left: 12px !important;
+    bottom: 48px !important;
+    font-size: 11.5px !important;
+    padding: 3px 8px !important;
+    opacity: 0.82;
+  }
+  #ui:not([data-mobil]):has(#fets-minimapa.obert) .fets-tut-ajuda {
+    left: 12px !important;
+    bottom: 194px !important;
+  }
+
+  /* Iaia Amparo en barra horitzontal discreta: només apareix MENTRE parla */
+  #ui:not([data-mobil]) .fets-iaia,
+  #ui:not([data-mobil]):has(#fets-minimapa.obert) .fets-iaia {
+    left: 152px !important;
+    right: auto !important;
+    bottom: 10px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+    width: auto !important;
+    max-width: min(390px, calc(100vw - 470px)) !important;
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  #ui:not([data-mobil]) .fets-iaia .fets-iaia-retrats {
+    order: -2;
+    width: 3.9rem !important;
+    height: 4.2rem !important;
+    flex: 0 0 auto;
+  }
+  #ui:not([data-mobil]) .fets-iaia .fets-iaia-nom {
+    display: none !important;
+  }
+  #ui:not([data-mobil]) .fets-iaia .fets-iaia-bafarada {
+    min-height: 0 !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+    line-height: 1.3 !important;
+  }
+  #ui:not([data-mobil]) .fets-iaia .fets-iaia-bafarada::after {
+    display: none !important;
+  }
+  #ui:not([data-mobil]) .fets-iaia:not(:has(.fets-iaia-bafarada.visible)) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(8px) !important;
+  }
+
+  /* Fora cartells redundants durant el tutorial o sense acció activa */
+  #ui:not([data-mobil]):has(.fets-tut-objectiu.visible) .fets-onada-cares,
+  #ui:not([data-mobil]):has(.fets-tut-objectiu.visible) ~ .fets-recerca-hud,
+  #ui:not([data-mobil]) ~ .fets-recerca-hud:has(.fets-recerca[data-estat="buit"]) {
+    display: none !important;
+  }
+  #ui:not([data-mobil]):not([data-mode="sala"]) .fets-comptador-sala[data-estat="en-curs"] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  #ui:not([data-mobil]) .fets-comptador-sala {
+    transition: opacity .2s ease;
+  }
+}

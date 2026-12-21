@@ -340,6 +340,7 @@ const modul = {
       uiEl.appendChild(pv);
     }
     this.uiEl = uiEl;
+    if (uiEl.dataset) uiEl.dataset.mode = this.ctx?.estat?.jugador?.mode ?? MODE.MA;
     this.pistaCursorEl = pc;
     this.pistaVetaEl = pv;
     const win = this.doc.defaultView;
@@ -388,7 +389,9 @@ const modul = {
   _actualitzarCaptura() {
     const mode = this.ctx?.estat?.jugador?.mode ?? MODE.MA;
     const hiHaEina = !!this.ctx?.estat?.jugador?.modeTipus;
-    this.arrel?.classList?.toggle('interactiu', hiHaEina);
+    this.arrel?.classList?.toggle?.('interactiu', hiHaEina);
+    const uiEl = this.uiEl ?? this.doc?.getElementById?.('ui');
+    if (uiEl?.dataset) uiEl.dataset.mode = mode;
     this._ultimaPrevisio = null;
     if (mode === MODE.MA && this.previsioEl) {
       this.previsioEl.hidden = true;
@@ -686,18 +689,15 @@ const modul = {
     const txt = this.doc.createElement('div');
     txt.className = 'fets-safata-ma__txt';
     txt.textContent = ids.length > 1
-      ? `🖐️ En la Mà: ${nom} (×${ids.length})`
-      : `🖐️ En la Mà: ${nom}`;
-    const ajuda = this.doc.createElement('div');
-    ajuda.className = 'fets-safata-ma__ajuda';
-    ajuda.textContent = 'Clic dret al mapa per soltar (al Cau dorm i es cura)';
+      ? `🖐️ ${nom} ×${ids.length}`
+      : `🖐️ ${nom}`;
     const boto = this.doc.createElement('button');
     boto.type = 'button';
     boto.className = 'fets-safata-cau interactiu';
-    boto.textContent = '🛏️ Deixar al Cau';
+    boto.textContent = '🛏️ Al Cau';
+    boto.title = 'Deixa el monstre al Cau perquè dorma i es cure (clic dret solta on apuntes)';
     boto.addEventListener?.('click', () => this._soltarMaAlCau());
     el.appendChild(txt);
-    el.appendChild(ajuda);
     el.appendChild(boto);
     el.hidden = false;
   },
@@ -746,7 +746,7 @@ const modul = {
         if (terr !== TERRENY.VETA && terr !== TERRENY.TORRO) continue;
         if (mapa.marcat?.(x, z)) { this._vetaInicial = null; return; }
         const d = Math.hypot(x - perola.x, z - perola.z);
-        if (d < millorDist) { millorDist = d; millor = { x, z, fins: 45 }; }
+        if (d < millorDist) { millorDist = d; millor = { x, z, fins: 14 }; }
       }
     }
     this._vetaInicial = millor;
@@ -780,54 +780,23 @@ const modul = {
       const potDeixar = !!mapa?.esCaminable?.(x, z) && !!mapa?.esSolDe?.(x, z, BANDOL.MONSTRES);
       const sala = ctx.sales?.aCasella?.(x, z);
       if (potDeixar && sala?.tipus === SALA.CAU && sala.propietari === BANDOL.MONSTRES) {
-        text = '🛏️ Clic dret: deixar al Cau (dorm i es cura!)';
+        text = '🛏️ Clic dret: dormir i curar';
         to = 'cura';
-      } else if (potDeixar && sala?.propietari === BANDOL.MONSTRES) {
-        const nomSala = ctx.t?.te?.(`sala.${sala.tipus}.nom`) ? ctx.t(`sala.${sala.tipus}.nom`) : sala.tipus;
-        text = `🖐️ Clic dret: deixar a ${nomSala}`;
-        to = 'ok';
-      } else if (potDeixar) {
-        text = '🖐️ Clic dret: soltar ací';
-        to = 'ok';
-      } else {
-        text = '⛔ Busca sòl teu per soltar';
+      } else if (!potDeixar) {
+        text = '⛔ Ací no es pot soltar';
         to = 'avis';
-      }
-    } else if (mode === MODE.MA) {
-      const prop = ctx.entitats?.aprop?.(x + 0.5, z + 0.5, 0.72, (e) => (
-        e.categoria === CATEGORIA.MONSTRE && e.bandol === BANDOL.MONSTRES && !e.enMa
-      )) ?? [];
-      if (prop.length) {
-        text = '🖐️ Clic: agafar · Clic dret: espardenyada';
-        to = 'ok';
-      } else if (mapa?.revelat?.(x, z) && mapa?.esCavable?.(x, z)) {
-        const terr = mapa.terreny?.(x, z);
-        if (mapa.marcat?.(x, z)) {
-          text = '⛏️ Marcada per cavar (clic: desmarcar)';
-          to = 'neutre';
-        } else if (terr === TERRENY.VETA || terr === TERRENY.TORRO) {
-          text = '🍬 Clic: cavar caramels!';
-          to = 'ok';
-        } else {
-          text = '⛏️ Clic o arrossega: cavar';
-          to = 'ok';
-        }
       }
     } else if (mode === MODE.SALA && tipus) {
       const joc = this.joc();
-      const nom = ctx.t?.te?.(`sala.${tipus}.nom`) ? ctx.t(`sala.${tipus}.nom`) : tipus;
       const pot = !joc?.potConstruir || joc.potConstruir(mode, tipus, x, z)?.ok !== false;
-      if (pot) {
-        text = esSalaGran(ctx, tipus) && !ctx.estat?.jugador?.segell3x3
-          ? `📐 ${nom}: arrossega 3×3 (o Shift+Clic)`
-          : `✅ Clic: construir ${nom}`;
-        to = 'ok';
-      } else if (mapa?.esSolid?.(x, z)) {
-        text = '⛏️ Primer cava esta paret (botó Mà / Cavar)';
-        to = 'avis';
-      } else if (mapa?.terreny?.(x, z) === TERRENY.SOL && mapa?.propietari?.(x, z) !== BANDOL.MONSTRES) {
-        text = '⏳ Espera que un Butoni colonitze este sòl';
-        to = 'avis';
+      if (!pot) {
+        if (mapa?.esSolid?.(x, z)) {
+          text = '⛏️ Primer cava esta paret';
+          to = 'avis';
+        } else if (mapa?.terreny?.(x, z) === TERRENY.SOL && mapa?.propietari?.(x, z) !== BANDOL.MONSTRES) {
+          text = '⏳ Espera que colonitzen el sòl';
+          to = 'avis';
+        }
       }
     }
 
@@ -850,7 +819,8 @@ const modul = {
     const uiEl = this.uiEl;
     const v = this._vetaInicial;
     if (!el || !uiEl || !v) { if (el) el.hidden = true; return; }
-    if (uiEl.dataset?.mobil || uiEl.classList?.contains?.('fets-menu-obert')) {
+    if (uiEl.dataset?.mobil || uiEl.classList?.contains?.('fets-menu-obert')
+      || this.doc?.querySelector?.('.fets-tut-objectiu.visible')) {
       el.hidden = true;
       return;
     }

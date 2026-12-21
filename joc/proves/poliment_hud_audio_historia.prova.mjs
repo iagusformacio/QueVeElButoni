@@ -1032,3 +1032,38 @@ test('Poliment Web v6 · comptador_sala esquiva el menú lateral dret sense amag
   assert.equal(proj.length, 1, 'la píndola del Sac ha de continuar visible al costat del menú dret');
   assert.ok(proj[0].x + 70 <= 970, `esperava que s’empenyera a l’esquerra del menú dret (970), tinc dreta=${proj[0].x + 70}`);
 });
+
+test('Poliment Pantalla Neta v7 · fitxa auto-tancable i regles netes d’escriptori', async () => {
+  const { default: infoUi } = await import('../src/contingut/ui/info.js');
+  const { CATEGORIA, BANDOL, MONSTRE } = await import('../src/nucli/contracte.js');
+  const ctx = nouContext();
+  const nodes = new Map();
+  const amfit = crearNode('div', 'fets-info');
+  nodes.set('fets-info', amfit);
+  nodes.set('fets-panell', crearNode('div', 'fets-panell'));
+  ctx.doc = {
+    getElementById: (id) => nodes.get(id) ?? null,
+    createElement: (t) => crearNode(t),
+  };
+  const m = ctx.entitats.crear(MONSTRE.BUTONI, { x: 24.5, z: 24.5, vida: 50, vidaMax: 50, bandol: BANDOL.MONSTRES });
+  infoUi.init(ctx);
+  infoUi.seleccionat = m.id;
+  infoUi.pintar();
+  assert.equal(amfit.classList.contains('visible'), true);
+  // Agafar el monstre o canviar a mode sala ha de tancar la fitxa sola.
+  ctx.bus.emit(EV.MA_AGAFAT, { id: m.id });
+  assert.equal(amfit.classList.contains('visible'), false);
+  infoUi.seleccionat = m.id;
+  infoUi.pintar();
+  assert.equal(amfit.classList.contains('visible'), true);
+  ctx.bus.emit(EV.MODE_CANVI, { mode: 'sala', tipus: 'cau' });
+  assert.equal(amfit.classList.contains('visible'), false);
+  assert.equal(infoUi.objectiu({ ...ctx, entitats: ctx.entitats }), null);
+  assert.ok(m.categoria === CATEGORIA.MONSTRE);
+
+  const arr = llig('src/contingut/ui/arranjament.css');
+  assert.match(arr, /Poliment Pantalla Neta v7 \(v30\)/);
+  assert.match(arr, /width:\s*268px\s*!important;/);
+  assert.match(arr, /fets-iaia:not\(:has\(\.fets-iaia-bafarada\.visible\)\)/);
+  assert.match(arr, /data-estat="en-curs"/);
+});
